@@ -24,12 +24,15 @@ prices:
   source: manual
 - region: US
   currency: USD
-  amount: 242.99
+  amount: 294.43
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/view/goods-details.html?id=375
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-11-09'
+  source: feed
+  history:
+    - amount: 242.99
+      verified: 2026-10-21
 - region: UK
   currency: GBP
   amount: 195.05
