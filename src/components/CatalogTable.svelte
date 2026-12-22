@@ -2,7 +2,7 @@
   import type { CatalogGroup } from '../lib/catalog-filter';
   import { matchScore } from '../lib/catalog-filter';
   import type { UseCase } from '../lib/schema';
-  import { detailHref, formatAmount, productImageSrc } from '../lib/catalog-ui';
+  import { detailHref, formatAmount, thumbnailSrc } from '../lib/catalog-ui';
   import { flyingStyles, tableColumns } from '../lib/catalog-columns';
   import GimbalBadge from './GimbalBadge.svelte';
   import { regionStore } from '../lib/stores/region.svelte';
@@ -32,7 +32,7 @@
     <tbody>
       {#each groups as group (group.key)}
         {@const item = group.lead}
-        {@const photo = productImageSrc(item.images[0]?.file)}
+        {@const photo = thumbnailSrc(item.images[0]?.file, 160)}
         {@const selected = compareStore.hasItem(item.id)}
         {@const full = !selected && compareStore.items.length >= MAX_COMPARE_ITEMS}
         <tr class:selected>

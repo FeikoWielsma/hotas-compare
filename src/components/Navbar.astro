@@ -1,15 +1,10 @@
 ---
 import RegionSwitcher from './RegionSwitcher.svelte';
 import SearchModal from './SearchModal.svelte';
-import { getCatalogItems } from '../lib/catalog';
-import { detailHref } from '../lib/catalog-ui';
-import type { Region } from '../lib/schema';
 /** `pageSearch`: the page has its own search box, so the header's search button is hidden (Ctrl+K still works). */
-interface Props { initialRegion?: Region; pageSearch?: boolean }
-const { initialRegion, pageSearch = false } = Astro.props;
-// This index is serialized into every page, so prices carry only what the result row reads.
-const searchItems = (await getCatalogItems()).map(item => ({ name: item.name, brandName: item.brandName, category: item.category, yokePart: item.yokePart, prices: item.prices.map(({ url, history, ...price }) => price), formerBrandNames: item.formerBrandNames, image: item.images[0]?.file, url: detailHref(item) }));
-const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Compare' }, { href: '/brands', label: 'Brands' }, { href: '/wizard', label: 'Setup guide' }];
+interface Props { pageSearch?: boolean }
+const { pageSearch = false } = Astro.props;
+const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Compare' }, { href: '/brands', label: 'Brands' }, { href: '/tiers', label: 'Tier lists' }, { href: '/wizard', label: 'Setup guide' }];
 ---
 
 <header class:list={["navbar", { "page-search": pageSearch }]}>
@@ -19,9 +14,9 @@ const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Comp
       {links.map(({ href, label }) => <a href={href} aria-current={Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`) ? 'page' : undefined}>{label}</a>)}
     </nav>
     <div class="tools">
-      <SearchModal initialItems={searchItems} initialRegion={initialRegion} client:load />
-      <RegionSwitcher initialRegion={initialRegion} client:load />
-      <button type="button" id="theme-toggle" aria-label="Switch to light mode" aria-pressed="false">Light mode</button>
+      <SearchModal client:load />
+      <RegionSwitcher client:load />
+      <button type="button" id="theme-toggle" aria-label="Switch to dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke-linejoin="round" /><g class="sun"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></g></svg></button>
     </div>
   </div>
 
@@ -33,9 +28,9 @@ const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Comp
     if (!button) return;
     const update = () => {
       const light = document.documentElement.classList.contains('light');
-      button.textContent = light ? 'Dark mode' : 'Light mode';
-      button.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-      button.setAttribute('aria-pressed', String(light));
+      const label = light ? 'Switch to dark mode' : 'Switch to light mode';
+      button.setAttribute('aria-label', label);
+      button.title = label;
     };
     update();
     button.onclick = () => {
@@ -65,7 +60,8 @@ const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Comp
   .tools :global(.region-switcher) { padding: 2px; }
   .tools :global(.region-switcher button) { padding: .3rem .45rem; font-size: .7rem; }
   button { padding: .35rem .5rem; border: 1px solid var(--color-rule); border-radius: 2px; background: transparent; color: var(--color-muted); font-size: .7rem; white-space: nowrap; }
+  #theme-toggle { display: grid; place-items: center; min-width: 32px; min-height: 32px; } :global(html.light) .sun, :global(html:not(.light)) .moon { display: none; }
   button:hover { color: var(--color-accent); border-color: var(--color-accent); }
   @media (max-width: 1319px) { .nav-inner { margin-inline: 2.5rem; } }
-  @media (max-width: 640px) { .nav-inner { margin-inline: 1rem; flex-wrap: wrap; padding: .6rem 0; gap: .4rem 1rem; } nav { order: 3; flex-basis: 100%; } nav a { display: inline-flex; align-items: center; min-height: 44px; } .tools :global(.search-trigger), .tools :global(.region-switcher button), button { min-height: 44px; } }
+  @media (max-width: 640px) { .nav-inner { margin-inline: 1rem; flex-wrap: wrap; padding: .6rem 0; gap: .4rem 1rem; } nav { order: 3; flex-basis: 100%; } nav a { display: inline-flex; align-items: center; min-height: 44px; } .tools :global(.search-trigger), .tools :global(.region-switcher button), #theme-toggle { min-height: 40px; } #theme-toggle, .tools :global(.search-trigger) { min-width: 40px; } nav { gap: 1rem; } nav a { font-size: .8125rem; } .tools { gap: .3rem; } }
 </style>

@@ -1,4 +1,4 @@
-import type { CatalogItem } from './catalog';
+import type { WizardItem } from './client-items';
 import { resolvePrice, scoreItemForUseCase } from './derive';
 import type { BudgetTier, Currency, Region, Setup, UseCase } from './schema';
 import { isTiller, toFitScore } from './fit-groups';
@@ -20,7 +20,7 @@ export interface WizardAnswers {
 }
 export interface WizardSetup { id: string; data: Setup }
 export interface RecommendedPiece {
-  items: CatalogItem[];
+  items: WizardItem[];
   roles: WizardPiece[];
   price: number;
   score: number;
@@ -35,7 +35,7 @@ export interface RecommendedPiece {
 }
 /** Item ids of one recommended piece, as shown to the user (base before handle). */
 export type WizardPick = string[];
-export interface DroppedPick { ids: WizardPick; items: CatalogItem[]; reason: string }
+export interface DroppedPick { ids: WizardPick; items: WizardItem[]; reason: string }
 export interface RecommendOptions {
   /** Picks the user pinned; kept while they fit, otherwise reported in `dropped`. */
   pinned?: WizardPick[];
@@ -44,7 +44,7 @@ export interface RecommendOptions {
 }
 export interface WizardLoadout {
   pieces: RecommendedPiece[];
-  items: CatalogItem[];
+  items: WizardItem[];
   totalPrice: number;
   currency: Currency;
   totalLogicalButtons: number;
@@ -130,31 +130,31 @@ export function nearestBudgetStop(stops: number[], budget: number): number {
 export function budgetTier(budget: number): BudgetTier {
   return budget <= 350 ? 'budget' : budget <= 750 ? 'mid' : budget <= 1500 ? 'high_end' : 'enthusiast';
 }
-function priceOf(item: CatalogItem, region: Region): number | undefined {
+function priceOf(item: WizardItem, region: Region): number | undefined {
   const price = resolvePrice(item.prices, region).price;
   return price?.currency === currencies[region] ? price.amount : undefined;
 }
 /** A twist or Rz/Z axis on the stick itself; unlike the catalog's yaw check, a rudder axis does not count. */
 const STICK_TWIST = /twist|(^|[ _-])r?z($|[ _-])/i;
-function hasTwist(item: CatalogItem) {
+function hasTwist(item: WizardItem) {
   return item.axes?.some((axis) => STICK_TWIST.test(axis.name)) ?? false;
 }
-const controlsOf = (item: CatalogItem) => item.controlSections?.flatMap((section) => section.controls) ?? [];
+const controlsOf = (item: WizardItem) => item.controlSections?.flatMap((section) => section.controls) ?? [];
 /** Built-in yaw: a twist axis or rudder axes such as the VelocityOne yoke's analog triggers. */
-function hasYawAxis(item: CatalogItem) {
+function hasYawAxis(item: WizardItem) {
   return hasTwist(item) || (item.axes?.some((axis) => /rudder/i.test(axis.name)) ?? false)
     || controlsOf(item).some((control) => control.type === 'axis' && ['rudder', 'twist'].includes(control.kind));
 }
 /** Built-in throttle: a throttle lever, slider or quadrant levers on a stick or yoke. */
-function hasThrottleAxis(item: CatalogItem) {
+function hasThrottleAxis(item: WizardItem) {
   return (item.axes?.some((axis) => /throttle|slider|quadrant/i.test(axis.name)) ?? false)
     || controlsOf(item).some((control) => control.type === 'slider' || (control.type === 'lever' && /^throttle/.test(control.kind ?? '')));
 }
-function isCollective(item: CatalogItem) {
+function isCollective(item: WizardItem) {
   return controlsOf(item).some((control) => control.type === 'lever' && control.kind === 'collective');
 }
 /** A yoke with two or more throttle levers carries its own quadrant; buying another would duplicate it. */
-function hasIntegratedQuadrant(item: CatalogItem) {
+function hasIntegratedQuadrant(item: WizardItem) {
   return item.category === 'yoke' && controlsOf(item)
     .filter((control) => control.type === 'lever' && (control.analog || /^throttle/.test(control.kind ?? '')))
     .reduce((sum, control) => sum + (control.count ?? 1), 0) >= 2;
@@ -205,7 +205,7 @@ const STAND_INS: Partial<Record<UseCase, StandIn[]>> = {
  * its host is: a great stick's throttle levers are not a great quadrant, so an affordable dedicated piece wins.
  */
 const STAND_IN_CREDIT = 68;
-function roleVariants(roles: WizardPiece[], primary: CatalogItem[], answers: WizardAnswers) {
+function roleVariants(roles: WizardPiece[], primary: WizardItem[], answers: WizardAnswers) {
   let variants: { roles: WizardPiece[]; standIns: StandIn[] }[] = [{ roles, standIns: [] }];
   for (const standIn of STAND_INS[answers.useCase] ?? []) {
     if (!answers.piecesNeeded.includes(standIn.role)) continue;
@@ -226,20 +226,20 @@ function roleVariants(roles: WizardPiece[], primary: CatalogItem[], answers: Wiz
 }
 /** A 1/5 fit marks hardware the wizard never recommends for that flying style; budget gear under a hard cap is never recommended. */
 const LAST_RESORT_FIT = 1;
-const isLastResort = (item: CatalogItem, useCase: UseCase) => item.budgetGear === true || toFitScore(item.use_case_fit[useCase]) <= LAST_RESORT_FIT;
+const isLastResort = (item: WizardItem, useCase: UseCase) => item.budgetGear === true || toFitScore(item.use_case_fit[useCase]) <= LAST_RESORT_FIT;
 /** A 2/5 fit is a fallback: it scores low enough to lose to anything better and carries a warning when shown. */
 const LIMITED_FIT = 2;
 /** Unreviewed hardware must be clearly better than a reviewed alternative before it is recommended. */
 const REVIEWS_PENDING_PENALTY = 12;
-const NO_STICK: CatalogItem['category'][] = ['throttle', 'pedals', 'quadrant', 'module', 'base'];
+const NO_STICK: WizardItem['category'][] = ['throttle', 'pedals', 'quadrant', 'module', 'base'];
 /** Per-item warnings; the wizard groups these by count instead of repeating them. */
 export const DRAFT_SPECS_WARNING = 'Draft specifications: verify before buying.';
 export const STALE_PRICE_WARNING = 'Regional price is over 90 days old.';
 /** Only the stick's twist replaces pedals; a throttle's Z axis or rudder rocker earns no yaw bonus. */
 const TWIST_BONUS = 12;
-const twistStandsInForPedals = (item: CatalogItem, answers: WizardAnswers) => hasTwist(item) && answers.needsTwist && !NO_STICK.includes(item.category);
+const twistStandsInForPedals = (item: WizardItem, answers: WizardAnswers) => hasTwist(item) && answers.needsTwist && !NO_STICK.includes(item.category);
 /** How well one control suits the answers, before its price is weighed against the budget. */
-function qualityOf(item: CatalogItem, answers: WizardAnswers) {
+function qualityOf(item: WizardItem, answers: WizardAnswers) {
   const fit = scoreItemForUseCase(item.use_case_fit, answers.useCase);
   let score = fit.score;
   const explanations = [...fit.breakdown];
@@ -280,7 +280,7 @@ function qualityOf(item: CatalogItem, answers: WizardAnswers) {
  * `members` are a bundle's parts. A bundle is judged like its parts bought
  * separately (add-on modules aside), so it wins on price rather than on how its fit is averaged.
  */
-export function scoreWizardItem(item: CatalogItem, answers: WizardAnswers, region: Region, members: CatalogItem[] = []) {
+export function scoreWizardItem(item: WizardItem, answers: WizardAnswers, region: Region, members: WizardItem[] = []) {
   const parts = members.filter((member) => member.category !== 'module');
   let { score, explanations, warnings } = qualityOf(item, answers);
   if (parts.length) {
@@ -302,11 +302,11 @@ export function scoreWizardItem(item: CatalogItem, answers: WizardAnswers, regio
 }
 
 /** Grips and yoke handles that mount onto a base; never a complete control on their own. */
-function needsBase(item: CatalogItem) {
+function needsBase(item: WizardItem) {
   return item.category === 'grip' || isYokeHandle(item);
 }
 /** Only complete sticks (fixed, SKU bundles, or direct-compatible base + grip pairs) enter the search. */
-function candidates(items: CatalogItem[], answers: WizardAnswers, region: Region): RecommendedPiece[] {
+function candidates(items: WizardItem[], answers: WizardAnswers, region: Region): RecommendedPiece[] {
   const map = new Map(items.map((item) => [item.id, item]));
   // Parts only sold inside a bundle cannot be bought on their own; the bundle is offered instead.
   // On a desk setup, surface-sitting controls marked mount_only cannot sit loose on the desktop.
@@ -322,7 +322,7 @@ function candidates(items: CatalogItem[], answers: WizardAnswers, region: Region
     if (group.some((item) => priceOf(item, region) === undefined)) continue;
     const leaves = group.flatMap((item) => item.item_type === 'bundle' ? item.componentIds.map((id) => map.get(id)) : [item]);
     if (leaves.some((item) => !item || item.status !== 'current')) continue;
-    const members = leaves as CatalogItem[];
+    const members = leaves as WizardItem[];
     const surfaceMembers = members.filter((item) => !needsBase(item) && item.category !== 'module');
     if (
       answers.mountType === 'desk'
@@ -437,7 +437,7 @@ function preferBundles<T extends { pieces: RecommendedPiece[]; price: number }>(
   return pieces === state.pieces ? state : { ...state, pieces, price: pieces.reduce((sum, piece) => sum + piece.price, 0) };
 }
 /** Names the first new constraint a pinned pick breaks, checking the broadest cause first. */
-function pickMismatch(ids: WizardPick, items: CatalogItem[], answers: WizardAnswers, region: Region): string {
+function pickMismatch(ids: WizardPick, items: WizardItem[], answers: WizardAnswers, region: Region): string {
   const offered = (relaxed: WizardAnswers) => candidates(items, relaxed, region).some((option) => sameIds(idsOf(option), ids));
   const byId = new Map(items.map((item) => [item.id, item]));
   const limited = (id: string): boolean => { const item = byId.get(id); return !!item && (isLastResort(item, answers.useCase) || item.componentIds.some(limited)); };
@@ -463,12 +463,12 @@ function subsets<T>(list: T[], size: number): T[][] {
  * Re-optimises for the answers on every call. Pinned picks are kept when they fit; when the budget
  * cannot hold all of them, the largest, best-scoring set of pins that still completes the setup wins.
  */
-export function recommendLoadout(items: CatalogItem[], input: WizardAnswers, region: Region, { pinned = [], prefer = [] }: RecommendOptions = {}): WizardLoadout {
+export function recommendLoadout(items: WizardItem[], input: WizardAnswers, region: Region, { pinned = [], prefer = [] }: RecommendOptions = {}): WizardLoadout {
   const answers = normalizeWizardAnswers(input);
   const map = new Map(items.map((item) => [item.id, item]));
   // Bundles average their members' fit, so check each member: a pack must not slip in rejected pedals.
-  const rejected = (item: CatalogItem): boolean => isLastResort(item, answers.useCase) || item.componentIds.some((id) => { const member = map.get(id); return !!member && rejected(member); });
-  const limited = (item: CatalogItem): boolean => toFitScore(item.use_case_fit[answers.useCase]) <= LIMITED_FIT || item.componentIds.some((id) => { const member = map.get(id); return !!member && limited(member); });
+  const rejected = (item: WizardItem): boolean => isLastResort(item, answers.useCase) || item.componentIds.some((id) => { const member = map.get(id); return !!member && rejected(member); });
+  const limited = (item: WizardItem): boolean => toFitScore(item.use_case_fit[answers.useCase]) <= LIMITED_FIT || item.componentIds.some((id) => { const member = map.get(id); return !!member && limited(member); });
   const options = candidates(items, answers, region).filter((option) => !option.items.some(rejected));
   const dropped: DroppedPick[] = [];
   const drop = (ids: WizardPick, reason: string) => dropped.push({ ids, reason, items: ids.flatMap((id) => map.get(id) ? [map.get(id)!] : []) });
@@ -523,7 +523,7 @@ export function recommendLoadout(items: CatalogItem[], input: WizardAnswers, reg
   if (!best) loadout.warnings.unshift('No complete loadout meets these pieces, yaw requirements and regional budget. Increase the budget or revise your controls.');
   return loadout;
 }
-export function matchCuratedSetups(setups: WizardSetup[], items: CatalogItem[], input: WizardAnswers, region: Region) {
+export function matchCuratedSetups(setups: WizardSetup[], items: WizardItem[], input: WizardAnswers, region: Region) {
   const answers = normalizeWizardAnswers(input);
   const map = new Map(items.map((item) => [item.id, item]));
   return setups.filter((setup) => setup.data.use_case === answers.useCase && setup.data.budget_tier === budgetTier(answers.budgetMax))

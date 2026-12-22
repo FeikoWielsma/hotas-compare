@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import HardwareIcon from './HardwareIcon.svelte';
-  import type { CatalogItem } from '../lib/catalog';
-  import { detailHref, itemCategoryLabel, productImageSrc, useCases } from '../lib/catalog-ui';
+  import type { WizardItem } from '../lib/client-items';
+  import { detailHref, itemCategoryLabel, thumbnailSrc, useCases } from '../lib/catalog-ui';
   import { regionStore, isRegion } from '../lib/stores/region.svelte';
   import { MAX_COMPARE_ITEMS } from '../lib/stores/compare.svelte';
   import { budgetStops, budgetTier, defaultPieces, deserializePicks, deserializeWizardState, matchCuratedSetups, nearestBudgetStop, normalizeWizardAnswers, picksOf, recommendLoadout, serializeWizardState, DRAFT_SPECS_WARNING, PIECES, STALE_PRICE_WARNING } from '../lib/wizard';
   import type { WizardAnswers, WizardLoadout, WizardPick, WizardPiece, WizardSetup } from '../lib/wizard';
   import type { Region, UseCase } from '../lib/schema';
 
-  let { items, setups }: { items: CatalogItem[]; setups: WizardSetup[] } = $props();
+  let { items, setups }: { items: WizardItem[]; setups: WizardSetup[] } = $props();
   let answers = $state<WizardAnswers>(normalizeWizardAnswers());
   let ready = $state(false);
   let shareStatus = $state('');
@@ -260,7 +260,7 @@
           <ul class="picks">
             {#each loadout.pieces as piece}
               {@const ids = piece.items.map((item) => item.id)}
-              {@const photo = productImageSrc(piece.items[0]?.images[0]?.file)}
+              {@const photo = thumbnailSrc(piece.items[0]?.images[0]?.file, 160)}
               <li class="pick" class:pinned={piece.pinned}>
                 <span class="thumb">{#if photo}<img src={photo} alt="" />{:else}<HardwareIcon name={pieceIcons[piece.roles[0]]} size={26} />{/if}</span>
                 <div class="pick-body">
@@ -303,7 +303,7 @@
             <p class="role">{#if setup.data.pick}<strong>Our pick</strong> · {/if}{tierLabels[setup.data.budget_tier]}</p>
             <h3>{setup.data.title}</h3>
             <p class="why">{setup.data.description}</p>
-            <ul class="picks">{#each setup.included as included}{@const photo = included.item ? productImageSrc(included.item.images[0]?.file) : null}<li class="pick"><span class="thumb">{#if photo}<img src={photo} alt="" />{/if}</span><div class="pick-body"><p class="role">{included.role}</p>{#if included.item}<a class="name" href={detailHref(included.item)}>{included.item.name}</a>{:else}<span class="name">{included.id} (not in catalog)</span>{/if}</div></li>{/each}</ul>
+            <ul class="picks">{#each setup.included as included}{@const photo = included.item ? thumbnailSrc(included.item.images[0]?.file, 160) : null}<li class="pick"><span class="thumb">{#if photo}<img src={photo} alt="" />{/if}</span><div class="pick-body"><p class="role">{included.role}</p>{#if included.item}<a class="name" href={detailHref(included.item)}>{included.item.name}</a>{:else}<span class="name">{included.id} (not in catalog)</span>{/if}</div></li>{/each}</ul>
             <p class="reference-total"><span>{setup.totalPrice === null ? 'Total unavailable: a price is missing' : setup.withinBudget ? 'Within your budget' : 'Above your budget'}</span>{#if setup.totalPrice !== null}<strong>{money(setup.totalPrice)}</strong>{/if}</p>
             <p class="note">{setup.data.reasoning}{setup.data.notes ? ` ${setup.data.notes}` : ''}</p>
             {#each setup.warnings as warning}<p class="note alert">{warning}</p>{/each}

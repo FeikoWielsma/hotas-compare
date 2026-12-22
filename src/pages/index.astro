@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CatalogFilter from '../components/CatalogFilter.svelte';
 import { getCatalogItems } from '../lib/catalog';
-import { cardItem } from '../lib/catalog-ui';
+import { cardItem } from '../lib/client-items';
 const items = await getCatalogItems();
 const brandCount = new Set(items.map((item) => item.brand)).size;
 ---

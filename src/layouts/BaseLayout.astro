@@ -1,9 +1,9 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CompareTray from '../components/CompareTray.svelte';
-import { isRegion, regionFromCountry } from '../lib/stores/region.svelte';
 
 interface Props {
   title?: string;
@@ -27,8 +27,6 @@ const trayHidden = ['/compare', '/tiers', '/wizard'].includes(Astro.url.pathname
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://hotas.razortek.nl');
 // Escape HTML-sensitive characters so catalog text cannot terminate the script element.
 const structuredData = jsonLd == null ? undefined : JSON.stringify(typeof jsonLd === 'string' ? JSON.parse(jsonLd) : jsonLd).replace(/</g, '\\u003c');
-const cookieRegion = Astro.cookies.get('hotas_region')?.value;
-const initialRegion = isRegion(cookieRegion) ? cookieRegion : regionFromCountry(Astro.request.headers.get('CF-IPCountry'));
 ---
 
 <!doctype html>
@@ -55,9 +53,8 @@ const initialRegion = isRegion(cookieRegion) ? cookieRegion : regionFromCountry(
     {structuredData && <script type="application/ld+json" set:html={structuredData} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#bf421f" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <Font cssVariable="--font-dm-sans" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-barlow-condensed" preload={[{ subset: 'latin', weight: 700 }]} />
     <script is:inline>
       try { document.documentElement.classList.toggle('light', localStorage.getItem('hotas_theme') !== 'dark'); } catch {}
     </script>
@@ -65,7 +62,7 @@ const initialRegion = isRegion(cookieRegion) ? cookieRegion : regionFromCountry(
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <Navbar initialRegion={initialRegion} {pageSearch} />
+    <Navbar {pageSearch} />
     <main id="main-content" tabindex="-1" data-pagefind-body data-pagefind-ignore={noindex ? 'all' : undefined}><slot /></main>
     <Footer />
     {!trayHidden && <CompareTray client:load />}

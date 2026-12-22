@@ -11,13 +11,20 @@ export function regionFromCountry(country?: string | null): Region | undefined {
   if ('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH'.split(' ').includes(country.toUpperCase())) return 'EU';
   return undefined;
 }
+/** The device's time zone says where someone lives; the browser language often does not (en-US is common across Europe). */
+export function regionFromTimeZone(timeZone?: string | null): Region | undefined {
+  if (!timeZone) return undefined;
+  if (['Europe/London', 'Europe/Belfast', 'Europe/Jersey', 'Europe/Guernsey', 'Europe/Isle_of_Man'].includes(timeZone)) return 'UK';
+  if (/^(Europe|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)$|Asia\/Nicosia$)/.test(timeZone)) return 'EU';
+  if (/^(America|US)\/|^Pacific\/Honolulu$/.test(timeZone)) return 'US';
+  return undefined;
+}
 
 function createRegionStore() {
   let active = $state<Region>('EU');
   let initialized = false;
   function persist() {
     try { localStorage.setItem('hotas_region', active); } catch { /* Storage can be disabled. */ }
-    document.cookie = `hotas_region=${active}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
   }
   return {
     get region() { return active; },
@@ -28,14 +35,13 @@ function createRegionStore() {
       persist();
     },
     /** Call from onMount. Never mutate the module singleton during SSR. */
-    init(hint?: Region) {
+    init() {
       if (initialized || typeof window === 'undefined') return;
       initialized = true;
       let saved: string | null = null;
-      try { saved = localStorage.getItem('hotas_region'); } catch { /* Cookie fallback. */ }
-      const cookie = document.cookie.split('; ').find((part) => part.startsWith('hotas_region='))?.split('=')[1];
+      try { saved = localStorage.getItem('hotas_region'); } catch { /* Fall back to the device's location hints. */ }
       const localeCountry = navigator.language.match(/[-_]([a-z]{2})$/i)?.[1];
-      active = isRegion(saved) ? saved : isRegion(cookie) ? cookie : hint ?? regionFromCountry(localeCountry) ?? 'EU';
+      active = isRegion(saved) ? saved : regionFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? regionFromCountry(localeCountry) ?? 'EU';
       persist();
       window.addEventListener('storage', (event) => {
         if (event.key === 'hotas_region' && isRegion(event.newValue)) {

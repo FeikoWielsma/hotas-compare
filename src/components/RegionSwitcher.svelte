@@ -1,10 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { regionStore } from '../lib/stores/region.svelte';
-  import type { Region } from '../lib/schema';
-  let { initialRegion }: { initialRegion?: Region } = $props();
   const options = [{ region: 'EU', label: 'EU €' }, { region: 'UK', label: 'UK £' }, { region: 'US', label: 'US $' }] as const;
-  onMount(() => regionStore.init(initialRegion));
+  onMount(() => regionStore.init());
 </script>
 
 <div class="region-switcher" role="group" aria-label="Price region">

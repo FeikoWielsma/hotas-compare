@@ -2,21 +2,36 @@
   import { onMount } from 'svelte';
   import { controlTypes, inventoryCount, inventoryDetail } from '../lib/control-inventory';
   import type { CatalogItem } from '../lib/catalog';
+  import { loadItem, loadSearchIndex } from '../lib/client-data';
+  import type { SearchItem } from '../lib/client-items';
   import { platforms, platformSupport } from '../lib/platforms';
-  import { itemCategoryLabel, detailHref, formatAmount, productImageSrc, useCases, resolveItemRegion } from '../lib/catalog-ui';
+  import { itemCategoryLabel, detailHref, formatAmount, thumbnailSrc, useCases, resolveItemRegion } from '../lib/catalog-ui';
   import { compareStore, MAX_COMPARE_ITEMS } from '../lib/stores/compare.svelte';
   import { regionStore } from '../lib/stores/region.svelte';
   import { humanize, placementLabels, statusLabels } from '../lib/labels';
   import { gimbalLabels } from '../lib/glossary';
-  let { initialItems }: { initialItems: CatalogItem[] } = $props();
+  /** Names for the picker; `undefined` until loaded. */
+  let index = $state.raw<SearchItem[]>();
+  let indexFailed = $state(false);
+  /** Loaded products by id; null when the product does not exist or could not be loaded. */
+  let loaded = $state.raw<Record<string, CatalogItem | null>>({});
   let highlight = $state(false);
   let onlyDifferences = $state(false);
   let message = $state('');
   const selected = $derived(compareStore.items.map((id) => {
-    const item = initialItems.find((entry) => entry.id === id);
-    return { id, item: item ? resolveItemRegion(item, regionStore.region) : null };
+    const item = loaded[id];
+    return { id, loading: item === undefined, item: item ? resolveItemRegion(item, regionStore.region) : null };
   }));
-  const available = $derived(initialItems.filter((item) => !compareStore.hasItem(item.id)));
+  const available = $derived((index ?? []).filter((item) => !compareStore.hasItem(item.id)));
+  const pickerHint = $derived(index ? 'Choose an item…' : indexFailed ? 'List unavailable' : 'Loading…');
+  const requested = new Set<string>();
+  $effect(() => {
+    for (const id of compareStore.items) {
+      if (requested.has(id)) continue;
+      requested.add(id);
+      loadItem(id).then((item) => { loaded = { ...loaded, [id]: item }; }, () => { loaded = { ...loaded, [id]: null }; });
+    }
+  });
   const emptySlots = $derived(MAX_COMPARE_ITEMS - selected.length);
   type Row = { label: string; value: (item: CatalogItem) => string | number };
   const rating = (value: number | undefined) => value == null ? 'Not rated' : `${Number(value.toFixed(1))} / 5`;
@@ -73,20 +88,23 @@ ${i.latestReview.summary}` : 'Not reviewed' },
     try { await navigator.clipboard.writeText(url.href); message = 'Share link copied.'; }
     catch { message = `Copy this share link: ${url.href}`; }
   }
-  onMount(() => { regionStore.init(); compareStore.init(); });
+  onMount(() => {
+    regionStore.init(); compareStore.init();
+    loadSearchIndex().then((items) => { index = items; }, () => { indexFailed = true; });
+  });
 </script>
 
 <div class="toolbar"><button type="button" class:active={highlight} aria-pressed={highlight} onclick={() => highlight = !highlight}>Highlight differences</button><button type="button" class:active={onlyDifferences} aria-pressed={onlyDifferences} disabled={selected.length < 2} onclick={() => onlyDifferences = !onlyDifferences}>Only differences</button><button type="button" onclick={copyLink}>↗ Copy share link</button><span>{regionStore.region} / {regionStore.currency} · {selected.length} of {MAX_COMPARE_ITEMS} products</span></div>
 {#if message}<p class="message" role="status">{message}</p>{/if}
 {#if !selected.length}<div class="empty"><h2>Your comparison starts here.</h2><p>Add hardware below, or <a href="/">explore the catalog</a> and select “+ Compare”.</p></div>{/if}
-{#if emptySlots > 0 && selected.length}<label class="phone-add">Add hardware<select value="" onchange={addFrom}><option value="">Choose an item…</option>{#each available as item}<option value={item.id}>{item.brandName} · {item.name}</option>{/each}</select></label>{/if}
+{#if emptySlots > 0 && selected.length}<label class="phone-add">Add hardware<select value="" onchange={addFrom}><option value="">{pickerHint}</option>{#each available as item}<option value={item.id}>{item.brandName} · {item.name}</option>{/each}</select></label>{/if}
 <div class="matrix" class:unused={!selected.length} role="region" aria-label="Hardware comparison matrix, scroll horizontally to see all four slots" tabindex="0">
   <table class:single={selected.length === 1} style={`--cols: ${selected.length}`}><caption class="sr-only">Hardware comparison in {regionStore.region}. Unknown specifications are not confirmed. Flying-style fit is rated out of five.</caption>
     <thead><tr><th scope="col" class="corner"><span>Specifications</span></th>
-      {#each selected as { id, item } (id)}<th scope="col"><div class="column-head"><span class="brand">{item?.brandName ?? 'Unavailable item'}</span><button type="button" class="remove" aria-label={`Remove ${item?.name ?? id} from comparison`} onclick={() => compareStore.removeItem(id)}>×</button></div>{#if item}{@const photo = productImageSrc(item.images[0]?.file)}{#if photo}<img class="column-photo" src={photo} alt="" />{/if}<a class="product" href={detailHref(item)}>{item.name} ↗</a><span class="badge">{itemCategoryLabel(item)}</span><strong class="head-price">{formatAmount(item)}</strong>{:else}<p class="unknown">This item is no longer in the catalog: {id}</p>{/if}</th>{/each}
-      {#each Array(emptySlots) as _, index}<th scope="col" class="slot"><label for={`slot-${index}`}>Add hardware<select id={`slot-${index}`} value="" onchange={addFrom}><option value="">Choose an item…</option>{#each available as item}<option value={item.id}>{item.brandName} · {item.name}</option>{/each}</select></label><p>Product {selected.length + index + 1} of {MAX_COMPARE_ITEMS}</p></th>{/each}
+      {#each selected as { id, item, loading } (id)}<th scope="col"><div class="column-head"><span class="brand">{item?.brandName ?? (loading ? 'Loading…' : 'Unavailable item')}</span><button type="button" class="remove" aria-label={`Remove ${item?.name ?? id} from comparison`} onclick={() => compareStore.removeItem(id)}>×</button></div>{#if item}{@const photo = thumbnailSrc(item.images[0]?.file, 160)}{#if photo}<img class="column-photo" src={photo} alt="" />{/if}<a class="product" href={detailHref(item)}>{item.name} ↗</a><span class="badge">{itemCategoryLabel(item)}</span><strong class="head-price">{formatAmount(item)}</strong>{:else}<p class="unknown">This item is no longer in the catalog: {id}</p>{/if}</th>{/each}
+      {#each Array(emptySlots) as _, index}<th scope="col" class="slot"><label for={`slot-${index}`}>Add hardware<select id={`slot-${index}`} value="" onchange={addFrom}><option value="">{pickerHint}</option>{#each available as item}<option value={item.id}>{item.brandName} · {item.name}</option>{/each}</select></label><p>Product {selected.length + index + 1} of {MAX_COMPARE_ITEMS}</p></th>{/each}
     </tr></thead>
-    {#each visibleGroups as group}<tbody><tr class="group"><th colspan={MAX_COMPARE_ITEMS + 1} scope="colgroup">{group.title}</th></tr>{#each group.rows as row}<tr class:different={highlight && differs(row)}><th scope="row"><span class="row-label">{row.label}{#if highlight && differs(row)}<span class="difference-mark" aria-label="Different values"> ●</span>{/if}</span></th>{#each selected as { id, item } (id)}<td>{item ? row.value(item) : 'Unavailable'}</td>{/each}{#each Array(emptySlots) as _}<td class="placeholder">—</td>{/each}</tr>{/each}</tbody>{/each}
+    {#each visibleGroups as group}<tbody><tr class="group"><th colspan={MAX_COMPARE_ITEMS + 1} scope="colgroup">{group.title}</th></tr>{#each group.rows as row}<tr class:different={highlight && differs(row)}><th scope="row"><span class="row-label">{row.label}{#if highlight && differs(row)}<span class="difference-mark" aria-label="Different values"> ●</span>{/if}</span></th>{#each selected as { id, item, loading } (id)}<td>{item ? row.value(item) : loading ? '…' : 'Unavailable'}</td>{/each}{#each Array(emptySlots) as _}<td class="placeholder">—</td>{/each}</tr>{/each}</tbody>{/each}
   </table>
 </div>
 <p class="footnote">Control counts reflect documented hardware; missing details may be unlisted. Logical inputs are estimates, and software mappings vary. Ratings run from 1 (limited fit) to 5 (excellent fit); bundle fit averages its components. Prices last checked over 90 days ago are marked.</p>

@@ -1,6 +1,6 @@
 import { isSuperseded } from './successors';
 import { toFitScore } from './fit-groups';
-import type { CatalogItem } from './catalog';
+import type { PricedCard } from './client-items';
 import { contactless } from './catalog-ui';
 import { bestFits } from './catalog-columns';
 import type { Platform } from './platforms';
@@ -32,7 +32,7 @@ export interface CatalogFilters {
 }
 
 /** Average fit across the chosen flying styles, or null when none are chosen. */
-export function matchScore(item: Pick<CatalogItem, 'use_case_fit'>, fits: UseCase[]): number | null {
+export function matchScore(item: Pick<PricedCard, 'use_case_fit'>, fits: UseCase[]): number | null {
   return fits.length ? fits.reduce((sum, key) => sum + item.use_case_fit[key], 0) / fits.length : null;
 }
 
@@ -40,13 +40,13 @@ export function matchScore(item: Pick<CatalogItem, 'use_case_fit'>, fits: UseCas
 const reviewTagWeight: Record<string, number> = { recommended: 10, mixed: 0, neutral: 0, avoid: -300 };
 
 /** Filter a regional catalog projection. Unknown counts cannot meet a positive minimum. */
-export function filterCatalog(items: CatalogItem[], filters: CatalogFilters = {}): CatalogItem[] {
+export function filterCatalog(items: PricedCard[], filters: CatalogFilters = {}): PricedCard[] {
   const query = (filters.search ?? '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const meetsMinimum = (count: number, minimum?: number) => minimum == null || minimum <= 0 || (Number.isFinite(count) && count > 0 && count >= minimum);
   return items.filter((item) => {
     const text = [item.name, item.brandName, item.brand, ...item.formerBrandNames, item.category.replaceAll('_', ' '), item.yokePart ? `yoke ${item.yokePart}` : '', item.sensor ?? '', item.gimbal ?? '', item.item_type, item.hasMinistick ? 'ministick' : '', item.hasBrakeAxis ? 'brake' : ''].join(' ').toLocaleLowerCase();
     const amount = item.resolvedPrice.price?.amount;
-    const fit = filters.fit === 'ga_airliner' ? Math.max(item.use_case_fit.ga, item.use_case_fit.airliner) : item.use_case_fit[filters.fit as keyof CatalogItem['use_case_fit']] ?? 0;
+    const fit = filters.fit === 'ga_airliner' ? Math.max(item.use_case_fit.ga, item.use_case_fit.airliner) : item.use_case_fit[filters.fit as keyof PricedCard['use_case_fit']] ?? 0;
     return (filters.showDiscontinued || !isSuperseded(item))
       && (filters.showIndividualParts || item.item_type !== 'component' || (item.soldStandalone !== false && !item.soldMainlyInBundle))
       && query.every((word) => text.includes(word))
@@ -82,7 +82,7 @@ export function filterCatalog(items: CatalogItem[], filters: CatalogFilters = {}
 }
 
 /** Shopping readiness, independent of whether the catalog stores a product as a bundle. */
-function setupWeight(item: CatalogItem): number {
+function setupWeight(item: PricedCard): number {
   if (['hotas_bundle', 'hosas_bundle', 'system', 'yoke_bundle'].includes(item.category)) return 32;
   if (['stick_fixed', 'stick_combo', 'throttle', 'yoke'].includes(item.category)) return 24;
   if (['pedals', 'quadrant'].includes(item.category)) return 8;
@@ -90,7 +90,7 @@ function setupWeight(item: CatalogItem): number {
 }
 
 /** Mean of the item's two strongest flying-style fits: the two meters its card shows. */
-export function topFit(item: Pick<CatalogItem, 'use_case_fit'>): number {
+export function topFit(item: Pick<PricedCard, 'use_case_fit'>): number {
   const best = bestFits(item);
   return best.reduce((sum, key) => sum + item.use_case_fit[key], 0) / best.length;
 }
@@ -98,14 +98,14 @@ export function topFit(item: Pick<CatalogItem, 'use_case_fit'>): number {
 /**
  * Fit leads: a 4.5 fit outranks a 3.5 fit whatever the setup type or review.
  */
-export function featuredRank(item: CatalogItem) {
+export function featuredRank(item: PricedCard) {
   return topFit(item) * 40 + setupWeight(item) + (reviewTagWeight[item.reviewTag ?? ''] ?? 0)
     + (item.verification === 'verified' ? 3 : 0)
     + (item.status === 'current' ? 2 : 0) + (item.images.length ? 1 : 0) + (item.totalLogicalButtons > 0 ? 1 : 0);
 }
 
 /** Human-readable factors behind the base rank and the card diversity pass. */
-export function rankReasons(item: CatalogItem): string[] {
+export function rankReasons(item: PricedCard): string[] {
   const out: string[] = [];
   out.push(`Best fit ${Number(topFit(item).toFixed(1))}/5`);
   const review = item.latestReview;
@@ -137,8 +137,8 @@ export function handVariant(name: string): { key: string; hand: 'left' | 'right'
 }
 
 /** Collapse left/right twins (same brand, category and base name) into one entry, keeping sort order; right hand first. */
-export function groupHandVariants(items: CatalogItem[]): CatalogItem[][] {
-  const groups = new Map<string, CatalogItem[]>();
+export function groupHandVariants(items: PricedCard[]): PricedCard[][] {
+  const groups = new Map<string, PricedCard[]>();
   for (const item of items) {
     const variant = handVariant(item.name);
     const key = variant ? `${item.brand}|${item.category}|${variant.key}` : `id|${item.id}`;
@@ -149,7 +149,7 @@ export function groupHandVariants(items: CatalogItem[]): CatalogItem[][] {
 }
 
 /** The hand a mirrored variant is for: its single documented handedness, else its name. */
-export function handOf(item: Pick<CatalogItem, 'handedness' | 'name'>): 'left' | 'right' | null {
+export function handOf(item: Pick<PricedCard, 'handedness' | 'name'>): 'left' | 'right' | null {
   const [only, ...rest] = item.handedness;
   if (!rest.length && (only === 'left' || only === 'right')) return only;
   return handVariant(item.name)?.hand ?? null;
@@ -158,11 +158,11 @@ export function handOf(item: Pick<CatalogItem, 'handedness' | 'name'>): 'left' |
 export interface CatalogGroup {
   /** Stable across filter changes for a family, so a card keeps its picked variant. */
   key: string;
-  family: NonNullable<CatalogItem['family']> | null;
+  family: NonNullable<PricedCard['family']> | null;
   /** Picker options: family labels in family order (one unlabelled option otherwise), each with its hand twins, right hand first. */
-  options: { label: string; variants: CatalogItem[] }[];
+  options: { label: string; variants: PricedCard[] }[];
   /** The member placed first by the current sort; the card shows it until another is picked. */
-  lead: CatalogItem;
+  lead: PricedCard;
 }
 
 /**
@@ -170,18 +170,18 @@ export interface CatalogGroup {
  * Run after filtering: a group appears if any member matched and lists only matching members.
  * Groups keep the sort position of their best-placed member.
  */
-export function groupCatalog(items: CatalogItem[], sort?: string): CatalogGroup[] {
+export function groupCatalog(items: PricedCard[], sort?: string): CatalogGroup[] {
   const position = new Map(items.map((item, index) => [item.id, index]));
-  const families = new Map<string, CatalogItem[]>();
-  const loose: CatalogItem[] = [];
+  const families = new Map<string, PricedCard[]>();
+  const loose: PricedCard[] = [];
   for (const item of items) {
     if (!item.family) { loose.push(item); continue; }
     const members = families.get(item.family.id);
     if (members) members.push(item); else families.set(item.family.id, [item]);
   }
-  const handRank = (item: CatalogItem) => handOf(item) === 'right' ? 0 : 1;
+  const handRank = (item: PricedCard) => handOf(item) === 'right' ? 0 : 1;
   const groups: CatalogGroup[] = [...families.values()].map((members) => {
-    const labels = new Map<string, CatalogItem[]>();
+    const labels = new Map<string, PricedCard[]>();
     for (const member of [...members].sort((a, b) => a.family!.tier - b.family!.tier)) {
       const twins = labels.get(member.family!.label);
       if (twins) twins.push(member); else labels.set(member.family!.label, [member]);
@@ -206,7 +206,7 @@ function diversifyFeatured(groups: CatalogGroup[]): CatalogGroup[] {
   const remaining = [...groups];
   const selected: CatalogGroup[] = [];
   const seen = new Map<string, number>();
-  const keys = (item: CatalogItem) => [`style:${bestFits(item, 1)[0]}`, `category:${item.category}`, `brand:${item.brand}`, item.gimbalType ? `gimbal:${item.gimbalType}` : null].filter((key) => key != null);
+  const keys = (item: PricedCard) => [`style:${bestFits(item, 1)[0]}`, `category:${item.category}`, `brand:${item.brand}`, item.gimbalType ? `gimbal:${item.gimbalType}` : null].filter((key) => key != null);
   const weights: Record<string, number> = { style: 14, category: 12, brand: 10, gimbal: 14 };
   const score = ({ lead }: CatalogGroup) => featuredRank(lead)
     - Math.min(60, keys(lead).reduce((sum, key) => sum + weights[key.split(':')[0]] * (seen.get(key) ?? 0), 0));

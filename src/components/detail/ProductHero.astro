@@ -4,7 +4,7 @@ import PlatformCompatibility from '../PlatformCompatibility.astro';
 import PricePanel from '../PricePanel.svelte';
 import PriceSummary from '../PriceSummary.svelte';
 import Explain from '../Explain.svelte';
-import { productImageSrc, categoryLabels } from '../../lib/catalog-ui';
+import { thumbnailSrc, categoryLabels } from '../../lib/catalog-ui';
 import { placementLabels, statusLabels } from '../../lib/labels';
 import type { Component, Placement, Price, PlatformCompatibility as Compat, ProductImage } from '../../lib/schema';
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
   sections: { href: string; label: string }[];
 }
 const p = Astro.props;
-const photo = productImageSrc(p.images[0]?.file);
+const photo = thumbnailSrc(p.images[0]?.file, 960);
 const hand = p.handedness && p.handedness !== 'n/a' ? (p.handedness === 'ambi' ? 'Ambidextrous' : `${p.handedness === 'right' ? 'Right' : 'Left'}-handed`) : null;
 ---
 <nav class="crumb" aria-label="Breadcrumb"><a href="/">Catalog</a><span aria-hidden="true">/</span><a href={p.crumb.href}>{p.crumb.label}</a><span aria-hidden="true">/</span><a href={`/brands/${p.brand}`}>{p.brandName}</a><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></nav>

@@ -3,9 +3,9 @@
   import BrandMark from './BrandMark.svelte';
   import Explain from './Explain.svelte';
   import GimbalBadge from './GimbalBadge.svelte';
-  import type { CatalogItem } from '../lib/catalog';
+  import type { CardItem } from '../lib/client-items';
   import type { UseCase } from '../lib/schema';
-  import { itemCategoryLabel, detailHref, formatAmount, productImageSrc, resolveItemRegion } from '../lib/catalog-ui';
+  import { itemCategoryLabel, detailHref, formatAmount, thumbnailSrc, resolveItemRegion } from '../lib/catalog-ui';
   import { bestFits, cardFacts, flyingStyles } from '../lib/catalog-columns';
   import { matchScore } from '../lib/catalog-filter';
   import { statusLabels } from '../lib/labels';
@@ -13,11 +13,11 @@
   import { regionStore } from '../lib/stores/region.svelte';
   import { compareStore, MAX_COMPARE_ITEMS } from '../lib/stores/compare.svelte';
   /** `styles` are the visitor's flying styles; without them the card shows the item's two strongest. `picker` renders under the name (family and hand variants). */
-  let { item, styles = [], picker }: { item: CatalogItem; styles?: UseCase[]; picker?: Snippet } = $props();
+  let { item, styles = [], picker }: { item: CardItem; styles?: UseCase[]; picker?: Snippet } = $props();
   const active = $derived(resolveItemRegion(item, regionStore.region));
   const selected = $derived(compareStore.hasItem(item.id));
   const full = $derived(!selected && compareStore.items.length >= MAX_COMPARE_ITEMS);
-  const photo = $derived(productImageSrc(item.images[0]?.file));
+  const photo = $derived(thumbnailSrc(item.images[0]?.file, 480));
   const facts = $derived(cardFacts(item));
   const shown = $derived(styles.length ? styles : bestFits(item));
   const meters = $derived(shown.map((key) => {

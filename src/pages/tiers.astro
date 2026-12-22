@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TierList from '../components/TierList.svelte';
 import { getCollection } from 'astro:content';
 import { getCatalogItems } from '../lib/catalog';
-import { productImageSrc } from '../lib/catalog-ui';
+import { thumbnailSrc } from '../lib/catalog-ui';
 import { buildTierItems } from '../lib/fit-tiers';
 
 const [catalog, components, families] = await Promise.all([getCatalogItems(), getCollection('components'), getCollection('families')]);
@@ -12,7 +12,7 @@ const familyOf = new Map(families.flatMap((family) => family.data.members.map((m
 // Variants are ranked as one entry; unreviewed parts start from the spec baseline.
 const items = buildTierItems(catalog
   .filter((item) => item.item_type === 'component' && item.status !== 'discontinued')
-  .map((item) => ({ id: item.id, brandName: item.brandName, image: productImageSrc(item.images[0]?.file), data: data.get(item.id)!, familyName: familyOf.get(item.id) })));
+  .map((item) => ({ id: item.id, brandName: item.brandName, image: thumbnailSrc(item.images[0]?.file, 160), data: data.get(item.id)!, familyName: familyOf.get(item.id) })));
 ---
 <BaseLayout title="Rank the hardware" image="/social/tiers.png" description="Make a tier list of flight sim sticks, throttles, yokes and pedals for your kind of flying, and share it to help tune our fit scores.">
   <header class="guide-header">

@@ -3,8 +3,8 @@
 @layer base {
   :root {
     color-scheme: light;
-    --font-sans: 'DM Sans', system-ui, sans-serif;
-    --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --font-sans: var(--font-dm-sans);
+    --font-display: var(--font-barlow-condensed);
     --color-paper: #f5f2e9;
     --color-ink: #172e42;
     --color-muted: #586875;

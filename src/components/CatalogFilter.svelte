@@ -1,19 +1,20 @@
 <script lang="ts">
   import Explain from './Explain.svelte';
   import { gimbalGlossaryKey, gimbalLabels, gimbalOrder } from '../lib/glossary';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import CatalogCard from './CatalogCard.svelte';
   import CatalogTable from './CatalogTable.svelte';
   import HardwareIcon from './HardwareIcon.svelte';
   import BrandMark from './BrandMark.svelte';
-  import type { CatalogItem } from '../lib/catalog';
+  import type { CardItem } from '../lib/client-items';
   import type { UseCase } from '../lib/schema';
   import { catalogCategories, resolveItemRegion } from '../lib/catalog-ui';
   import { flyingStyles } from '../lib/catalog-columns';
   import { filterCatalog, groupCatalog } from '../lib/catalog-filter';
+  import { emptyCatalogState, parseCatalogState, writeCatalogState, type CatalogState } from '../lib/catalog-url';
   import { platforms, type Platform } from '../lib/platforms';
   import { regionStore } from '../lib/stores/region.svelte';
-  let { initialItems, brandCount }: { initialItems: CatalogItem[]; brandCount: number } = $props();
+  let { initialItems, brandCount }: { initialItems: CardItem[]; brandCount: number } = $props();
   let showIndividualParts = $state(false);
   let showDiscontinued = $state(false);
   let urlReady = $state(false);
@@ -70,25 +71,56 @@
   }));
   const grouped = $derived(groupCatalog(filtered, effectiveSort));
   const rankingNote = $derived(effectiveSort === 'match' ? (styles.length > 1 ? 'best match first' : `best for ${flyingStyles.find(({ key }) => key === styles[0])?.label} first`) : fitSortLabel ? `best for ${fitSortLabel} first` : '');
-  function reset() {
-    search = ''; category = 'All'; brands = []; minimum = undefined; maximum = undefined;
-    ministick = false; brake = false; sensors = false; styles = []; sort = 'featured';
-    handedness = ''; minimumAxes = undefined; minimumInputs = undefined; itemType = ''; priceAvailability = '';
-    platform = ''; gimbalTypes = []; showDiscontinued = false; showIndividualParts = false;
+  const currentState = (): CatalogState => ({
+    search, category, brands, minimum, maximum, ministick, brake, sensors, styles, sort, handedness, minimumAxes, minimumInputs,
+    itemType, priceAvailability, platform, gimbalTypes, showIndividualParts, showDiscontinued,
+  });
+  function applyState(state: CatalogState) {
+    ({ search, category, brands, minimum, maximum, ministick, brake, sensors, styles, sort, handedness, minimumAxes, minimumInputs,
+      itemType, priceAvailability, platform, gimbalTypes, showIndividualParts, showDiscontinued } = state);
+  }
+  const reset = () => applyState(emptyCatalogState());
+  /** Cards appear a batch at a time as the visitor scrolls; the rest of the results are counted but not in the page yet. */
+  const BATCH = 40;
+  let limit = $state(BATCH);
+  const visible = $derived(grouped.slice(0, limit));
+  const listKey = $derived(JSON.stringify([currentState(), regionStore.region]));
+  let shownKey = '';
+  $effect(() => {
+    if (shownKey && shownKey !== listKey) limit = BATCH;
+    shownKey = listKey;
+  });
+  /** Load the next batch shortly before the visitor reaches the end of this one. */
+  function nearEnd(node: HTMLElement) {
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) limit += BATCH; }, { rootMargin: '900px' });
+    observer.observe(node);
+    return { destroy: () => observer.disconnect() };
+  }
+  const POSITION_KEY = 'catalog-position';
+  /** Coming back from a product page: show as many cards as before, then return to the same spot. */
+  async function restorePosition() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(POSITION_KEY) ?? 'null');
+      const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      if (entry?.type !== 'back_forward' || saved?.url !== location.href) return;
+      await tick();
+      limit = saved.limit;
+      await tick();
+      window.scrollTo({ top: saved.y, behavior: 'instant' });
+    } catch { /* Storage can be unavailable; the list then starts at the top. */ }
   }
   let chipBar: HTMLElement;
   onMount(() => {
     regionStore.init();
-    const restore = () => {
-      const params = new URL(location.href).searchParams;
-      showIndividualParts = params.get('showIndividualParts') === '1';
-      showDiscontinued = params.get('showDiscontinued') === '1';
-      const fly = (params.get('fly') ?? '').split(',');
-      styles = styleKeys.filter((key) => fly.includes(key));
-    };
+    const restore = () => applyState(parseCatalogState(new URL(location.href).searchParams, brandOptions.map(([id]) => id)));
     restore();
     urlReady = true;
     window.addEventListener('popstate', restore);
+    void restorePosition();
+    const savePosition = () => {
+      try { sessionStorage.setItem(POSITION_KEY, JSON.stringify({ url: location.href, limit, y: window.scrollY })); } catch { /* Not essential. */ }
+    };
+    window.addEventListener('pagehide', savePosition);
     try {
       const stored = localStorage.getItem('catalog-layout');
       if (stored === 'table' || stored === 'rows') layout = 'table';
@@ -98,15 +130,12 @@
       for (const menu of chipBar?.querySelectorAll('details[open]') ?? []) if (!menu.contains(event.target as Node)) menu.removeAttribute('open');
     };
     document.addEventListener('click', closeMenus);
-    return () => { window.removeEventListener('popstate', restore); document.removeEventListener('click', closeMenus); };
+    return () => { window.removeEventListener('popstate', restore); window.removeEventListener('pagehide', savePosition); document.removeEventListener('click', closeMenus); };
   });
   $effect(() => {
     if (!urlReady) return;
     const url = new URL(location.href);
-    const set = (key: string, value: string) => value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
-    set('showDiscontinued', showDiscontinued ? '1' : '');
-    set('showIndividualParts', showIndividualParts ? '1' : '');
-    set('fly', styles.join(','));
+    writeCatalogState(url.searchParams, currentState());
     history.replaceState(history.state, '', url);
   });
 </script>
@@ -175,9 +204,10 @@
   </div>
 
   {#if !filtered.length}<div class="empty"><h2>No hardware matches your filters.</h2><p>{activeCount} active {activeCount === 1 ? 'filter is' : 'filters are'} narrowing the catalog. Try fewer requirements or a broader search. Price filters use {regionStore.region} listings only.</p><button type="button" onclick={reset}>Reset all filters</button></div>
-  {:else if layout === 'table'}<CatalogTable groups={grouped} {category} {styles} sort={effectiveSort} onsort={(value) => sort = value === 'match' ? 'featured' : value} />
+  {:else if layout === 'table'}<CatalogTable groups={visible} {category} {styles} sort={effectiveSort} onsort={(value) => sort = value === 'match' ? 'featured' : value} />
     <p class="fit-note">{styles.length ? 'Showing fit for your flying styles only. Pick Anything to see all seven.' : 'Fit is 1–5 per flying style. Pick what you fly to narrow these columns and rank by match.'}</p>
-  {:else}<div class="grid">{#each grouped as group (group.key)}<CatalogCard {group} {styles} />{/each}</div>{/if}
+  {:else}<div class="grid">{#each visible as group (group.key)}<CatalogCard {group} {styles} />{/each}</div>{/if}
+  {#if grouped.length > limit}<div class="more" use:nearEnd><button type="button" onclick={() => limit += BATCH}>Show more ({grouped.length - limit} left)</button></div>{/if}
 </section>
 
 <style>
@@ -231,8 +261,9 @@
   .layouts button.active { background: var(--color-accent-soft); color: var(--color-accent); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; }
   .fit-note { margin: .6rem 0 0; color: var(--color-muted); font-size: .75rem; }
+  .more { padding: 1.5rem 0; text-align: center; }
   .empty { padding: 3rem 1rem; text-align: center; background: var(--color-surface); border: 1px solid var(--color-rule); } .empty h2 { font: 600 2rem/1.15 var(--font-display); } .empty p { color: var(--color-muted); }
-  .empty button { border: 1px solid var(--color-rule); border-radius: 2px; background: var(--color-surface); color: var(--color-ink); font: .875rem var(--font-sans); padding: .65rem .8rem; cursor: pointer; }
+  :is(.empty, .more) button { border: 1px solid var(--color-rule); border-radius: 2px; background: var(--color-surface); color: var(--color-ink); font: .875rem var(--font-sans); padding: .65rem .8rem; cursor: pointer; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .hero :is(button, a):focus-visible { outline-color: var(--color-highlight); }

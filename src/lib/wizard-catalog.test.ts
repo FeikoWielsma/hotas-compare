@@ -1,26 +1,46 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { CatalogItem } from './catalog';
+import { wizardItem, type WizardItem } from './client-items';
 import { readContentCollections } from './fixtures/real-catalog';
+import frozenPrices from './fixtures/wizard-prices.json';
 import { normalizeWizardAnswers, picksOf, recommendLoadout } from './wizard';
 import type { WizardAnswers } from './wizard';
-import type { Region } from './schema';
+import { UseCaseEnum, type Region } from './schema';
 
-// Editorial regressions for issue #35, run against the real catalog. When prices or data change,
-// re-check the picks against the maintainer guidance rather than updating expectations blindly.
+// Editorial regressions for issue #35, run against the real catalog as the browser receives it. Prices come
+// from a snapshot, so these fail when fit data or the engine changes and not when a store runs a sale. When
+// data changes, re-check the picks against the maintainer guidance rather than updating expectations blindly.
 const collections = vi.hoisted(() => ({ values: {} as Record<string, unknown[]> }));
 vi.mock('astro:content', () => ({ getCollection: (name: string) => collections.values[name] }));
 
-const catalogs = {} as Record<Region, CatalogItem[]>;
+const catalogs = {} as Record<Region, WizardItem[]>;
+const live = {} as Record<Region, WizardItem[]>;
 beforeAll(async () => {
-  collections.values = readContentCollections();
+  const content = readContentCollections();
+  const frozen = new Map(Object.entries(frozenPrices));
   const { getCatalogItems } = await import('./catalog');
-  for (const region of ['US', 'EU'] as const) catalogs[region] = await getCatalogItems(region, new Date('2026-10-25'));
+  collections.values = content;
+  for (const region of ['US', 'UK', 'EU'] as const) live[region] = (await getCatalogItems(region)).map(wizardItem);
+  const withFrozenPrices = (entries: { id: string; data: unknown }[]) => entries.map(({ id, data }) => ({ id, data: { ...data as object, ...(frozen.has(id) ? { prices: frozen.get(id) } : {}) } }));
+  collections.values = { ...content, components: withFrozenPrices(content.components), bundles: withFrozenPrices(content.bundles) };
+  for (const region of ['US', 'EU'] as const) catalogs[region] = (await getCatalogItems(region, new Date('2026-10-25'))).map(wizardItem);
 });
 const recommend = (answers: Partial<WizardAnswers>, region: Region = 'US') => recommendLoadout(catalogs[region], normalizeWizardAnswers(answers), region);
 const ids = (answers: Partial<WizardAnswers>, region: Region = 'US') => recommend(answers, region).items.map((item) => item.id);
 
 const avoided = ['logitech/g-saitek-pro-flight-yoke', 'logitech/g-saitek-pro-flight-throttle-quadrant', 'logitech/g-saitek-pro-flight-rudder-pedals', 'logitech/flight-yoke-system', 'thrustmaster/t-flight-rudder-pedals-tfrp'];
 const velocityOne = 'turtle-beach/velocityone-flight-yoke-system';
+
+describe('current prices', () => {
+  it('completes a setup for every flying style in every region at a mid budget', () => {
+    for (const region of ['US', 'UK', 'EU'] as const) {
+      for (const useCase of UseCaseEnum.options) {
+        const result = recommendLoadout(live[region], normalizeWizardAnswers({ useCase, budgetMax: 750 }), region);
+        expect(result.complete, `${region} ${useCase}`).toBe(true);
+        expect(result.totalPrice, `${region} ${useCase}`).toBeLessThanOrEqual(750);
+      }
+    }
+  });
+});
 
 describe('airliner and GA picks', () => {
   it('recommends the VelocityOne all-in-one when a budget buyer has no pedals', () => {
@@ -149,7 +169,7 @@ describe('helicopter picks', () => {
 
 describe('avoided hardware', () => {
   it('never picks Logitech yokes, quadrants or pedals, or T.Flight pedals (alone or in a pack)', () => {
-    const avoidedOrPack = (item: CatalogItem) => avoided.includes(item.id) || item.componentIds.some((id) => avoided.includes(id));
+    const avoidedOrPack = (item: WizardItem) => avoided.includes(item.id) || item.componentIds.some((id) => avoided.includes(id));
     for (const region of ['US', 'EU'] as const) {
       for (const useCase of ['airliner', 'ga', 'heli', 'ww2', 'modern_jet'] as const) {
         for (const budgetMax of [150, 250, 300, 350, 500, 750, 1500, 3000]) {

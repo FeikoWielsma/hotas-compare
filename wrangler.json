@@ -1,14 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hotas-compare",
-  "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-10-12",
-  "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS"
-  },
-  "observability": {
-    "enabled": true
+    "directory": "./dist/client",
+    "not_found_handling": "404-page"
   }
 }
