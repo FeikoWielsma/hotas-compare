@@ -31,6 +31,8 @@ export default defineConfig({
     { provider: fontProviders.google(), name: 'Barlow Condensed', cssVariable: '--font-barlow-condensed', weights: [600, 700], styles: ['normal'], subsets: ['latin', 'latin-ext'], fallbacks: ['Arial Narrow', 'sans-serif'] },
   ],
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    // Scratch folders and build output hold thousands of files the dev server has no use for.
+    server: { watch: { ignored: ['**/dist/**', '**/work/**', '**/random_img_dump/**', '**/research-tools/**'] } },
   }
 });

@@ -1,4 +1,5 @@
 import { parse, stringify } from 'yaml';
+import { parseYaml } from '../../scripts/content';
 import { PriceSchema } from './schema';
 import { describe, expect, it } from 'vitest';
 import { feedRequest, parseFeed, priceMove, updatePriceText } from './price-feeds';
@@ -43,7 +44,8 @@ describe('parseFeed', () => {
   it('finds a VIRPIL product in the store catalogue, with its new address and tax basis', () => {
     const body = { products: [{ handle: 'other', variants: [{ price: '1.00' }] }, { handle: 'flnkr-grip', variants: [{ price: '399.95', available: true }] }, { handle: 'mixed', variants: [{ price: '1.00' }, { price: '2.00' }] }] };
     expect(parseFeed(req('https://virpil-controls.eu/vpc-flnkr-grip.html'), body)).toEqual({ ok: true, amount: 399.95, inStock: true, url: 'https://eu.virpil-controls.com/products/flnkr-grip', inclVat: true });
-    expect(parseFeed(req('https://virpil-controls.us.com/flnkr-grip.html'), body)).toMatchObject({ inclVat: false });
+    expect(parseFeed(req('https://virpil-controls.us.com/flnkr-grip.html'), body)).not.toHaveProperty('inclVat');
+    expect(parseFeed(req('https://virpil-controls.co.uk/flnkr-grip.html'), body)).not.toHaveProperty('inclVat');
     expect(parseFeed(req('https://virpil-controls.eu/mixed.html'), body)).toMatchObject({ ok: false, ambiguous: true });
     expect(parseFeed(req('https://virpil-controls.eu/gone.html'), body)).toMatchObject({ ok: false, reason: 'no longer in the store catalogue' });
   });
@@ -100,6 +102,12 @@ describe('updatePriceText with a moved store', () => {
     const after = parse(updatePriceText(before, 'EU', 'https://virpil-controls.eu/a.html', 121, '2026-12-22', { url: 'https://eu.virpil-controls.com/products/a', inclVat: true })!);
     expect(after).toEqual({ name: 'Grip', prices: [{ region: 'EU', currency: 'EUR', amount: 121, incl_vat: true, store: 'eu.virpil-controls.com', url: 'https://eu.virpil-controls.com/products/a', verified: '2026-12-22', source: 'feed' }], verification: 'draft' });
   });
+});
+
+it('writes price entries that Astro can read back', () => {
+  const before = stringify({ prices: [{ region: 'EU', currency: 'EUR', amount: 100, store: 'x', url: 'https://eu.winctrl.com/p/1.html', verified: '2026-10-01' }] });
+  const [price] = parseYaml(updatePriceText(before, 'EU', 'https://eu.winctrl.com/p/1.html', 110, '2026-12-22')!).prices;
+  expect(PriceSchema.parse(price).history).toEqual([{ amount: 100, verified: '2026-10-01' }]);
 });
 
 describe('price history', () => {

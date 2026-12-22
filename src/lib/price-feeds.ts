@@ -108,8 +108,8 @@ export function parseFeed(request: FeedRequest, body: unknown): FeedResult {
     const store = new URL(request.url);
     return {
       ok: true, amount: round(prices[0]), inStock: product.variants.some((v) => v.available), url: `${store.origin}/products/${product.handle}`,
-      // The EU and UK stores list consumer prices; the US store lists prices before sales tax.
-      inclVat: !store.hostname.startsWith('us.'),
+      // The EU store began quoting VAT in the move. The UK and US stores still list the ex-tax amounts they always did.
+      ...(store.hostname.startsWith('eu.') ? { inclVat: true } : {}),
     };
   } catch (error) {
     return { ok: false, reason: `unreadable response: ${(error as Error).message}` };
@@ -165,9 +165,10 @@ export function updatePriceText(text: string, region: string, url: string, amoun
       const unique = history.filter((entry, index) => !history.slice(index + 1).some(
         (later) => later.amount === entry.amount && later.verified === entry.verified,
       ));
+      // Dates must be quoted: Astro's YAML parser turns bare ones into Date objects, which the schema rejects.
       const nextHistory = PriceHistorySchema.parse(unique.slice(-10));
       removeField(block, 'history');
-      block.push(...stringify({ history: nextHistory }).trimEnd().split('\n').map((line) => indent + line));
+      block.push(...stringify({ history: nextHistory }, { defaultStringType: 'QUOTE_SINGLE', defaultKeyType: 'PLAIN' }).trimEnd().split('\n').map((line) => indent + line));
     }
     set('amount', String(amount));
     set('verified', `'${verified}'`);

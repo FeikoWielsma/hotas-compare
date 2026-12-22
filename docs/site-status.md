@@ -1,4 +1,4 @@
-# Site status — 2026-10-31
+# Site status — 2026-12-22
 
 The public catalog, product and brand pages, comparison, regional pricing,
 search, setup guide and tier lists are live. The site is static and hosted on
@@ -27,11 +27,9 @@ and passive accessories (extensions, mounts, cams) wait until that is done.
 2. **Finish the remaining complete-product inventories.** The T.Flight HOTAS 4
    and One family, MOZA MTP and MTQ, and Honeycomb Echo stay partial because
    exact sources do not settle them. Keep those facts unknown until they do.
-3. **Decide on production editing.** `/keystatic` returns 404 because Pages
-   serves only the static build, so no server routes exist there. The local dev
-   server serves `/keystatic`. Production editing needs a
-   move to Cloudflare Workers, or Pages Functions, plus a GitHub app and its
-   secrets, all outside the repository.
+3. **Decide on production editing.** The CMS runs on the dev server only.
+   Editing on the live site needs a server (Cloudflare Workers), a GitHub app
+   and its secrets, all outside the repository.
 4. **Fill fit gaps.** The 46 modules have no fit scores, which is acceptable
    until panels are in scope.
 5. **Review the 8 products with no price** (6 are still sold). Do not fill
@@ -42,8 +40,14 @@ and passive accessories (extensions, mounts, cams) wait until that is done.
 - `.github/workflows/ci.yml` runs `pnpm check`, `pnpm test` and `pnpm build` on
   pushes to `main` and on pull requests. Pages deploys independently of it, so
   a failed run warns but does not block a release.
-- `.github/workflows/price-refresh.yml` opens a weekly price pull request. Its
-  only recorded run failed on a missing `.nvmrc`, which now exists. It has not
-  yet run successfully.
+- `.github/workflows/price-refresh.yml` checks store prices weekly and opens a
+  pull request. It delivered nothing before 2026-12-22: the repository setting
+  that lets Actions open pull requests was off, and tests tied to live prices
+  failed whenever a store changed one. Wizard tests now use the price snapshot
+  in `src/lib/fixtures/wizard-prices.json`; do not refresh it with new prices
+  unless the expected picks are re-checked too.
+- Thrustmaster, Logitech, Honeycomb, MOZA, Turtle Beach, MFG and Slaw have no
+  price feed. Their prices must be checked by hand and are marked old after 90
+  days.
 - `src/lib/content-checks.test.ts` rejects unsourced superlatives in catalog
   text.

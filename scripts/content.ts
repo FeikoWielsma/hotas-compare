@@ -10,8 +10,11 @@ export function contentFiles(dir = 'src/content'): string[] {
   });
 }
 
+/** Parse like Astro does, where an unquoted date is a Date rather than a string, so tests catch what would break the build. */
+export const parseYaml = (text: string) => parse(text, { customTags: ['timestamp'] });
+
 export function readContent(file: string) {
-  return parse(readFileSync(file, 'utf8'));
+  return parseYaml(readFileSync(file, 'utf8'));
 }
 
 export function products() {

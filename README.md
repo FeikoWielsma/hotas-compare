@@ -15,6 +15,8 @@ pnpm install --frozen-lockfile
 pnpm exec astro dev --background
 ```
 
+The dev server also serves the CMS at `/keystatic`, which edits the YAML files on disk.
+
 Manage the server with `pnpm exec astro dev status`, `pnpm exec astro dev logs`
 and `pnpm exec astro dev stop`.
 
@@ -33,8 +35,18 @@ pnpm test
 pnpm build
 ```
 
-The build creates public pages and `/api/catalog.json` in `dist/client`,
-server output in `dist/server`, and the public Pagefind search index.
+The build writes a fully static site to `dist/client`: the pages, resized product
+photos, the Pagefind search index, and these JSON files:
+
+- `/api/search.json`: names, prices and photos, for search and the compare picker
+- `/api/items/<id>.json`: one product in full, for the comparison table
+- `/api/catalog.json`: the whole catalog, as a public export
+
+Islands receive only the fields listed in `src/lib/client-items.ts`. Add a field
+there before reading it in a component; `pnpm check` fails otherwise.
+
+Product photos go in `public/images/` at their original size. Link to them with
+`thumbnailSrc()`, which points at a copy resized by `integrations/thumbnails.ts`.
 
 ## Deployment
 
@@ -47,11 +59,8 @@ and assets after it succeeds.
 git push origin main
 ```
 
-`pnpm deploy` runs `wrangler deploy`, targeting the **Worker** in
-`wrangler.json`. This separate deployment path requires Cloudflare
-authentication and is not the currently observed Pages release process.
-Unifying these paths and enabling production Keystatic server routes remain
-open work. A successful static Pages build does not enable the CMS.
+`pnpm deploy` uploads the same static files to a Cloudflare **Worker**
+(`wrangler.json`). It is an alternative to Pages, not the current release process.
 
 The [original plan](docs/implementation_plan.md) and
 [research handover](docs/handover-hillclimb.md) provide background. Their

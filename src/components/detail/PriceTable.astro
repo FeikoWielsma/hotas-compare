@@ -19,7 +19,7 @@ const rows = (['EU', 'UK', 'US'] as const).map(region => {
     {offers.map(offer => <p class="vat">{offer.url ? <a href={offer.url} rel="external noopener">{priceOfferLabel(offer)} ↗</a> : priceOfferLabel(offer)} · {vatLabel(offer)} · checked {offer.verified}</p>)}
     {notes[region] && <p class="note">{notes[region]}</p>}
   </article>)}</div>
-  <p class="foot">Prices are recorded by hand from the listed store and exclude shipping and import charges unless the note says otherwise.</p>
+  <p class="foot">Prices exclude shipping and import charges unless the note says otherwise.</p>
 </section>
 <style>
   .pricing { padding-top: 1.5rem; border-top: 1px solid var(--color-rule); scroll-margin-top: 4rem; }
