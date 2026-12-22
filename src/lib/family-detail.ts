@@ -1,5 +1,5 @@
 import type { CatalogItem } from './catalog';
-import { familyOf, type FamilyEntry } from './families';
+import { familyOf, type FamilyEntry, type FamilyView } from './families';
 import { isSuperseded } from './successors';
 import { controlTypes, inventoryCount, inventoryComplete } from './control-inventory';
 import { resolvePrice } from './derive';
@@ -10,6 +10,12 @@ export type DeskSpecs = Record<string, Component['physical']>;
 
 export function detailFamily(item: CatalogItem, families: FamilyEntry[], items: CatalogItem[]) {
   return familyOf(item, families, items.filter(member => !isSuperseded(member)));
+}
+
+/** What the diff table island reads. A full FamilyView repeats every member under members, tiers, siblings and lineup. */
+export type DiffFamily = Pick<FamilyView<CatalogItem>, 'name' | 'lineup'> & { current: { id: string } };
+export function diffFamily(family: FamilyView<CatalogItem>): DiffFamily {
+  return { name: family.name, lineup: family.lineup, current: { id: family.current.id } };
 }
 
 export function familyDiffRows(items: CatalogItem[], region: Region, mountNames: Record<string, string> = {}, physical: DeskSpecs = {}) {

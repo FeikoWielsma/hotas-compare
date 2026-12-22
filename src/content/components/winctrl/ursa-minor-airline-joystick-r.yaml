@@ -65,6 +65,7 @@ hardware:
   - name: Rx
   - name: Ry
   - name: Slider
+connectivity:
   standalone_usb: true
 airliner_family: airbus
 use_case_fit:

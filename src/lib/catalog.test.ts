@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentSchema, BundleSchema, BrandSchema, FamilySchema } from './schema';
-import { derivePedalBrakes, getCatalogItems, loadCatalog, resolveCatalogRegion } from './catalog';
+import { derivePedalBrakes, getCatalogItems, loadCatalog } from './catalog';
+import { resolveItemRegion } from './catalog-ui';
 
 const collections = vi.hoisted(() => ({ values: {} as Record<string, unknown[]> }));
 vi.mock('astro:content', () => ({ getCollection: (name: string) => collections.values[name] }));
@@ -81,7 +82,7 @@ describe('catalog serialization', () => {
     expect(combo.controlSections?.[1].controls[0]).not.toHaveProperty('push');
     expect(combo.resolvedPrice.price?.amount).toBe(120);
     expect(JSON.parse(JSON.stringify(items))).toEqual(items);
-    expect(resolveCatalogRegion(combo, 'EU').resolvedPrice.price).toBeUndefined();
+    expect(resolveItemRegion(combo, 'EU').resolvedPrice.price).toBeUndefined();
   });
 
   it('derives pedal brake status, damper status, and optional damper add-on links without affecting non-pedals', async () => {

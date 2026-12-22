@@ -25,7 +25,6 @@ function createCompareStore() {
   }
   return {
     get items(): readonly string[] { return [...selected]; },
-    get selectedIds(): readonly string[] { return [...selected]; },
     get href() { return `/compare?${new URLSearchParams({ items: selected.join(',') })}`; },
     init() {
       if (initialized || typeof window === 'undefined') return;

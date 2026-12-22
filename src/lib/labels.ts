@@ -26,6 +26,8 @@ export function humanize(value: string | null | undefined): string {
 
 export const statusLabels = { current: 'Available', discontinued: 'Discontinued', announced: 'Announced' } as const;
 export const placementLabels = { desk: 'Desk only', mount_only: 'Mount required', both: 'Desk or mount' } as const;
+/** Brand `country` codes as shown on brand pages; an unlisted code is shown as stored. */
+export const countryNames: Record<string, string> = { US: 'United States', CH: 'Switzerland', HR: 'Croatia', CN: 'China', PL: 'Poland', FR: 'France', BY: 'Belarus' };
 
 export function yesNoUnknown(value: boolean | null | undefined) {
   return value == null ? null : value ? 'Yes' : 'No';

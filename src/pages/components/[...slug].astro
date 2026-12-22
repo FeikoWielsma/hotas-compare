@@ -6,8 +6,8 @@ import SuccessorBanner from '../../components/detail/SuccessorBanner.astro';
 import { resolveSuccessor } from '../../lib/successors';
 import FamilySwitcher from '../../components/detail/FamilySwitcher.astro';
 import FamilyDiff from '../../components/detail/FamilyDiff.svelte';
-import { detailFamily } from '../../lib/family-detail';
-import { loadCatalog } from '../../lib/catalog';
+import { detailFamily, diffFamily } from '../../lib/family-detail';
+import { loadCatalog, needsPedals, usesPotentiometerPrimaryAxes } from '../../lib/catalog';
 import ProductHero from '../../components/detail/ProductHero.astro';
 import UseCaseFit from '../../components/detail/UseCaseFit.astro';
 import Reviews from '../../components/detail/Reviews.astro';
@@ -15,7 +15,6 @@ import PriceTable from '../../components/detail/PriceTable.astro';
 import UpgradePaths from '../../components/detail/UpgradePaths.astro';
 import Explain from '../../components/Explain.svelte';
 import { compatibleParts, resolveUpgradePaths } from '../../lib/upgrades';
-import { needsPedals, usesPotentiometerPrimaryAxes } from '../../lib/catalog';
 import { gimbalGlossaryKey, gimbalLabels } from '../../lib/glossary';
 import ControlInventory from '../../components/ControlInventory.svelte';
 import { productJsonLd } from '../../lib/structured-data';
@@ -96,7 +95,7 @@ const sections = [
   </ProductHero>
   {containingBundles.length > 0 && <section id="combos" class="combos" aria-labelledby="containing-bundles"><h2 id="containing-bundles">Available in these combos</h2><ul>{containingBundles.map(bundle => <li><a href={`/bundles/${bundle.id}`}>{bundle.data.name}</a></li>)}</ul></section>}
   <SuccessorBanner successor={successor} />
-  {family && <FamilyDiff client:load family={family} mountNames={familyMountNames} physical={familyPhysical} />}
+  {family && <FamilyDiff client:load family={diffFamily(family)} mountNames={familyMountNames} physical={familyPhysical} />}
   {showFit && <UseCaseFit fit={c.use_case_fit} source={c.use_case_fit_source} />}
   {c.external_reviews.length > 0 && <Reviews reviews={c.external_reviews} />}
   <div id="controls" class="anchor"><ControlInventory sections={[c]} /></div>

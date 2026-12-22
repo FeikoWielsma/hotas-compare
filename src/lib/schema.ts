@@ -239,7 +239,7 @@ export const PriceSchema = z.object({
   history: PriceHistorySchema.optional(),
   incl_vat: z.boolean().default(true),
   store: z.string(),
-  url: z.string().url().optional(),
+  url: z.url().optional(),
   verified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
   source: z.enum(['manual', 'feed']).default('manual'),
 });
@@ -248,7 +248,7 @@ export type Price = z.infer<typeof PriceSchema>;
 // External Review Schema
 export const ExternalReviewSchema = z.object({
   reviewer: z.string(),
-  url: z.string().url(),
+  url: z.url(),
   summary: z.string(),
   tag: ReviewTagEnum,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
@@ -259,7 +259,7 @@ export type ExternalReview = z.infer<typeof ExternalReviewSchema>;
 export const UpgradePathSchema = z.object({
   to: z.string(),
   note: z.string(),
-  source: z.string().url().optional(),
+  source: z.url().optional(),
 });
 export type UpgradePath = z.infer<typeof UpgradePathSchema>;
 
@@ -301,7 +301,7 @@ export const BrandSchema = z.object({
   name: z.string(),
   former_names: z.array(z.string()).default([]),
   country: z.string().optional(),
-  website: z.string().url().optional(),
+  website: z.url().optional(),
   landed_cost_notes: z.record(z.string(), z.string()).default({}),
 });
 export type Brand = z.infer<typeof BrandSchema>;
@@ -319,7 +319,7 @@ export type MountStandard = z.infer<typeof MountStandardSchema>;
 export const ReviewerSchema = z.object({
   name: z.string(),
   platform: z.string(),
-  url: z.string().url(),
+  url: z.url(),
   notes: z.string().optional(),
 });
 export type Reviewer = z.infer<typeof ReviewerSchema>;

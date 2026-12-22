@@ -1,4 +1,4 @@
-# Weekly price check against store feeds (VKB US, flightsimcontrols, WINCTRL, VIRPIL EU).
+# Weekly price check against store feeds (VKB US, flightsimcontrols, WINCTRL, VIRPIL).
 # Opens or updates a pull request with the changed prices and the full report; nothing is
 # merged automatically. Big moves and announced products are held for review in the report.
 name: Price refresh

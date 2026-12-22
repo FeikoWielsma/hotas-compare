@@ -1,29 +1,34 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { categoryLabels, itemCategoryLabel, productImageSrc } from '../lib/catalog-ui';
-  import { compareStore } from '../lib/stores/compare.svelte';
+  import { compareStore, MAX_COMPARE_ITEMS } from '../lib/stores/compare.svelte';
   import type { CatalogItem } from '../lib/catalog';
   let { items = [] }: { items?: CatalogItem[] } = $props();
   let catalog = $state<CatalogItem[]>([]);
   let failed = $state(false);
   let open = $state(false);
   const selected = $derived(compareStore.items.map((id) => (items.length ? items : catalog).find((item) => item.id === id) ?? { id, name: id, category: 'unavailable', images: [] }));
+  const controller = new AbortController();
+  let requested = false;
   onMount(() => {
     compareStore.init();
-    if (items.length) return;
-    const controller = new AbortController();
+    return () => controller.abort();
+  });
+  // Product names are only needed once something is selected, so most visits never download the catalog.
+  $effect(() => {
+    if (requested || items.length || !compareStore.items.length) return;
+    requested = true;
     fetch('/api/catalog.json', { signal: controller.signal }).then((response) => {
       if (!response.ok) throw new Error('Catalog unavailable');
       return response.json();
     }).then((data: CatalogItem[]) => { catalog = data; }).catch((error) => { if (error.name !== 'AbortError') failed = true; });
-    return () => controller.abort();
   });
 </script>
 
 {#if selected.length > 0}
   <aside class="compare-tray" aria-label="Selected comparison items">
     <div class="tray-bar">
-      <button type="button" class="toggle" aria-expanded={open} onclick={() => open = !open}><span class="tray-title">Your comparison</span> <span aria-live="polite">{selected.length} of 4</span> <span aria-hidden="true">{open ? '▾' : '▴'}</span></button>
+      <button type="button" class="toggle" aria-expanded={open} onclick={() => open = !open}><span class="tray-title">Your comparison</span> <span aria-live="polite">{selected.length} of {MAX_COMPARE_ITEMS}</span> <span aria-hidden="true">{open ? '▾' : '▴'}</span></button>
       <div class="thumbs" aria-hidden="true">{#each selected as item (item.id)}{@const photo = productImageSrc(item.images[0]?.file)}{#if photo}<img src={photo} alt="" onerror={(event) => { event.currentTarget.hidden = true; }} />{/if}{/each}</div>
       <a class="compare-link" href={compareStore.href}>Compare {selected.length} <span aria-hidden="true">↗</span></a>
     </div>

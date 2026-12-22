@@ -30,7 +30,8 @@ export interface Features {
 }
 
 const sum = (c: Component, type: string) => c.controls.filter((x) => x.type === type).reduce((n, x) => n + ('count' in x ? x.count ?? 1 : 1), 0);
-const TWIST_AXIS = /twist|(^|[ _-])r?z($|[ _-])|rudder/i;
+/** Hardware axis names that give a stick its own yaw: a twist, an Rz/Z axis or a rudder axis. */
+export const TWIST_AXIS = /twist|(^|[ _-])r?z($|[ _-])|rudder/i;
 
 export function features(c: Component): Features {
   const levers = c.controls.filter((x) => x.type === 'lever');

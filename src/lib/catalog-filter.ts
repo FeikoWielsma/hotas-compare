@@ -36,10 +36,10 @@ export function matchScore(item: Pick<CatalogItem, 'use_case_fit'>, fits: UseCas
   return fits.length ? fits.reduce((sum, key) => sum + item.use_case_fit[key], 0) / fits.length : null;
 }
 
-/** Filter a regional catalog projection. Unknown counts cannot meet a positive minimum. */
 /** A review nudges the order; fit decides it. Avoid stays below everything unreviewed. */
 const reviewTagWeight: Record<string, number> = { recommended: 10, mixed: 0, neutral: 0, avoid: -300 };
 
+/** Filter a regional catalog projection. Unknown counts cannot meet a positive minimum. */
 export function filterCatalog(items: CatalogItem[], filters: CatalogFilters = {}): CatalogItem[] {
   const query = (filters.search ?? '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const meetsMinimum = (count: number, minimum?: number) => minimum == null || minimum <= 0 || (Number.isFinite(count) && count > 0 && count >= minimum);

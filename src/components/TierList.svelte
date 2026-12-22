@@ -193,7 +193,7 @@
     // Registered by hand because it must be able to cancel scrolling once a touch drag has started.
     const holdScroll = (event: TouchEvent) => { if (drag) event.preventDefault(); };
     root.addEventListener('touchmove', holdScroll, { passive: false });
-    by = localStorage.getItem(NAME_KEY) ?? '';
+    try { by = localStorage.getItem(NAME_KEY) ?? ''; } catch { /* Storage can be disabled; the list still works. */ }
     const restore = () => {
       const shared = parseTierList(location.search, ids);
       if (shared && groupsWithItems.includes(shared.group)) {
@@ -212,7 +212,11 @@
     if (sharedBy) return;
     history.replaceState(history.state, '', `${location.pathname}?${serializeTierList(memberList())}`);
   });
-  $effect(() => { if (ready) localStorage.setItem(NAME_KEY, by); });
+  $effect(() => {
+    const name = by;
+    if (!ready) return;
+    try { localStorage.setItem(NAME_KEY, name); } catch { /* Storage can be disabled. */ }
+  });
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -245,7 +249,7 @@
 
   <p class="hint">Tap a part, then pick its tier in the bar that appears, or press <kbd>S</kbd> or <kbd>5</kbd>–<kbd>1</kbd> (<kbd>0</kbd> to unrank). Order counts: best first within a tier. Drag a part before or after another (on a touch screen, hold it first), or use ◀ ▶ in the bar or <kbd>←</kbd> <kbd>→</kbd>. Leave parts you don't know unranked.</p>
 
-  <div class="board">
+  <div class="board" role="list">
     {#each TIERS as tier (tier)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <div class="row t{tier}" class:target={!!selected} class:drop={drag?.target?.tier === tier} data-tier={tier} role="listitem" onclick={(e) => { if (e.target === e.currentTarget) place(tier); }}>

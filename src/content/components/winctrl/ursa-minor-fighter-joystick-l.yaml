@@ -87,6 +87,7 @@ hardware:
   - name: Rx
   - name: Ry
   - name: Slider
+connectivity:
   standalone_usb: true
 use_case_fit:
   modern_jet: 4

@@ -7,7 +7,8 @@ import type { Region } from '../lib/schema';
 /** `pageSearch`: the page has its own search box, so the header's search button is hidden (Ctrl+K still works). */
 interface Props { initialRegion?: Region; pageSearch?: boolean }
 const { initialRegion, pageSearch = false } = Astro.props;
-const searchItems = (await getCatalogItems()).map(item => ({ name: item.name, brandName: item.brandName, category: item.category, yokePart: item.yokePart, prices: item.prices, formerBrandNames: item.formerBrandNames, image: item.images[0]?.file, url: detailHref(item) }));
+// This index is serialized into every page, so prices carry only what the result row reads.
+const searchItems = (await getCatalogItems()).map(item => ({ name: item.name, brandName: item.brandName, category: item.category, yokePart: item.yokePart, prices: item.prices.map(({ url, history, ...price }) => price), formerBrandNames: item.formerBrandNames, image: item.images[0]?.file, url: detailHref(item) }));
 const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Compare' }, { href: '/brands', label: 'Brands' }, { href: '/wizard', label: 'Setup guide' }];
 ---
 
@@ -44,7 +45,6 @@ const links = [{ href: '/', label: 'Catalog' }, { href: '/compare', label: 'Comp
     };
   }
   setupThemeToggle();
-  document.addEventListener('astro:page-load', setupThemeToggle);
 </script>
 
 <style>

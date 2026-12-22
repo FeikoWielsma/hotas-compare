@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogItem } from './catalog';
 import { deriveControlsSummary, resolvePrice } from './derive';
-import { resolveCatalogRegion } from './catalog';
+import { resolveItemRegion } from './catalog-ui';
 import { filterCatalog, groupCatalog, groupHandVariants, handVariant, matchScore, rankReasons, type CatalogGroup } from './catalog-filter';
 
 function item(overrides: Partial<CatalogItem> = {}): CatalogItem {
@@ -90,7 +90,7 @@ describe('catalog filters', () => {
     expect(items).toEqual([unknown, high, low]);
     expect(filterCatalog([unknown], { maximum: 1000 })).toEqual([]);
     const euItem = item({ prices: [{ region: 'EU', currency: 'EUR', amount: 100, store: 'Test', verified: '2026-10-01', incl_vat: true, kind: 'official', source: 'manual' }], resolvedPrice: price(100) });
-    expect(filterCatalog([resolveCatalogRegion(euItem, 'US')], { priceAvailability: 'available' })).toEqual([]);
+    expect(filterCatalog([resolveItemRegion(euItem, 'US')], { priceAvailability: 'available' })).toEqual([]);
     expect(filterCatalog([euItem], { priceAvailability: 'available' })).toEqual([euItem]);
   });
 

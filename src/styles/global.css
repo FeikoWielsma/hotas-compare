@@ -5,8 +5,6 @@
     color-scheme: light;
     --font-sans: 'DM Sans', system-ui, sans-serif;
     --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-    /* Compatibility for older numeric styles; all UI now uses proportional type. */
-    --font-mono: var(--font-sans);
     --color-paper: #f5f2e9;
     --color-ink: #172e42;
     --color-muted: #586875;
@@ -20,20 +18,6 @@
     --color-highlight: #ed7044;
     --color-success: #326447;
     --color-danger: #b7352b;
-    --bg-cockpit: var(--color-paper);
-    --bg-panel: var(--color-surface);
-    --bg-panel-elevated: var(--color-photo);
-    --border-cockpit: var(--color-rule);
-    --border-cockpit-glow: var(--color-accent);
-    --text-primary: var(--color-ink);
-    --text-secondary: var(--color-muted);
-    --text-muted: var(--color-muted);
-    --accent-amber: var(--color-accent);
-    --accent-amber-light: var(--color-accent);
-    --accent-amber-glow: var(--color-accent-soft);
-    --hud-green: var(--color-success);
-    --hud-cyan: var(--color-muted);
-    --hud-red: var(--color-danger);
   }
 
   :root:not(.light) {
@@ -66,7 +50,6 @@
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
   main { flex: 1; width: min(100%, 1320px); margin-inline: auto; padding: 2rem 2.5rem 3.5rem; }
   body:has(.compare-tray) { padding-bottom: 190px; }
-  .font-mono-numbers { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
   .skip-link { position: fixed; top: -100px; left: 1rem; z-index: 100; padding: .75rem 1rem; background: var(--color-accent); color: var(--color-paper); }
   .skip-link:focus { top: 1rem; }
   ::selection { color: var(--color-ink); background: var(--color-accent-soft); }

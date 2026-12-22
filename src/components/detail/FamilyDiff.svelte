@@ -1,12 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import type { FamilyView } from '../../lib/families';
-  import type { CatalogItem } from '../../lib/catalog';
-  import { familyDiffRows, type DeskSpecs } from '../../lib/family-detail';
+  import { familyDiffRows, type DeskSpecs, type DiffFamily } from '../../lib/family-detail';
   import { familyCompareTarget } from '../../lib/family-compare';
   import { detailHref } from '../../lib/catalog-ui';
   import { regionStore } from '../../lib/stores/region.svelte';
-  let { family, mountNames, physical }: { family: FamilyView<CatalogItem>; mountNames: Record<string, string>; physical: DeskSpecs } = $props();
+  let { family, mountNames, physical }: { family: DiffFamily; mountNames: Record<string, string>; physical: DeskSpecs } = $props();
   const rows = $derived(familyDiffRows(family.lineup.map(member => member.item), regionStore.region, mountNames, physical));
   const compareTarget = familyCompareTarget(family.lineup.map(member => member.id));
   onMount(() => regionStore.init());

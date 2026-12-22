@@ -6,6 +6,7 @@ import JournalHeader from '../../components/JournalHeader.astro';
 import ProductCard from '../../components/ProductCard.svelte';
 import { getCatalogItems } from '../../lib/catalog';
 import { cardItem, categoryLabels } from '../../lib/catalog-ui';
+import { countryNames as countries } from '../../lib/labels';
 export async function getStaticPaths(){const brands=await getCollection('brands');return brands.map(({id,data})=>({params:{brand:id},props:{brand:{id,data}}}));}
 const { brand: entry } = Astro.props; const { id, data: b } = entry;
 const own = (await getCatalogItems()).filter(x => x.brand === id);
@@ -13,7 +14,6 @@ const own = (await getCatalogItems()).filter(x => x.brand === id);
 const order = ['stick_fixed', 'base', 'grip', 'throttle', 'pedals', 'yoke', 'quadrant', 'module', 'hotas_bundle', 'hosas_bundle', 'stick_combo', 'yoke_bundle', 'system'] as const;
 const plural: Record<string, string> = { stick_fixed: 'Sticks', base: 'Bases', grip: 'Grips', throttle: 'Throttles', pedals: 'Pedals', yoke: 'Yokes', quadrant: 'Quadrants', module: 'Modules & panels', hotas_bundle: 'HOTAS bundles', hosas_bundle: 'HOSAS bundles', stick_combo: 'Stick combos', yoke_bundle: 'Yoke bundles', system: 'Systems' };
 const groups = order.map(cat => ({ cat, label: plural[cat] ?? categoryLabels[cat], items: own.filter(x => (x.yokePart ? 'yoke' : x.category) === cat) })).filter(g => g.items.length);
-const countries: Record<string, string> = { US: 'United States', CH: 'Switzerland', HR: 'Croatia', CN: 'China', PL: 'Poland', FR: 'France', BY: 'Belarus' };
 const jsonLd = { '@context': 'https://schema.org', '@type': 'Brand', name: b.name, url: b.website ?? new URL(Astro.url.pathname, Astro.site).href, ...(b.website ? { sameAs: b.website } : {}) };
 ---
 <BaseLayout title={b.name} jsonLd={jsonLd} description={`${b.name} flight simulation hardware, products and shipping notes.`}>

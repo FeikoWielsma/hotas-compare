@@ -1,4 +1,4 @@
-import { fitCap } from './fit-baseline';
+import { fitCap, TWIST_AXIS } from './fit-baseline';
 import { isListed } from './visibility';
 import { resolveSuccessor } from './successors';
 import { deriveComponentStats, deriveControlsSummary, resolvePrice } from './derive';
@@ -47,11 +47,11 @@ export interface CatalogItem {
   budgetGear?: true;
   /** Tag of the most recent external review (e.g. Mysh's latest roundup), if any. */
   reviewTag?: ReviewTag | null;
-  /** The most recent external review, for review chips and rank explanations. */
   /** Airbus or Boeing replica; for bundles, set when the members agree. */
   airlinerFamily?: 'airbus' | 'boeing';
   /** Date no independent reviews could be found, for products still awaiting them. */
   reviewsPending?: string;
+  /** The most recent external review, for review chips and rank explanations. */
   latestReview?: { reviewer: string; reviewerName: string; tag: ReviewTag; url: string; summary: string; date: string } | null;
   /** Stick gimbal family of the member that carries the stick gimbal, if documented. */
   gimbalType?: GimbalType | null;
@@ -85,7 +85,6 @@ export interface CatalogItem {
 }
 
 const completeStickCategories = new Set(['stick_fixed', 'stick_combo', 'hotas_bundle', 'system']);
-const twistAxis = /twist|(^|[ _-])r?z($|[ _-])|rudder/i;
 const primaryAxis = /^(?:x|y|pitch|roll|yaw|rudder|throttle|collective|brake|aileron|elevator)(?:\b|[_ -])/i;
 
 /** Detect potentiometers on the main controls, ignoring secondary twist and slider axes. */
@@ -99,7 +98,7 @@ export function usesPotentiometerPrimaryAxes(hardware: Component['hardware']): b
 export function needsPedals(category: string, members: Pick<Component, 'hardware'>[]) {
   return completeStickCategories.has(category)
     && members.some((member) => member.hardware?.gimbal_type != null && member.hardware.axes.length > 0)
-    && !members.some((member) => member.hardware?.axes.some((axis) => twistAxis.test(axis.name)));
+    && !members.some((member) => member.hardware?.axes.some((axis) => TWIST_AXIS.test(axis.name)));
 }
 
 /** Derive pedal brake status from axis controls without guessing from missing data. */
@@ -130,11 +129,6 @@ export function derivePlacement(
   if (documented.includes('mount_only')) return 'mount_only';
   if (documented.includes('desk')) return 'desk';
   return 'both';
-}
-
-/** Resolve a serialized item without requiring another content query. */
-export function resolveCatalogRegion(item: CatalogItem, region: Region, now = new Date()): CatalogItem {
-  return { ...item, region, resolvedPrice: resolvePrice(item.prices, region, now) };
 }
 
 export async function loadCatalog(region: Region = 'EU', now = new Date()) {

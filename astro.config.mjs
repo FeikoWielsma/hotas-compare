@@ -14,7 +14,8 @@ const isDev = process.env.NODE_ENV === 'development';
 export default defineConfig({
   site: 'https://hotas.razortek.nl',
   adapter: isDev ? node({ mode: 'standalone' }) : cloudflare(),
-  integrations: [react(), svelte(), keystatic(), sitemap()],
+  // /compare is noindex: its content comes from the visitor's selection.
+  integrations: [react(), svelte(), keystatic(), sitemap({ filter: (page) => !/\/compare\/?$/.test(page) })],
   vite: {
     plugins: [tailwindcss()]
   }

@@ -134,8 +134,10 @@ function priceOf(item: CatalogItem, region: Region): number | undefined {
   const price = resolvePrice(item.prices, region).price;
   return price?.currency === currencies[region] ? price.amount : undefined;
 }
+/** A twist or Rz/Z axis on the stick itself; unlike the catalog's yaw check, a rudder axis does not count. */
+const STICK_TWIST = /twist|(^|[ _-])r?z($|[ _-])/i;
 function hasTwist(item: CatalogItem) {
-  return item.axes?.some((axis) => /twist|(^|[ _-])r?z($|[ _-])/i.test(axis.name)) ?? false;
+  return item.axes?.some((axis) => STICK_TWIST.test(axis.name)) ?? false;
 }
 const controlsOf = (item: CatalogItem) => item.controlSections?.flatMap((section) => section.controls) ?? [];
 /** Built-in yaw: a twist axis or rudder axes such as the VelocityOne yoke's analog triggers. */
@@ -181,7 +183,7 @@ const lightRudderStandIns: StandIn[] = [
 // On a tight budget a stick's twist axis is the rudder; pedals are the first upgrade once the budget allows.
 const twistRudderStandIn = (penalty: number, note: string): StandIn[] => [{ role: 'pedals', via: 'yaw_axis', penalty, note }];
 const combatRudderStandIns = twistRudderStandIn(20, 'Stick twist stands in for rudder pedals on a budget; add pedals later for finer rudder control');
-export const STAND_INS: Partial<Record<UseCase, StandIn[]>> = {
+const STAND_INS: Partial<Record<UseCase, StandIn[]>> = {
   modern_jet: combatRudderStandIns,
   space_hotas: combatRudderStandIns,
   space_hosas: combatRudderStandIns,
@@ -244,7 +246,7 @@ function qualityOf(item: CatalogItem, answers: WizardAnswers) {
   const warnings: string[] = [];
   if (twistStandsInForPedals(item, answers)) {
     score += TWIST_BONUS;
-    const twist = item.axes?.find((axis) => /twist|(^|[ _-])r?z($|[ _-])/i.test(axis.name));
+    const twist = item.axes?.find((axis) => STICK_TWIST.test(axis.name));
     explanations.push(/hall|magnetic|contactless|tmr/i.test(twist?.sensor ?? '')
       ? '+ Contactless twist axis provides yaw without dedicated pedals'
       : '+ Twist axis provides yaw without dedicated pedals');
@@ -299,11 +301,11 @@ export function scoreWizardItem(item: CatalogItem, answers: WizardAnswers, regio
   return { score, explanations, warnings };
 }
 
-/** Only complete sticks (fixed, SKU bundles, or direct-compatible base + grip pairs) enter the search. */
 /** Grips and yoke handles that mount onto a base; never a complete control on their own. */
 function needsBase(item: CatalogItem) {
   return item.category === 'grip' || isYokeHandle(item);
 }
+/** Only complete sticks (fixed, SKU bundles, or direct-compatible base + grip pairs) enter the search. */
 function candidates(items: CatalogItem[], answers: WizardAnswers, region: Region): RecommendedPiece[] {
   const map = new Map(items.map((item) => [item.id, item]));
   // Parts only sold inside a bundle cannot be bought on their own; the bundle is offered instead.

@@ -6,7 +6,7 @@ import SuccessorBanner from '../../components/detail/SuccessorBanner.astro';
 import { resolveSuccessor } from '../../lib/successors';
 import FamilySwitcher from '../../components/detail/FamilySwitcher.astro';
 import FamilyDiff from '../../components/detail/FamilyDiff.svelte';
-import { detailFamily } from '../../lib/family-detail';
+import { detailFamily, diffFamily } from '../../lib/family-detail';
 import { loadCatalog } from '../../lib/catalog';
 import ProductHero from '../../components/detail/ProductHero.astro';
 import UseCaseFit from '../../components/detail/UseCaseFit.astro';
@@ -62,7 +62,7 @@ const sections = [
     {family && <FamilySwitcher slot="family" family={family} />}
   </ProductHero>
   <SuccessorBanner successor={successor} />
-  {family && <FamilyDiff client:load family={family} mountNames={familyMountNames} physical={familyPhysical} />}
+  {family && <FamilyDiff client:load family={diffFamily(family)} mountNames={familyMountNames} physical={familyPhysical} />}
   {showFit && <UseCaseFit fit={item.use_case_fit} note="Score from 1 (limited) to 5 (excellent), averaged across the included components." />}
   {b.external_reviews.length > 0 && <Reviews reviews={b.external_reviews} />}
   <section id="included" class="included" aria-labelledby="included-title">
