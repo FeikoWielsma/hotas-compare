@@ -68,28 +68,31 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 224.0
+  amount: 230
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/vkb-sim-t-rudder-pedals-mk-v/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 224
+      verified: '2026-10-21'
 - region: UK
   currency: GBP
-  amount: 219.0
+  amount: 219
   incl_vat: true
   store: flightsimcontrols.co.uk
   url: https://flightsimcontrols.co.uk/product/vkb-sim-t-rudder-pedals-mk-v/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
-  amount: 199.0
+  amount: 199
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/t-rudders-mk-v-rudder-pedals-us
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3275s

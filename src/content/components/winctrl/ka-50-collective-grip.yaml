@@ -102,16 +102,16 @@ prices:
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=325
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 299.95
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/view/goods-details.html?id=325
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://eu.winctrl.com/static/download/QmbtefE6pJx7LbNeTm1bweTUdRynrhDa5eB1jAtwgxfSz2?filename=COLLECTIVE-GRIP-OF-BLACK-SHARK-KA50-MANUAL-EN-V1.0.pdf

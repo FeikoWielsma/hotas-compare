@@ -59,18 +59,18 @@ prices:
   currency: GBP
   amount: 49.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/vector-gmc-panel.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/vector-gear-mcp
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 59.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/vector-gmc-panel.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/vector-gear-mcp
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/vector-gmc-panel.html

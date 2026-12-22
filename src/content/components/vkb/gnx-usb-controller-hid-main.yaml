@@ -32,24 +32,24 @@ prices:
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/gnx-usb-controller-hid-main-us
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: EU
   currency: EUR
   amount: 22.9
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/gnx-usb-controller-hid-main/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: UK
   currency: GBP
-  amount: 19.0
+  amount: 19
   incl_vat: true
   store: flightsimcontrols.co.uk
   url: https://flightsimcontrols.co.uk/product/gnx-usb-controller-hid-main/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gnx-usb-controller-hid-main-us

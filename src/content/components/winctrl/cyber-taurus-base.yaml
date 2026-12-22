@@ -75,20 +75,20 @@ prices:
   source: manual
 - region: US
   currency: USD
-  amount: 493.0
+  amount: 493
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/p/5885.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: EU
   currency: EUR
   amount: 473.27
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=5205
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1617s

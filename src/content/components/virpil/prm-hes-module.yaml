@@ -64,10 +64,10 @@ prices:
   currency: USD
   amount: 14.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/prm-hes-module.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/prm-hes-module
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/prm-hes-module.html

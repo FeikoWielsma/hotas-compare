@@ -95,12 +95,15 @@ tier_line: SCG Premium
 prices:
 - region: EU
   currency: EUR
-  amount: 103.0
+  amount: 105.5
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/scg-kosmosima-premium-stand-alone-grip-gladiator/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 103
+      verified: '2026-10-21'
 - region: UK
   currency: GBP
   amount: 95

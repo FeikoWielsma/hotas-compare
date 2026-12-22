@@ -128,8 +128,8 @@ prices:
     incl_vat: true
     store: eu.winctrl.com
     url: https://eu.winctrl.com/view/goods-details.html?id=551
-    verified: '2026-10-19'
-    source: manual
+    verified: '2026-12-22'
+    source: feed
   - region: UK
     currency: GBP
     amount: 75

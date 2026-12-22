@@ -76,24 +76,24 @@ prices:
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/p/335.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: EU
   currency: EUR
   amount: 268.75
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/mobileview/goods-details.html?id=335
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: UK
   currency: GBP
   amount: 288.35
   incl_vat: true
   store: uk.winctrl.com
   url: https://uk.winctrl.com/p/335.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://eu.winctrl.com/static/download/QmQK51quPeFthZY6Qy3R46LtyS5wv6XPhco4nkYQbW66CA?filename=JOYSTICK-GRIP-OF-3XX-User-Manual-EN-V1.0.pdf

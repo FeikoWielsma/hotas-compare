@@ -102,18 +102,18 @@ prices:
   currency: GBP
   amount: 199.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/constellation-vega-yoke-handle.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/constellation-vega-yoke-handle
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 219.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/constellation-vega-yoke-handle.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/constellation-vega-yoke-handle
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/constellation-vega-yoke-handle.html

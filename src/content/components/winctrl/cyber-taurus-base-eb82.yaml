@@ -76,12 +76,12 @@ prices:
   source: manual
 - region: US
   currency: USD
-  amount: 857.0
+  amount: 857
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/p/5925.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: EU
   currency: EUR
   amount: 822.72

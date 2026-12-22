@@ -18,28 +18,37 @@ components:
 prices:
 - region: EU
   currency: EUR
-  amount: 371.66
+  amount: 297.33
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=324
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 371.66
+      verified: '2026-10-21'
 - region: US
   currency: USD
-  amount: 411.85
+  amount: 329.47
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/view/goods-details.html?id=324
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 411.85
+      verified: '2026-10-21'
 - region: UK
   currency: GBP
-  amount: 365.95
+  amount: 292.76
   incl_vat: true
   store: uk.winctrl.com
   url: https://uk.winctrl.com/p/324.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 365.95
+      verified: '2026-10-21'
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3046s

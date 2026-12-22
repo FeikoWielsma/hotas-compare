@@ -27,8 +27,8 @@ prices:
   incl_vat: true
   store: flightsimcontrols.co.uk
   url: https://flightsimcontrols.co.uk/product/gladiator-nxt-evo-space-combat-edition-premium-left/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 139.0

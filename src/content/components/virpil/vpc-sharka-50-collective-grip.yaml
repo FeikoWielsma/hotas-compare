@@ -73,28 +73,28 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 169.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/vpc-sharka-50-collective-grip.html
-  verified: '2026-10-20'
-  source: manual
+  amount: 209.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/sharka-50-collective-grip
+  verified: '2026-12-22'
+  source: feed
 - region: UK
   currency: GBP
   amount: 189.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/vpc-sharka-50-collective-grip.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/sharka-50-collective-grip
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 199.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/vpc-sharka-50-collective-grip.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/sharka-50-collective-grip
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/vpc-sharka-50-collective-grip.html

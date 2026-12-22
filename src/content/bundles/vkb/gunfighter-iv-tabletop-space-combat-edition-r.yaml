@@ -26,12 +26,15 @@ prices:
   source: manual
 - region: EU
   currency: EUR
-  amount: 427.0
+  amount: 437
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/gunfighter-iv-space-combat-edition-premium/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 427
+      verified: '2026-10-21'
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gunfighter-iv-space-combat-edition-tabletop-right-hand-us

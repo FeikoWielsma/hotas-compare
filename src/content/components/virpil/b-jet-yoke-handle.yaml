@@ -88,18 +88,18 @@ prices:
   currency: GBP
   amount: 179.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/b-jet-yoke-handle.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/b-jet-yoke-handle
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 199.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/b-jet-yoke-handle.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/b-jet-yoke-handle
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/b-jet-yoke-handle.html

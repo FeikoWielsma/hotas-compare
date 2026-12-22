@@ -110,28 +110,28 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 119.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/cdt-aero-l-grip.html
-  verified: '2026-10-19'
-  source: manual
+  amount: 149.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/cdt-aero-l-grip
+  verified: '2026-12-22'
+  source: feed
 - region: UK
   currency: GBP
   amount: 129.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/cdt-aero-l-grip.html
-  verified: '2026-10-19'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/cdt-aero-l-grip
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 139.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/cdt-aero-l-grip.html
-  verified: '2026-10-19'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/cdt-aero-l-grip
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/cdt-aero-l-grip.html

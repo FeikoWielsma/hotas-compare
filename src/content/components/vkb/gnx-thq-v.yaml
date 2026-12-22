@@ -62,28 +62,28 @@ tier_line: GNX THQ Throttle Quadrant
 prices:
 - region: US
   currency: USD
-  amount: 83.0
+  amount: 83
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/gnx-thq-v-throttle-quadrant-vertical-us
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: EU
   currency: EUR
   amount: 103.8
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/gnx-thq-v-throttle-quadrant-vertical/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: UK
   currency: GBP
-  amount: 102.0
+  amount: 102
   incl_vat: true
   store: flightsimcontrols.co.uk
   url: https://flightsimcontrols.co.uk/product/gnx-thq-v-throttle-quadrant-vertical/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gnx-thq-v-throttle-quadrant-vertical-us

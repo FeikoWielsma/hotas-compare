@@ -103,12 +103,15 @@ prices:
   source: manual
 - region: EU
   currency: EUR
-  amount: 199
+  amount: 203
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/modern-combat-grip-mcg-socket-rev-b/
-  verified: '2026-10-24'
+  verified: '2026-12-22'
   source: feed
+  history:
+    - amount: 199
+      verified: '2026-10-24'
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iv-us

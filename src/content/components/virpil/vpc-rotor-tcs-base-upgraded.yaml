@@ -53,28 +53,28 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 199.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html
-  verified: '2026-10-20'
-  source: manual
+  amount: 249.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/rotor-tcs-base-upgraded
+  verified: '2026-12-22'
+  source: feed
 - region: UK
   currency: GBP
   amount: 219.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/vpc-rotor-tcs-base-upgraded.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/rotor-tcs-base-upgraded
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
   amount: 229.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/vpc-rotor-tcs-base-upgraded.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/rotor-tcs-base-upgraded
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html

@@ -115,28 +115,28 @@ use_case_fit_source: community
 prices:
   - region: EU
     currency: EUR
-    amount: 429.95
-    incl_vat: false
-    store: virpil-controls.eu
-    url: https://virpil-controls.eu/vpc-vmax-prime-throttle.html
-    verified: '2026-10-21'
-    source: manual
+    amount: 519.95
+    incl_vat: true
+    store: eu.virpil-controls.com
+    url: https://eu.virpil-controls.com/products/vpc-vmax-prime-throttle
+    verified: '2026-12-22'
+    source: feed
   - region: UK
     currency: GBP
     amount: 449.95
     incl_vat: false
-    store: virpil-controls.co.uk
-    url: https://virpil-controls.co.uk/vpc-vmax-prime-throttle.html
-    verified: '2026-10-21'
-    source: manual
+    store: uk.virpil-controls.com
+    url: https://uk.virpil-controls.com/products/vpc-vmax-prime-throttle
+    verified: '2026-12-22'
+    source: feed
   - region: US
     currency: USD
     amount: 499.95
     incl_vat: false
-    store: virpil-controls.us.com
-    url: https://virpil-controls.us.com/vpc-vmax-prime-throttle.html
-    verified: '2026-10-21'
-    source: manual
+    store: us.virpil-controls.com
+    url: https://us.virpil-controls.com/products/vpc-vmax-prime-throttle
+    verified: '2026-12-22'
+    source: feed
 external_reviews:
   - reviewer: mysh
     url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1855s

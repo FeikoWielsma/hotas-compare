@@ -25,20 +25,26 @@ prices:
     source: manual
   - region: US
     currency: USD
-    amount: 514.85
+    amount: 453.03
     incl_vat: false
     store: us.winwingsim.com
     url: https://us.winwingsim.com/p/340.html
-    verified: '2026-10-21'
-    source: manual
+    verified: '2026-12-22'
+    source: feed
+    history:
+      - amount: 514.85
+        verified: '2026-10-21'
   - region: UK
     currency: GBP
-    amount: 483.3
+    amount: 386.64
     incl_vat: true
     store: uk.winctrl.com
     url: https://uk.winctrl.com/p/340.html
-    verified: '2026-10-24'
+    verified: '2026-12-22'
     source: feed
+    history:
+      - amount: 483.3
+        verified: '2026-10-24'
 verification: draft
 sources:
   - https://eu.winctrl.com/view/goods-details.html?id=340

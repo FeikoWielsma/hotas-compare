@@ -19,16 +19,16 @@ prices:
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/mobileview/goods-details.html?id=336
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: US
   currency: USD
-  amount: 529.90
+  amount: 529.9
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/p/336.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://eu.winctrl.com/mobileview/goods-details.html?id=336

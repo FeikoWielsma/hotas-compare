@@ -28,28 +28,37 @@ connectivity:
 prices:
 - region: UK
   currency: GBP
-  amount: 127.21
+  amount: 114.49
   incl_vat: true
   store: uk.winctrl.com
   url: https://uk.winctrl.com/p/422.html
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 127.21
+      verified: '2026-10-21'
 - region: EU
   currency: EUR
-  amount: 118.55
+  amount: 106.69
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=422
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 118.55
+      verified: '2026-10-21'
 - region: US
   currency: USD
-  amount: 123.5
+  amount: 111.15
   incl_vat: false
   store: us.winwingsim.com
   url: https://us.winwingsim.com/view/goods-details.html?id=422
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
+  history:
+    - amount: 123.5
+      verified: '2026-10-21'
 verification: draft
 sources: *id001
 images:

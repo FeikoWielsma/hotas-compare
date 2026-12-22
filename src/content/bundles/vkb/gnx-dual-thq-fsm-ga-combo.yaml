@@ -19,20 +19,20 @@ components:
 prices:
 - region: US
   currency: USD
-  amount: 260.0
+  amount: 260
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/gnx-dual-thq-fsm-ga-combo-us
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 - region: EU
   currency: EUR
-  amount: 349.0
+  amount: 349
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/gnx-dual-thq-fsm-ga-combo/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-22'
+  source: feed
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gnx-dual-thq-fsm-ga-combo-us
