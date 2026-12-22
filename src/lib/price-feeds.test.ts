@@ -1,7 +1,7 @@
 import { parse, stringify } from 'yaml';
 import { PriceSchema } from './schema';
 import { describe, expect, it } from 'vitest';
-import { feedRequest, parseFeed, updatePriceText } from './price-feeds';
+import { feedRequest, parseFeed, priceMove, updatePriceText } from './price-feeds';
 
 describe('feedRequest', () => {
   it('maps each supported store URL to its machine-readable endpoint', () => {
@@ -10,9 +10,10 @@ describe('feedRequest', () => {
     expect(feedRequest('https://uk.winctrl.com/p/335.html')?.url).toBe('https://uk.winctrl.com/home/shop/get?id=335');
     expect(feedRequest('https://us.winwingsim.com/view/goods-details.html?id=1585')?.url).toBe('https://winctrl.com/home/shop/get?id=1585');
     expect(feedRequest('https://winctrl.com/view/goods-details.html?id=6485&sku_id=4981')?.url).toBe('https://winctrl.com/home/shop/get?id=6485&sku_id=4981');
-    const magento = feedRequest('https://virpil-controls.eu/cdt-aeromax-r-flightstick.html');
-    expect(magento).toMatchObject({ kind: 'magento', method: 'GET' });
-    expect(decodeURIComponent(magento!.url)).toContain('https://virpil-controls.eu/graphql?query={products(filter:{url_key:{eq:"cdt-aeromax-r-flightstick"}})');
+    // VIRPIL answers one request for the whole store, from old and new addresses alike.
+    expect(feedRequest('https://virpil-controls.eu/vpc-flnkr-grip.html')).toMatchObject({ kind: 'shopify-catalog', url: 'https://eu.virpil-controls.com/products.json?limit=250', handles: ['vpc-flnkr-grip', 'flnkr-grip'] });
+    expect(feedRequest('https://virpil-controls.us.com/vector-emc-panel.html')?.handles).toContain('vector-engine-mcp');
+    expect(feedRequest('https://uk.virpil-controls.com/products/flnkr-grip')).toMatchObject({ url: 'https://uk.virpil-controls.com/products.json?limit=250', handles: ['flnkr-grip', 'flnkr-grip'] });
   });
   it('ignores stores and URL shapes it does not understand', () => {
     expect(feedRequest('https://tweakers.net/pricewatch/1904256/x.html')).toBeNull();
@@ -39,12 +40,26 @@ describe('parseFeed', () => {
     expect(parseFeed(req('https://eu.winctrl.com/view/goods-details.html?id=6485'), { data: { price: '229.28', total_stock: 4, now_sku: { id: 4961 } } })).toEqual({ ok: true, amount: 229.28, inStock: true });
     expect(parseFeed(req('https://eu.winctrl.com/view/goods-details.html?id=6485&sku_id=4981'), { data: { price: '229.28', now_sku: { id: 4961 } } })).toMatchObject({ ok: false });
   });
-  it('reads Magento GraphQL final prices', () => {
-    const body = (min: number, max = min) => ({ data: { products: { items: [{ stock_status: 'IN_STOCK', price_range: { minimum_price: { final_price: { value: min, currency: 'EUR' } }, maximum_price: { final_price: { value: max, currency: 'EUR' } } } }] } } });
-    const r = req('https://virpil-controls.eu/x.html');
-    expect(parseFeed(r, body(199.95))).toEqual({ ok: true, amount: 199.95, currency: 'EUR', inStock: true });
-    expect(parseFeed(r, body(100, 120))).toMatchObject({ ok: false, ambiguous: true });
-    expect(parseFeed(r, { data: { products: { items: [] } } })).toMatchObject({ ok: false, reason: 'product not found' });
+  it('finds a VIRPIL product in the store catalogue, with its new address and tax basis', () => {
+    const body = { products: [{ handle: 'other', variants: [{ price: '1.00' }] }, { handle: 'flnkr-grip', variants: [{ price: '399.95', available: true }] }, { handle: 'mixed', variants: [{ price: '1.00' }, { price: '2.00' }] }] };
+    expect(parseFeed(req('https://virpil-controls.eu/vpc-flnkr-grip.html'), body)).toEqual({ ok: true, amount: 399.95, inStock: true, url: 'https://eu.virpil-controls.com/products/flnkr-grip', inclVat: true });
+    expect(parseFeed(req('https://virpil-controls.us.com/flnkr-grip.html'), body)).toMatchObject({ inclVat: false });
+    expect(parseFeed(req('https://virpil-controls.eu/mixed.html'), body)).toMatchObject({ ok: false, ambiguous: true });
+    expect(parseFeed(req('https://virpil-controls.eu/gone.html'), body)).toMatchObject({ ok: false, reason: 'no longer in the store catalogue' });
+  });
+});
+
+describe('priceMove', () => {
+  const stored = { amount: 100, incl_vat: false, region: 'EU' as const };
+  it('compares on the same tax basis', () => {
+    expect(priceMove(stored, { amount: 121, inclVat: true })).toMatchObject({ basisChanged: true, suspicious: false });
+    expect(priceMove(stored, { amount: 121, inclVat: true }).change).toBeCloseTo(0);
+    expect(priceMove({ ...stored, amount: 121, incl_vat: true }, { amount: 100, inclVat: false }).change).toBeCloseTo(0);
+    expect(priceMove(stored, { amount: 120 })).toMatchObject({ basisChanged: false, suspicious: false });
+    expect(priceMove(stored, { amount: 130 }).suspicious).toBe(true);
+  });
+  it('holds a price back when the store turns out not to include VAT after all', () => {
+    for (const region of ['EU', 'UK'] as const) expect(priceMove({ ...stored, region }, { amount: 100, inclVat: true }).suspicious).toBe(true);
   });
 });
 
@@ -79,6 +94,13 @@ describe('updatePriceText', () => {
   });
 });
 
+describe('updatePriceText with a moved store', () => {
+  it('writes the new address, store and tax basis, and restarts history when amounts are no longer comparable', () => {
+    const before = stringify({ name: 'Grip', prices: [{ region: 'EU', currency: 'EUR', amount: 100, incl_vat: false, store: 'virpil-controls.eu', url: 'https://virpil-controls.eu/a.html', verified: '2026-10-01', history: [{ amount: 90, verified: '2026-09-01' }] }], verification: 'draft' });
+    const after = parse(updatePriceText(before, 'EU', 'https://virpil-controls.eu/a.html', 121, '2026-12-22', { url: 'https://eu.virpil-controls.com/products/a', inclVat: true })!);
+    expect(after).toEqual({ name: 'Grip', prices: [{ region: 'EU', currency: 'EUR', amount: 121, incl_vat: true, store: 'eu.virpil-controls.com', url: 'https://eu.virpil-controls.com/products/a', verified: '2026-12-22', source: 'feed' }], verification: 'draft' });
+  });
+});
 
 describe('price history', () => {
   const price = { region: 'EU', currency: 'EUR', amount: 100, store: 'test', url: 'https://eu.winctrl.com/p/1.html', verified: '2026-10-01' };

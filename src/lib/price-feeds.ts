@@ -1,31 +1,45 @@
 import { parse, stringify } from 'yaml';
-import { PriceHistorySchema } from './schema.ts';
+import { VAT_RATES } from './derive.ts';
+import { PriceHistorySchema, type Region } from './schema.ts';
 
 /**
  * Store price feeds: turn a stored price URL into a machine-readable request, and read the
  * current price back out. Pure functions; the network lives in scripts/refresh-prices.ts.
  *
  * Supported: Shopify product JSON (VKB US), WooCommerce Store API (flightsimcontrols EU/UK),
- * the WINCTRL shop API (EU/UK/US) and Magento GraphQL (VIRPIL EU/UK/US).
+ * the WINCTRL shop API (EU/UK/US) and whole-catalogue Shopify JSON (VIRPIL EU/UK/US).
  */
 
-export type FeedKind = 'shopify' | 'woocommerce' | 'winctrl' | 'magento';
+export type FeedKind = 'shopify' | 'shopify-catalog' | 'woocommerce' | 'winctrl';
 /** Price moves bigger than this are reported for review instead of written (likely a wrong link or a deposit). */
 export const MAX_AUTO_CHANGE = 0.25;
+/**
+ * Tighter limit for a price that switches between ex-VAT and incl-VAT. Reading the wrong tax basis shows up
+ * as a move of 17% or more, so it is always held for review.
+ */
+export const MAX_BASIS_CHANGE = 0.12;
 
-export interface FeedRequest { kind: FeedKind; url: string; method: 'GET' | 'POST'; body?: string; headers?: Record<string, string> }
+export interface FeedRequest { kind: FeedKind; url: string; method: 'GET' | 'POST'; body?: string; headers?: Record<string, string>; /** Product to find in a whole-catalogue response, most likely handle first. */ handles?: string[] }
 export type FeedResult =
-  | { ok: true; amount: number; currency?: string; inStock?: boolean; note?: string }
+  | { ok: true; amount: number; currency?: string; inStock?: boolean; /** Set when the store states its tax basis. */ inclVat?: boolean; /** The product's current address, when the stored one is outdated. */ url?: string }
   | { ok: false; reason: string; ambiguous?: boolean };
 
 const shopifyHosts = new Set(['vkbsimcontrollers.com']);
 const wooHosts = new Set(['flightsimcontrols.com', 'flightsimcontrols.co.uk']);
 // us.winwingsim.com redirects to winctrl.com, which serves the US prices.
 const winctrlApiHost: Record<string, string> = { 'eu.winctrl.com': 'eu.winctrl.com', 'uk.winctrl.com': 'uk.winctrl.com', 'winctrl.com': 'winctrl.com', 'us.winwingsim.com': 'winctrl.com' };
-const magentoHosts = new Set(['virpil-controls.eu', 'virpil-controls.co.uk', 'virpil-controls.us.com']);
-
-const magentoQuery = (urlKey: string) =>
-  `{products(filter:{url_key:{eq:${JSON.stringify(urlKey)}}}){items{sku name stock_status price_range{minimum_price{final_price{value currency}}maximum_price{final_price{value currency}}}}}}`;
+/** VIRPIL moved from Magento to one Shopify store per region in late 2026. The old hosts still redirect shoppers. */
+const virpilHosts: Record<string, string> = {
+  'virpil-controls.eu': 'eu.virpil-controls.com', 'eu.virpil-controls.com': 'eu.virpil-controls.com',
+  'virpil-controls.co.uk': 'uk.virpil-controls.com', 'uk.virpil-controls.com': 'uk.virpil-controls.com',
+  'virpil-controls.us.com': 'us.virpil-controls.com', 'us.virpil-controls.com': 'us.virpil-controls.com',
+};
+/** Products VIRPIL renamed in the move; other handles only lost their `vpc-` prefix, if anything. */
+const virpilRenames: Record<string, string> = {
+  'cdt-aeromax-lz-flightstick-omnithrottle': 'cdt-aeromax-lz-flightstick', 'cdt-aeromax-rz-flightstick-omnithrottle': 'cdt-aeromax-rz-flightstick',
+  'vector-emc-panel': 'vector-engine-mcp', 'vector-gmc-panel': 'vector-gear-mcp', 'vector-lmc-panel': 'vector-lighting-mcp',
+  'vpc-control-panel-1': 'universal-control-panel-1', 'vpc-control-panel-2': 'universal-control-panel-2',
+};
 
 export function feedRequest(priceUrl: string): FeedRequest | null {
   let url: URL;
@@ -47,10 +61,10 @@ export function feedRequest(priceUrl: string): FeedRequest | null {
     const sku = url.searchParams.get('sku_id');
     return { kind: 'winctrl', method: 'GET', url: `https://${winctrlApiHost[host]}/home/shop/get?id=${id}${sku ? `&sku_id=${sku}` : ''}`, headers: { 'X-Requested-With': 'XMLHttpRequest' } };
   }
-  if (magentoHosts.has(host)) {
-    const key = url.pathname.match(/^\/([^/]+)\.html$/)?.[1];
-    // GET: the UK and US stores' firewalls reject GraphQL POSTs from scripts.
-    return key ? { kind: 'magento', method: 'GET', url: `https://${host}/graphql?query=${encodeURIComponent(magentoQuery(key))}` } : null;
+  if (host in virpilHosts) {
+    const handle = url.pathname.match(/^\/(?:products\/)?([^/]+?)(?:\.html)?\/?$/)?.[1];
+    // One request returns the whole store, which its rate limit needs: a lookup per product is refused.
+    return handle ? { kind: 'shopify-catalog', method: 'GET', url: `https://${virpilHosts[host]}/products.json?limit=250`, handles: [handle, handle.replace(/^vpc-/, ''), ...(virpilRenames[handle] ? [virpilRenames[handle]] : [])] } : null;
   }
   return null;
 }
@@ -85,22 +99,38 @@ export function parseFeed(request: FeedRequest, body: unknown): FeedResult {
       if (wanted && String(data.now_sku?.id) !== wanted) return { ok: false, reason: `SKU ${wanted} not returned` };
       return { ok: true, amount: round(Number(data.price)), inStock: Number(data.total_stock) > 0 };
     }
-    const items = (body as any)?.data?.products?.items ?? [];
-    if (items.length !== 1) return { ok: false, reason: items.length ? `${items.length} products match the URL key` : 'product not found' };
-    const range = items[0].price_range, min = range.minimum_price.final_price, max = range.maximum_price.final_price;
-    if (min.value !== max.value) return { ok: false, ambiguous: true, reason: `configurable product priced ${min.value}-${max.value} ${min.currency}` };
-    return { ok: true, amount: round(min.value), currency: min.currency, inStock: items[0].stock_status === 'IN_STOCK' };
+    const catalog: { handle: string; variants: { price: string; available?: boolean }[] }[] = (body as any)?.products ?? [];
+    if (!catalog.length) return { ok: false, reason: 'store catalogue is empty' };
+    const product = request.handles?.map((handle) => catalog.find((entry) => entry.handle === handle)).find(Boolean);
+    if (!product) return { ok: false, reason: 'no longer in the store catalogue' };
+    const prices = [...new Set(product.variants.map((v) => Number(v.price)))];
+    if (prices.length !== 1) return { ok: false, ambiguous: true, reason: `${product.variants.length} variants priced ${Math.min(...prices)}-${Math.max(...prices)}` };
+    const store = new URL(request.url);
+    return {
+      ok: true, amount: round(prices[0]), inStock: product.variants.some((v) => v.available), url: `${store.origin}/products/${product.handle}`,
+      // The EU and UK stores list consumer prices; the US store lists prices before sales tax.
+      inclVat: !store.hostname.startsWith('us.'),
+    };
   } catch (error) {
     return { ok: false, reason: `unreadable response: ${(error as Error).message}` };
   }
 }
 
+/** Relative change on a like-for-like tax basis, and whether that is too big to write without a person looking at it. */
+export function priceMove(stored: { amount: number; incl_vat: boolean; region: Region }, feed: { amount: number; inclVat?: boolean }) {
+  const basisChanged = feed.inclVat !== undefined && feed.inclVat !== stored.incl_vat;
+  const vat = basisChanged ? 1 + (VAT_RATES[stored.region] ?? 0) : 1;
+  const change = feed.amount / (stored.amount * (feed.inclVat ? vat : 1 / vat)) - 1;
+  return { change, basisChanged, suspicious: Math.abs(change) > (basisChanged ? MAX_BASIS_CHANGE : MAX_AUTO_CHANGE) };
+}
+
 /**
  * Update one price entry in a YAML file's text without reformatting the rest of the file.
  * Finds the `- region: <region>` list item whose `url:` matches, then rewrites its amount,
- * verified date and source lines. Returns null when no such entry exists.
+ * verified date and source lines, plus the address and tax basis when the store reports new ones.
+ * Returns null when no such entry exists.
  */
-export function updatePriceText(text: string, region: string, url: string, amount: number, verified: string): string | null {
+export function updatePriceText(text: string, region: string, url: string, amount: number, verified: string, found: { url?: string; inclVat?: boolean } = {}): string | null {
   const lines = text.split(/\r?\n/);
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   for (let start = 0; start < lines.length; start++) {
@@ -113,6 +143,13 @@ export function updatePriceText(text: string, region: string, url: string, amoun
     const field = (key: string) => block.findIndex((line, i) => (i === 0 ? line.replace(/^(\s*)- /, '$1  ') : line).startsWith(`${indent}${key}:`));
     const urlAt = field('url');
     if (urlAt < 0 || block[urlAt].split('url:')[1].trim().replace(/^['"]|['"]$/g, '') !== url) continue;
+    const removeField = (target: string[], key: string) => {
+      const at = target.findIndex((line) => line.startsWith(`${indent}${key}:`));
+      if (at < 0) return;
+      let after = at + 1;
+      while (after < target.length && (target[after].startsWith(`${indent}  `) || target[after].startsWith(`${indent}- `))) after++;
+      target.splice(at, after - at);
+    };
     const set = (key: string, value: string) => {
       const at = field(key);
       if (at > 0) block[at] = `${indent}${key}: ${value}`;
@@ -120,23 +157,23 @@ export function updatePriceText(text: string, region: string, url: string, amoun
     };
     // Parse the matching entry so nested history fields cannot shadow current values.
     const previous = parse(block.join('\n'))[0];
-    if (previous.amount !== amount) {
+    const basisChanged = found.inclVat !== undefined && found.inclVat !== (previous.incl_vat ?? true);
+    // Amounts on another tax basis are not comparable, so history starts again.
+    if (basisChanged) removeField(block, 'history');
+    else if (previous.amount !== amount) {
       const history = [...PriceHistorySchema.parse(previous.history ?? []), { amount: previous.amount, verified: previous.verified }];
       const unique = history.filter((entry, index) => !history.slice(index + 1).some(
         (later) => later.amount === entry.amount && later.verified === entry.verified,
       ));
       const nextHistory = PriceHistorySchema.parse(unique.slice(-10));
-      const historyAt = block.findIndex((line) => line.startsWith(`${indent}history:`));
-      if (historyAt >= 0) {
-        let historyEnd = historyAt + 1;
-        while (historyEnd < block.length && (block[historyEnd].startsWith(`${indent}  `) || block[historyEnd].startsWith(`${indent}- `))) historyEnd++;
-        block.splice(historyAt, historyEnd - historyAt);
-      }
+      removeField(block, 'history');
       block.push(...stringify({ history: nextHistory }).trimEnd().split('\n').map((line) => indent + line));
     }
     set('amount', String(amount));
     set('verified', `'${verified}'`);
     set('source', 'feed');
+    if (basisChanged) set('incl_vat', String(found.inclVat));
+    if (found.url && found.url !== url) { set('url', found.url); set('store', new URL(found.url).hostname.replace(/^www\./, '')); }
     lines.splice(start, end - start, ...block);
     return lines.join(eol);
   }
