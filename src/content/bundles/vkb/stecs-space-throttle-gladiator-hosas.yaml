@@ -17,15 +17,7 @@ components:
 - vkb/stecs-space-throttle-system-standard
 - vkb/gladiator-nxt-evo-base
 - vkb/scg-space-combat-grip-r
-prices:
-- region: US
-  currency: USD
-  amount: 404.0
-  incl_vat: false
-  store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-standard-us
-  verified: '2026-10-19'
-  source: manual
+prices: []
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/stecs-space-throttle-system-standard-us
@@ -33,3 +25,6 @@ images:
 - file: /images/vkb/stecs-space-throttle-gladiator-hosas.jpg
   source: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-standard-us
   caption: STECS Space Throttle and Gladiator NXT EVO HOSAS
+buy_as:
+- vkb/stecs-space-throttle-system-standard
+- vkb/gladiator-nxt-evo-sce-r

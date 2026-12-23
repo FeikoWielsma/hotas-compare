@@ -16,19 +16,22 @@ components:
 prices:
   - region: EU
     currency: EUR
-    amount: 161
+    amount: 165.5
     incl_vat: true
     store: flightsimcontrols.com
-    verified: '2026-10-24'
-    source: manual
+    verified: '2026-12-23'
+    source: feed
+    url: https://flightsimcontrols.com/product/gladiator-evo-space-combat-edition/?attribute_select-gladiator-evo-grip=SCG+Standard+Right#variant=268641
+    availability: out_of_stock
   - region: US
     currency: USD
     amount: 119
     incl_vat: false
     store: vkbsimcontrollers.com
-    url: https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us
-    verified: '2026-10-24'
-    source: manual
+    url: https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us?variant=48187099906267
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=2580s

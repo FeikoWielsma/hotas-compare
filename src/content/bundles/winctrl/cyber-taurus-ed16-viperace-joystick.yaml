@@ -12,41 +12,47 @@ platform_compatibility:
 status: current
 components:
 - winctrl/cyber-taurus-base-ed16
-- winctrl/viperace-joystick-grip
+- winctrl/f16-ex-viper-grip
 prices:
 - region: EU
   currency: EUR
   amount: 925.51
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/view/goods-details.html?id=3225
-  verified: '2026-12-22'
+  url: https://eu.winctrl.com/view/goods-details.html?id=3225&sku_id=3721
+  verified: '2026-12-23'
   source: feed
   history:
-    - amount: 951.21
-      verified: '2026-10-24'
-- region: US
-  currency: USD
-  amount: 964.08
-  incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=3225
-  verified: '2026-12-22'
-  source: feed
-  history:
-    - amount: 990.85
-      verified: '2026-10-24'
+  - amount: 951.21
+    verified: '2026-10-24'
+  availability: preorder
+  list_amount: 951.21
+  sale_ends: '2026-12-31'
 - region: UK
   currency: GBP
   amount: 993.01
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/3225.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=3225&sku_id=3761
+  verified: '2026-12-23'
   source: feed
   history:
-    - amount: 1020.58
-      verified: '2026-10-24'
+  - amount: 1020.58
+    verified: '2026-10-24'
+  availability: preorder
+  list_amount: 1020.58
+  sale_ends: '2026-12-31'
+- region: US
+  currency: USD
+  amount: 1061.43
+  incl_vat: false
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=3225&sku_id=3741
+  verified: '2026-12-23'
+  source: feed
+  availability: preorder
+  list_amount: 1090.9
+  sale_ends: '2026-12-31'
 verification: draft
 sources: *id001
 images:

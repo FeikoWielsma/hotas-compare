@@ -8,28 +8,43 @@ components:
 prices:
 - region: EU
   currency: EUR
-  amount: 139.99
+  amount: 109.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/de-de/shop/p/flight-simulator-yoke-system.945-000023
+  history:
+  - amount: 139.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 139.99
 - region: UK
   currency: GBP
-  amount: 119.99
+  amount: 99.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-yoke-system.945-000023
+  history:
+  - amount: 119.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 119.99
 - region: US
   currency: USD
-  amount: 159.99
+  amount: 144.99
   incl_vat: false
   store: logitechg.com
   url: https://www.logitechg.com/en-us/shop/p/flight-simulator-yoke-system.945-000023
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 159.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 179.99
 verification: draft
 sources:
 - https://www.logitechg.com/en-us/products/flight.html

@@ -94,24 +94,28 @@ prices:
   amount: 299.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/alpha-flight-controls
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/alpha-flight-controls?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
-  amount: 299
+  amount: 249.99
   incl_vat: true
-  store: honeycomb.com
-  verified: '2026-10-01'
-  source: manual
+  store: eu.flyhoneycomb.com
+  verified: '2026-12-23'
+  source: feed
+  url: https://eu.flyhoneycomb.com/products/alpha-flight-controls?country=GB
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 299.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/alpha-flight-controls
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: verified
 images:
 - file: /images/honeycomb/alpha-flight-controls-yoke.jpg
@@ -129,3 +133,7 @@ platform_compatibility:
     is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/alpha-flight-controls
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

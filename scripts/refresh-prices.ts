@@ -1,5 +1,5 @@
 /**
- * Check stored prices against store feeds (VKB US, flightsimcontrols, WINCTRL, VIRPIL).
+ * Check stored prices against store feeds (see src/lib/price-feeds.ts for the stores).
  *
  *   pnpm prices:refresh                   report only
  *   pnpm prices:refresh --write           apply changed amounts and retain previous observations (last 10, newest last)
@@ -10,9 +10,9 @@
  * One request at a time per store, with a pause between requests.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Region } from '../src/lib/schema.ts';
+import type { Price, Region } from '../src/lib/schema.ts';
 import { products } from './content.ts';
-import { feedRequest, parseFeed, priceMove, updatePriceText, type FeedRequest, type FeedResult } from '../src/lib/price-feeds.ts';
+import { feedRequest, isPausedStore, parseFeed, priceMove, updatePriceText, type FeedRequest, type FeedResult, type PriceObservation } from '../src/lib/price-feeds.ts';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
@@ -22,8 +22,9 @@ const today = new Date().toISOString().slice(0, 10);
 const USER_AGENT = 'hotas-compare price check (+https://hotas.razortek.nl; contact via GitHub FeikoWielsma/hotas-compare)';
 const PAUSE_MS = 900, TIMEOUT_MS = 20000, CATALOGUE_PAUSE_MS = 20000, RETRY_MS = [5000, 20000, 60000], MAX_WAIT_MS = 120000;
 const BLOCKED = 'blocked by store bot protection';
+let paused = 0;
 
-interface Entry { file: string; id: string; region: Region; currency: string; stored: number; inclVat: boolean; url: string; announced: boolean; request: FeedRequest }
+interface Entry { file: string; id: string; region: Region; currency: string; stored: number; price: Price; url: string; announced: boolean; discontinued: boolean; request: FeedRequest }
 interface Checked extends Entry { result: FeedResult }
 
 const entries: Entry[] = products()
@@ -31,8 +32,9 @@ const entries: Entry[] = products()
   .flatMap(({ file, id, data }) => data.prices.flatMap((price) => {
     if (!price.url || price.kind === 'street') return [];
     const request = feedRequest(price.url);
+    if (request && isPausedStore(price.url)) { paused++; return []; }
     if (!request || (option('store') && new URL(price.url).hostname !== option('store'))) return [];
-    return [{ file, id, region: price.region, currency: price.currency, stored: price.amount, inclVat: price.incl_vat, url: price.url, announced: data.status === 'announced', request }];
+    return [{ file, id, region: price.region, currency: price.currency, stored: price.amount, price, url: price.url, announced: data.status === 'announced', discontinued: data.status === 'discontinued', request }];
   }));
 
 const amountOf = (c: { result: FeedResult }) => (c.result as { amount: number }).amount;
@@ -51,7 +53,7 @@ async function fetchFeed(request: FeedRequest): Promise<StoreResponse> {
 async function fetchOnce(request: FeedRequest): Promise<StoreResponse> {
   try {
     const response = await fetch(request.url, {
-      method: request.method, body: request.body, signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', ...request.headers },
     });
     if (response.ok) return { body: await response.json() };
@@ -74,7 +76,7 @@ const checked: Checked[] = (await Promise.all([...Map.groupBy(entries, storeOf)]
   for (const entry of group) {
     // Once a store challenges us, stop asking it for anything else this run.
     if (hostBlocked) { out.push({ ...entry, result: { ok: false, reason: BLOCKED } }); continue; }
-    const key = `${entry.request.method} ${entry.request.url} ${entry.request.body ?? ''}`;
+    const key = entry.request.url;
     if (!cache.has(key)) {
       if (store === 'virpil-controls.com' && out.length) await sleep(CATALOGUE_PAUSE_MS);
       cache.set(key, fetchFeed(entry.request));
@@ -88,7 +90,7 @@ const checked: Checked[] = (await Promise.all([...Map.groupBy(entries, storeOf)]
   return out;
 }))).flat();
 
-const moveOf = (c: Checked) => priceMove({ amount: c.stored, incl_vat: c.inclVat, region: c.region }, c.result as { amount: number; inclVat?: boolean });
+const moveOf = (c: Checked) => priceMove(c.price, c.result as PriceObservation);
 const moved = checked.filter((c) => c.result.ok && (c.result.amount !== c.stored || moveOf(c).basisChanged));
 // Large moves usually mean a wrong product link or a pre-order deposit, not a price change.
 const review = force ? [] : moved.filter((c) => c.announced || moveOf(c).suspicious);
@@ -99,15 +101,10 @@ const blocked = checked.filter((c) => !c.result.ok && c.result.reason === BLOCKE
 const failed = checked.filter((c) => !c.result.ok && !c.result.ambiguous && c.result.reason !== BLOCKED);
 
 if (write) {
+  // Stock and sale details are saved even when the amount is the same.
   const updates = Map.groupBy([...changed, ...(touch ? same : [])], (c) => c.file);
   for (const [file, list] of updates) {
-    let text = readFileSync(file, 'utf8');
-    for (const c of list) {
-      const next = updatePriceText(text, c.region, c.url, amountOf(c), today, c.result as { url?: string; inclVat?: boolean });
-      if (next == null) console.warn(`! could not locate ${c.region} price for ${c.url} in ${file}`);
-      else text = next;
-    }
-    writeFileSync(file, text);
+    writeFileSync(file, list.reduce((text, c) => updatePriceText(text, c.region, c.url, c.result as unknown as PriceObservation, today), readFileSync(file, 'utf8')));
   }
 }
 
@@ -125,6 +122,9 @@ const lines = [
     ...review.map((c) => `| [${c.id}](${c.url}) | ${c.region} | ${c.stored} | ${amountOf(c)} | ${pct(c)}${c.announced ? ' (announced)' : ''} |`), ''] : []),
   ...(ambiguous.length ? ['## Ambiguous (not written)', '', ...ambiguous.map((c) => `- ${c.id} ${c.region}: ${reasonOf(c)} — ${c.url}`), ''] : []),
   ...(blocked.length ? ['## Blocked by store bot protection (not checked)', '', ...Object.entries(Object.groupBy(blocked, (c) => new URL(c.url).hostname)).map(([host, list]) => `- ${host}: ${list!.length} prices`), ''] : []),
+  ...((gone) => gone.length ? ['## End of life in the store', '', 'Set `status: discontinued` on products no store sells any more.', '', ...gone.map((c) => `- ${c.id} ${c.region} — ${c.url}`), ''] : [])(
+    checked.filter((c) => c.result.ok && c.result.availability === 'end_of_life' && !c.discontinued)),
+  ...(paused ? [`Not checked: ${paused} prices from stores whose terms forbid automated access (\`pausedStores\` in src/lib/price-feeds.ts).`, ''] : []),
   ...(failed.length ? ['## Failed', '', ...failed.map((c) => `- ${c.id} ${c.region}: ${reasonOf(c)} — ${c.url}`), ''] : []),
 ];
 const report = lines.join('\n');

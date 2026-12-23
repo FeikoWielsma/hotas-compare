@@ -94,24 +94,30 @@ prices:
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/stecs-modern-throttle-grip-standard-combo
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 112.0
+  amount: 115
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/stecs-modern-throttle-grip-standard-combo/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.com/product/stecs-mtg-grip-standard/
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 112
+    verified: '2026-10-21'
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 112.0
   incl_vat: true
   store: flightsimcontrols.co.uk
-  url: https://flightsimcontrols.co.uk/product/stecs-modern-throttle-grip-standard-combo/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.co.uk/product/stecs-modern-throttle-grip-mk-ii-standard/
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/stecs-modern-throttle-grip-standard-combo
@@ -119,3 +125,8 @@ images:
 - file: /images/vkb/stecs-modern-throttle-grip-standard-combo.jpg
   source: https://vkbsimcontrollers.com/products/stecs-modern-throttle-grip-standard-combo
   caption: STECS Modern Throttle Grip - Standard Combo
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

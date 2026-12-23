@@ -44,7 +44,7 @@ hardware:
   damper: optional
   damper_addon: moza/mrp-adjustable-damper
   extension_support: false
-  throw_deg: null
+  throw_deg: 60
 connectivity:
   standalone_usb: true
   usb: USB Type-B to PC; RJ11 to MOZA flight base
@@ -71,28 +71,43 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 369
+  amount: 339
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/mrp-rudder-pedals
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 369
+    verified: '2026-10-19'
+  availability: in_stock
+  list_amount: 369
 - region: UK
   currency: GBP
-  amount: 329
+  amount: 299
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/mrp-rudder-pedals
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 329
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 329
 - region: US
   currency: USD
-  amount: 349
+  amount: 319
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/mrp-rudder-pedals
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 349
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 349
 verification: draft
 sources:
 - https://eu.mozaracing.com/collections/shop
@@ -116,3 +131,7 @@ upgrade_paths:
 - to: moza/mrp-adjustable-damper
   note: Optional damper add-on, sold separately. See the manufacturer for availability and fitting details.
   source: https://eu.mozaracing.com/products/mrp-damper
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

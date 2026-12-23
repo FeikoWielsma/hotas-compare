@@ -47,6 +47,7 @@ hardware:
   - name: Z (twist rudder)
     resolution_bits: 16
     sensor: H.E.A.R.T. Hall effect
+  force_adjustable: true
 physical:
   weight_g: 1425
   dimensions_mm:
@@ -115,3 +116,9 @@ images:
 - file: /images/thrustmaster/thrustmaster-t-flight-hotas-neo-ace-combat-8-wings-of-theve-edition-xbox-pc.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2026/10/Website_TFH-NeoAC8-XB_PageProductListing.webp
   caption: T.FLIGHT HOTAS NEO Ace Combat 8 Wings Of Theve Edition (Xbox / PC)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

@@ -114,17 +114,19 @@ prices:
   amount: 149.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/foxtrot-aviation-stick
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/foxtrot-aviation-stick?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 149.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/foxtrot-aviation-stick
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 verification: draft
 images:
 - file: /images/honeycomb/foxtrot-aviation-stick.webp
@@ -142,3 +144,8 @@ platform_compatibility:
     PS5 is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/foxtrot-aviation-stick
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

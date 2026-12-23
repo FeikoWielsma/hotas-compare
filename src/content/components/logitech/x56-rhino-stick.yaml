@@ -92,28 +92,7 @@ use_case_fit:
   space_hotas: 2
   space_hosas: 2
 use_case_fit_source: community
-prices:
-- region: EU
-  currency: EUR
-  amount: 150
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 129
-  incl_vat: true
-  store: amazon.co.uk
-  verified: '2026-10-01'
-  source: manual
-- region: US
-  currency: USD
-  amount: 158
-  incl_vat: false
-  store: amazon.com
-  verified: '2026-10-01'
-  source: manual
+prices: []
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=984s
@@ -137,3 +116,8 @@ platform_compatibility:
     remains unknown.
   sources:
   - https://www.logitech.com/assets/65324/x56-hotas.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

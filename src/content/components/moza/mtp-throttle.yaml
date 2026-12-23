@@ -156,7 +156,6 @@ controls_evidence:
     Coverage stays partial.
 hardware:
   sensor: 15-bit magnetic encoder
-  axis_count: 2
   axes:
   - name: Throttle 1
     resolution_bits: 15
@@ -192,24 +191,30 @@ prices:
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/mtp-throttle
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
+  list_amount: 359
 - region: UK
   currency: GBP
   amount: 289
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/mtp-throttle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
+  list_amount: 329
 - region: US
   currency: USD
   amount: 299
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/mtp-throttle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
+  list_amount: 329
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3139s
@@ -233,3 +238,8 @@ platform_compatibility:
   sources:
   - https://support.mozaracing.com/en/support/solutions/articles/70000679591-moza-mtp-throttle-support
 software: MOZA Cockpit
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

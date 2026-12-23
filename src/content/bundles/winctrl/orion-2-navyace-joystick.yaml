@@ -9,7 +9,7 @@ platform_compatibility:
     reviewed here establishes Xbox or PS5 support or incompatibility.
   sources: &id001
   - https://eu.winctrl.com/view/goods-details.html?id=332
-status: current
+status: discontinued
 components:
 - winctrl/orion-2-base
 - winctrl/f18-hornet-grip
@@ -20,22 +20,28 @@ prices:
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=332
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 312.36
       verified: '2026-10-21'
+  availability: end_of_life
+  list_amount: 312.36
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 294.49
+  amount: 324.23
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=332
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=332
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
   history:
-    - amount: 325.38
-      verified: '2026-10-21'
+  - amount: 294.49
+    verified: '2026-12-23'
+  list_amount: 358.24
+  sale_ends: '2026-12-31'
 verification: draft
 sources: *id001
 images:

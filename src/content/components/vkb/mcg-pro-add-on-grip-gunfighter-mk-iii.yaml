@@ -95,9 +95,10 @@ prices:
   amount: 136.0
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iii
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iii?variant=48208900849883
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iii
@@ -105,3 +106,8 @@ images:
 - file: /images/vkb/mcg-pro-add-on-grip-gunfighter-mk-iii.jpg
   source: https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iii
   caption: MCG Pro Add-On Grip for Gunfighter Mk.III
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

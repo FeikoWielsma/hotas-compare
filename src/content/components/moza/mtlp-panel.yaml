@@ -109,28 +109,43 @@ verification: draft
 prices:
 - region: US
   currency: USD
-  amount: 149
+  amount: 139
   incl_vat: false
-  store: MOZA US store
+  store: us.mozaracing.com
   url: https://us.mozaracing.com/products/mtlp-panel
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 149
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 149
 - region: EU
   currency: EUR
-  amount: 159
+  amount: 149
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/mtlp-panel
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 159
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 159
 - region: UK
   currency: GBP
-  amount: 149
+  amount: 129
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/mtlp-panel
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 149
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 149
 sources:
 - https://us.mozaracing.com/products/mtlp-panel
 - https://cdn.shopify.com/s/files/1/0937/0802/6176/files/moza_mtlp_panel_manual.pdf?v=1779862892

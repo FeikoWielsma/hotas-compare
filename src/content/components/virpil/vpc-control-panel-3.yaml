@@ -97,24 +97,27 @@ prices:
   incl_vat: true
   store: eu.virpil-controls.com
   url: https://eu.virpil-controls.com/products/vpc-universal-control-panel-3
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
   amount: 279.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/vpc-universal-control-panel-3
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 289.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/vpc-universal-control-panel-3
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: out_of_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/vpc-universal-control-panel-3.html

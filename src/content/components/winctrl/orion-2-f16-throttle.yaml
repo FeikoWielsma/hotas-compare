@@ -1,5 +1,5 @@
 brand: winctrl
-name: Orion 2 F-16 Viper Throttle
+name: ViperAce Throttle Grip Metal 2.0
 category: throttle
 platform_compatibility:
   pc: supported
@@ -12,7 +12,7 @@ platform_compatibility:
 status: current
 handedness: n/a
 mount:
-  provides: null
+  provides: winctrl-throttle
   accepts: []
 placement: mount_only
 controls:
@@ -92,37 +92,43 @@ tier_line: Orion 2 Throttle
 prices:
   - region: US
     currency: USD
-    amount: 195.25
+    amount: 214.96
     incl_vat: false
-    store: us.winwingsim.com
-    url: https://us.winwingsim.com/p/1765.html
-    verified: '2026-12-22'
+    store: ea.winctrl.com
+    url: https://ea.winctrl.com/view/goods-details.html?id=1765
+    verified: '2026-12-23'
     source: feed
-    history:
-      - amount: 244.06
-        verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 268.7
+    sale_ends: '2026-12-31'
   - region: EU
     currency: EUR
     amount: 187.43
     incl_vat: true
     store: eu.winctrl.com
     url: https://eu.winctrl.com/view/goods-details.html?id=1765
-    verified: '2026-12-22'
+    verified: '2026-12-23'
     source: feed
     history:
       - amount: 234.29
         verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 234.29
+    sale_ends: '2026-12-31'
   - region: UK
     currency: GBP
     amount: 201.1
     incl_vat: true
     store: uk.winctrl.com
-    url: https://uk.winctrl.com/p/1765.html
-    verified: '2026-12-22'
+    url: https://uk.winctrl.com/view/goods-details.html?id=1765
+    verified: '2026-12-23'
     source: feed
     history:
       - amount: 251.38
         verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 251.38
+    sale_ends: '2026-12-31'
 
 verification: draft
 sources:
@@ -135,3 +141,8 @@ images:
   - file: /images/winctrl/orion-2-f16-throttle.jpg
     source: https://eu.winctrl.com/view/goods-details.html?id=1765
     caption: Orion 2 F-16 Viper Throttle
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

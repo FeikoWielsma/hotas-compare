@@ -125,3 +125,8 @@ platform_compatibility:
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/hotas-warthog-mk-ii/
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

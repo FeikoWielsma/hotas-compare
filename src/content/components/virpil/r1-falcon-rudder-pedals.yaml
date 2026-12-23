@@ -71,24 +71,27 @@ prices:
   incl_vat: true
   store: eu.virpil-controls.com
   url: https://eu.virpil-controls.com/products/r1-falcon-rudder-pedals
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 319.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/r1-falcon-rudder-pedals
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: US
   currency: USD
   amount: 349.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/r1-falcon-rudder-pedals
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/r1-falcon-rudder-pedals.html
@@ -97,3 +100,7 @@ images:
 - file: /images/virpil/r1-falcon-rudder-pedals.jpg
   source: https://virpil-controls.eu/r1-falcon-rudder-pedals.html
   caption: VPC R1-FALCON Rudder Pedals
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

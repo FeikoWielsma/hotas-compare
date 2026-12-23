@@ -67,7 +67,7 @@ hardware:
   extension_support: false
   throw_deg: null
 connectivity:
-  usb: a_cable
+  usb: c
   standalone_usb: true
 software: T.A.R.G.E.T
 physical:
@@ -127,3 +127,11 @@ platform_compatibility:
   sources:
   - https://www.thrustmaster.com/en-us/products/tca-quadrant-boeing-edition/
   - https://support.thrustmaster.com/en/kb/1772-en/
+  xbox_requires:
+    any_of:
+    - thrustmaster/tca-yoke-boeing
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

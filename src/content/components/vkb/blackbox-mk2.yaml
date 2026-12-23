@@ -33,19 +33,23 @@ prices:
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/blackbox-mk2
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 53
+  amount: 49
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/vkb-main-controller-blackbox-stand-alone/
-  verified: '2026-12-22'
+  url: https://flightsimcontrols.com/product/vkb-main-controller-blackbox-stand-alone/?attribute_type=Mk.II+%28black%29#variant=132958
+  verified: '2026-12-23'
   source: feed
   history:
-    - amount: 51
-      verified: '2026-10-24'
+  - amount: 51
+    verified: '2026-10-24'
+  - amount: 53
+    verified: '2026-12-22'
+  availability: out_of_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/blackbox-mk2

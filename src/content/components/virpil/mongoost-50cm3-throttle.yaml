@@ -152,14 +152,7 @@ use_case_fit:
   space_hotas: 4
   space_hosas: 2
 use_case_fit_source: seeded
-prices:
-  - region: EU
-    currency: EUR
-    amount: 369.95
-    incl_vat: false
-    store: virpil-controls.eu
-    verified: '2026-10-01'
-    source: manual
+prices: []
 external_reviews:
   - reviewer: mysh
     url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1855s

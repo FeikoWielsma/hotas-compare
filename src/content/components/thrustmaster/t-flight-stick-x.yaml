@@ -63,6 +63,7 @@ hardware:
   - name: Y
   - name: RZ (twist rudder)
   - name: Slider 0 (thumb throttle)
+  force_adjustable: true
 connectivity:
   usb: USB
   standalone_usb: true
@@ -122,3 +123,8 @@ images:
 - file: /images/thrustmaster/t-flight-stick-x.jpg
   source: https://support.thrustmaster.com/wp-content/uploads/TflightStickX.jpg
   caption: T.Flight Stick X
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -62,7 +62,7 @@ controls_evidence:
     A1 analog ministick with push, 3 non-backlit buttons, and twist axis with MaRS
     sensor.
 hardware:
-  axis_count: 1
+  axis_count: 3
   gimbal: null
   sensor: contactless_magnetic
   axes:
@@ -95,9 +95,10 @@ prices:
   amount: 89.25
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/gnx-scg-premium-grip-with-ota-preinstalled-us
-  verified: '2026-12-22'
+  url: https://vkbsimcontrollers.com/products/gnx-scg-premium-grip-with-ota-preinstalled-us?variant=48524224921819
+  verified: '2026-12-23'
   source: feed
+  availability: out_of_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gnx-scg-premium-grip-with-ota-preinstalled-us
@@ -105,3 +106,9 @@ images:
 - file: /images/vkb/gnx-scg-premium-grip-with-ota-r.jpg
   source: https://vkbsimcontrollers.com/products/gnx-scg-premium-grip-with-ota-preinstalled-us
   caption: GNX SCG Premium Grip with OTA Preinstalled (Right)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+off_hand: true

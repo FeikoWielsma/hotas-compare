@@ -24,3 +24,6 @@ platform_compatibility:
   notes: Manufacturer page states the Crosswind V3 base is sold only together with footrests and describes a plug-and-play HID USB rudder for Windows, Mac OS and Linux. Xbox and PS5 are not mentioned.
   sources:
   - https://mfg-sim.com/rudders/mfg-crosswind-v3-base.html
+buy_as:
+- mfg/crosswind-v3-graphite-pedals
+- mfg/crosswind-hydraulic-damper

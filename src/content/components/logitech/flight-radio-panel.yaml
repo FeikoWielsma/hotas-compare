@@ -7,18 +7,18 @@ handedness: n/a
 mount: null
 controls:
   - type: rotary
-    count: 1
+    count: 2
     positions: 7
     location: panel
     label: COM1/COM2/NAV1/NAV2/ADF/DME/XPDR mode selector
     source: https://www.logitech.com/assets/65157/flight-radio-panel.pdf
   - type: encoder
-    count: 2
+    count: 4
     location: panel
     label: Outer and inner frequency adjustment knobs
     source: https://www.logitech.com/assets/65157/flight-radio-panel.pdf
   - type: button
-    count: 1
+    count: 2
     location: panel
     label: ACT/STBY frequency transfer switch
     source: https://www.logitech.com/assets/65157/flight-radio-panel.pdf
@@ -26,8 +26,7 @@ controls_evidence:
   coverage: complete
   source: https://www.logitech.com/assets/65157/flight-radio-panel.pdf
   checked: '2026-10-21'
-  notes: >-
-    The official manual identifies one radio-mode selector, the seven selectable modes (COM1, COM2, NAV1, NAV2, ADF, DME, XPDR), outer and inner frequency rotaries, and one ACT/STBY switch. Counts follow the manual's singular selector and switch descriptions.
+  notes: The product photo shows two identical radio rows, each with a mode selector, an inner and outer frequency knob and an ACT/STBY button. The manual describes one row.
 hardware: null
 connectivity:
   usb: a_cable
@@ -47,28 +46,37 @@ platform_compatibility:
 prices:
   - region: US
     currency: USD
-    amount: 169.99
+    amount: 135.99
     incl_vat: false
     store: logitechg.com
     url: https://www.logitechg.com/en-us/shop/p/flight-simulator-cockpit-radio-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 169.99
+      verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 169.99
   - region: UK
     currency: GBP
     amount: 79.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-cockpit-radio-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    availability: in_stock
+    list_amount: 94.99
   - region: EU
     currency: EUR
     amount: 89.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/de-de/shop/p/flight-simulator-cockpit-radio-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    availability: in_stock
+    list_amount: 109.99
 verification: draft
 sources:
   - https://www.logitechg.com/en-us/shop/p/flight-simulator-cockpit-radio-panel.945-000029

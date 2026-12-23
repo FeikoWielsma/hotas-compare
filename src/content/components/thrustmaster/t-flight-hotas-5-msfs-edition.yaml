@@ -63,6 +63,7 @@ hardware:
   - name: RZ (twist rudder)
   - name: Z (throttle)
   - name: Slider 0 (rudder rocker)
+  force_adjustable: true
 physical:
   weight_g: 2060
   dimensions_mm:
@@ -128,3 +129,9 @@ images:
 - file: /images/thrustmaster/t-flight-hotas-5-microsoft-flight-simulator-edition.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2026/05/Website_TFHO5-MSF_PageProductListing_800x800.webp
   caption: T.Flight Hotas 5 Microsoft Flight Simulator Edition
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

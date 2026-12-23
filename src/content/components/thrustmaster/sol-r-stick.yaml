@@ -4,7 +4,11 @@ category: stick_fixed
 status: current
 release_year: 2025
 handedness: ambi
-mount: null
+mount:
+  provides: null
+  accepts:
+  - tm-din5
+  - tm-sol-r
 controls:
 - type: hat
   count: 2
@@ -183,3 +187,8 @@ platform_compatibility:
     host support listed.
   sources:
   - https://www.thrustmaster.com/nl-nl/products/sol-r-1-flightstick/
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

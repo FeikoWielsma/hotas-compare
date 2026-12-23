@@ -128,3 +128,8 @@ images:
 - file: /images/thrustmaster/tca-sidestick-x-airbus.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2023/03/SidestickX-website-800x800-listing-1-768x768-1.webp
   caption: TCA Sidestick X Airbus Edition
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -110,27 +110,25 @@ tier_line: Modern Combat Grip Ultimate
 prices:
 - region: EU
   currency: EUR
-  amount: 299
+  amount: 333
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/modern-combat-grip-ultimate-edition/
-  verified: '2026-10-20'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 258
-  incl_vat: true
-  store: flightsimcontrols.com
-  verified: '2026-10-01'
-  source: manual
+  url: https://flightsimcontrols.com/product/modern-combat-grip-ultimate-edition/?attribute_grip-variant=MCG+Ultimate+w%2F+Built-in+Twist+Module&attribute_grip-labels=ENG#variant=185627
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 299
+    verified: '2026-10-20'
+  availability: in_stock
 - region: US
   currency: USD
   amount: 233.75
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/mcg-ultimate-add-on-grip-for-gunfighter-mk-iv-us
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/mcg-ultimate-add-on-grip-for-gunfighter-mk-iv-us?variant=48524236488923
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3096s
@@ -144,3 +142,8 @@ images:
 - file: /images/vkb/mcg-ultimate-grip.jpg
   source: https://vkbsimcontrollers.com/products/mcg-ultimate-add-on-grip-for-gunfighter-mk-iv-us
   caption: Modern Combat Grip Ultimate
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

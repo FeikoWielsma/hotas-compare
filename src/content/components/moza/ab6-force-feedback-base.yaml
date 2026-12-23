@@ -8,6 +8,12 @@ mount:
   provides: null
   accepts:
   - moza-flight-qr
+  also_accepts:
+  - thrustmaster/f-16c-viper-hotas-add-on-grip
+  - thrustmaster/f-a-18c-hornet-hotas-add-on-grip
+  - virpil/constellation-alpha-prime-r
+  - winctrl/f16-ex-viper-grip
+  - winctrl/viperace-joystick-grip
 placement: mount_only
 controls:
 - type: button
@@ -78,7 +84,7 @@ external_reviews:
   url: https://www.youtube.com/watch?v=2z54NHzy_Gc
   summary: Skip the MOZA AB6. The MOZA AB9 is far better and well worth the step up for force feedback fidelity.
   tag: avoid
-  date: '2026-09-15'
+  date: '2025-11-23'
 verification: draft
 sources:
 - https://mozaracing.com
@@ -99,3 +105,9 @@ platform_compatibility:
   sources:
   - https://support.mozaracing.com/en/support/solutions/articles/70000684201-ab6-force-feedback-base
   - https://eu.mozaracing.com/products/ab6-bundle/
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

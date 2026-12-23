@@ -65,28 +65,39 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 59.99
+  amount: 54.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/de-de/shop/p/flight-simulator-throttle-quadrant.945-000032
+  history:
+  - amount: 59.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 64.99
 - region: UK
   currency: GBP
   amount: 54.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-throttle-quadrant.945-000032
+  availability: in_stock
 - region: US
   currency: USD
-  amount: 69.99
+  amount: 55.99
   incl_vat: false
   store: logitechg.com
   url: https://www.logitechg.com/en-us/shop/p/flight-simulator-throttle-quadrant.945-000032
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 69.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 69.99
 verification: draft
 sources:
 - https://www.logitechg.com/en-us/products/flight.html
@@ -103,3 +114,8 @@ platform_compatibility:
   notes: The official Flight Throttle Quadrant user guide documents Windows setup and use. The guide does not specify Xbox or PS5 support.
   sources:
   - https://www.logitech.com/assets/65155/2/flight-throttle-quadrant.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

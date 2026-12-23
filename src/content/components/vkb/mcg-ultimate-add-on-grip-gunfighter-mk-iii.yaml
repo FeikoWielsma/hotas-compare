@@ -112,17 +112,22 @@ prices:
   amount: 212.5
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/mcg-ultimate-add-on-grip-for-gunfighter-mk-iii
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/mcg-ultimate-add-on-grip-for-gunfighter-mk-iii?variant=48208906158299
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 299
+  amount: 306
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/modern-combat-grip-ultimate-edition/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.com/product/modern-combat-grip-ultimate-edition/?attribute_grip-variant=MCG+Ultimate&attribute_grip-labels=ENG#variant=185625
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 299
+    verified: '2026-10-21'
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3096s
@@ -136,3 +141,8 @@ images:
 - file: /images/vkb/mcg-ultimate-add-on-grip-gunfighter-mk-iii.jpg
   source: https://vkbsimcontrollers.com/products/mcg-ultimate-add-on-grip-for-gunfighter-mk-iii
   caption: MCG Ultimate Add-On Grip for Gunfighter Mk.III
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

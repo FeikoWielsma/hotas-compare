@@ -1,5 +1,3 @@
 name: Thrustmaster Warthog / Cougar (DIN-5)
-description: The industry standard 5-pin mini-DIN connector with threaded metal locking ring first introduced on the Cougar and Warthog bases. Interoperable with VIRPIL bases.
+description: Threaded metal collar with a 5-pin mini-DIN connector, first used on the Cougar and Warthog bases. VIRPIL lists its bases as compatible with these grips.
 physical_type: thread_collar
-compatible_with:
-  - virpil-grip

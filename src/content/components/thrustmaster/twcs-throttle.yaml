@@ -100,20 +100,6 @@ use_case_fit:
   space_hosas: 2
 use_case_fit_source: community
 prices:
-- region: EU
-  currency: EUR
-  amount: 89
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 79
-  incl_vat: true
-  store: amazon.co.uk
-  verified: '2026-10-01'
-  source: manual
 - region: US
   currency: USD
   amount: 129.99
@@ -133,7 +119,7 @@ external_reviews:
   summary: Cheap sliding rail throttle and okay-ish stock. Grease it with Nyogel 767A, 774VH, or Tribosyn 320 and
     it goes from okay to good. Aftermarket slider and detent mods exist.
   tag: recommended
-  date: '2026-09-15'
+  date: '2025-11-23'
 upgrade_paths:
 - to: winctrl/ursa-minor-combat-throttle
   note: "Grease it rather than modding heavily: by then you are close to the Ursa Minor Combat throttle, which is miles ahead out of the box."
@@ -153,3 +139,8 @@ platform_compatibility:
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/twcs-throttle/
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -13,6 +13,10 @@ platform_compatibility:
   sources:
   - https://www.thrustmaster.com/en-us/products/tca-quadrant-add-on-airbus-edition/
   - https://ts.thrustmaster.com/download/accessories/Manuals/TCA_sidestick_X/TCA_Sidestick_X_AE_User_manual.pdf
+  xbox_requires:
+    any_of:
+    - thrustmaster/tca-sidestick-x-airbus
+    note: Also needs the TCA Quadrant Airbus Edition.
 controls:
 - type: lever
   kind: speedbrake
@@ -137,3 +141,5 @@ images:
 - file: /images/thrustmaster/tca-quadrant-add-on-airbus.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2023/03/tca-quadrant-add-on-airbus-edition-pc-768x768-2.webp
   caption: TCA Quadrant Add-On Airbus Edition
+use_case_fit_ranked:
+- airliner

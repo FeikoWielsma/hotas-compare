@@ -91,17 +91,19 @@ prices:
   amount: 199.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/bravo-throttle-quadrant-lite
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/bravo-throttle-quadrant-lite?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 199.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/bravo-throttle-quadrant-lite
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 images:
 - file: /images/honeycomb/bravo-throttle-quadrant-lite.webp
@@ -118,3 +120,8 @@ platform_compatibility:
     platform list does not include PS5.
   sources:
   - https://flyhoneycomb.com/products/bravo-throttle-quadrant-lite
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

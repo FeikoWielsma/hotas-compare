@@ -1,13 +1,19 @@
-title: Top-tier DCS naval aviator rig
+title: Top-tier jet rig
 use_case: modern_jet
 budget_tier: enthusiast
-description: WinCtrl Orion 2 F/A-18 HOTAS with finger-lift dual throttles, paired with Milan Flight Gear Crosswind V3 graphite rudder pedals and hydraulic damper.
-reasoning: True dual-engine carrier landing throttle with physical finger-lift detents and ultra-smooth cam-centered rudder pedals.
+description: VIRPIL FLNKR grip on the MongoosT-50CM3 base, a STECS Standard throttle and MFG Crosswind V3 pedals with damper.
+reasoning: 'Mysh’s high-end advice for jets: a premium grip on a premium cam gimbal first, a STECS for the left hand, and real pedals instead of twist.'
 items:
-  - item_type: bundle
-    id: winctrl/orion-2-f18-hotas
-    role: Hornet Dual Throttle and Flight Stick
-  - item_type: bundle
-    id: mfg/crosswind-v3-combo
-    role: High-Precision Composite Rudder Pedals with Damper
-notes: Ideal for DCS F/A-18C Hornet carrier ops.
+- item_type: component
+  id: virpil/mongoost-50cm3-base
+  role: Cam gimbal base
+- item_type: component
+  id: virpil/vpc-flanker-grip
+  role: Flight grip
+- item_type: component
+  id: vkb/stecs-throttle-standard
+  role: Throttle
+- item_type: bundle
+  id: mfg/crosswind-v3-combo
+  role: Rudder pedals with damper
+notes: 'Source: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3083s'

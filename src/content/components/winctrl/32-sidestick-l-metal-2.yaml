@@ -68,24 +68,27 @@ prices:
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=6525
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: preorder
 - region: UK
   currency: GBP
   amount: 57.2
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/6525.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=6525
+  verified: '2026-12-23'
   source: feed
+  availability: preorder
 - region: US
   currency: USD
-  amount: 55.53
+  amount: 61.14
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=6525
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=6525
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 verification: draft
 sources: *id001
 images:
@@ -95,3 +98,8 @@ images:
 - file: /images/winctrl/32-sidestick-l-metal-2-side.jpg
   source: https://eu.winctrl.com/view/goods-details.html?id=6525
   caption: 32 Sidestick Controller L.Metal 2.0, trigger side
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

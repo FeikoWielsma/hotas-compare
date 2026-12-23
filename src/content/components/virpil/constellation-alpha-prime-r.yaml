@@ -110,24 +110,27 @@ prices:
   incl_vat: true
   store: eu.virpil-controls.com
   url: https://eu.virpil-controls.com/products/constellation-alpha-prime-r
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 279.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/constellation-alpha-prime-r
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: US
   currency: USD
   amount: 289.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/constellation-alpha-prime-r
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1757s
@@ -141,3 +144,8 @@ images:
 - file: /images/virpil/constellation-alpha-prime-r.jpg
   source: https://virpil-controls.eu/vpc-constellation-alpha-prime-r.html
   caption: Constellation Alpha Prime (Right)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

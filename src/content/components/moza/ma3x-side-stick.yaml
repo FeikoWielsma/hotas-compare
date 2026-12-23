@@ -40,28 +40,43 @@ images:
 prices:
 - region: EU
   currency: EUR
-  amount: 89
+  amount: 79
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/ma3x-sidestick
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 89
+    verified: '2026-10-19'
+  availability: in_stock
+  list_amount: 89
 - region: UK
   currency: GBP
-  amount: 79
+  amount: 69
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/ma3x-sidestick
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 79
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 79
 - region: US
   currency: USD
-  amount: 79
+  amount: 69
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/ma3x-sidestick
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 79
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 79
 controls:
 - type: button
   location: grip
@@ -91,3 +106,11 @@ platform_compatibility:
     an exhaustive console list, so console compatibility remains unknown.
   sources:
   - https://support.mozaracing.com/en/support/solutions/articles/70000679588-moza-ma3x-side-stick-support
+mount:
+  provides: moza-flight-qr
+  accepts: []
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

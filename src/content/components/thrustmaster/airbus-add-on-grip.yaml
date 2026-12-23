@@ -96,3 +96,8 @@ images:
 - file: /images/thrustmaster/airbus-add-on-grip.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2026/06/website-AirbusAddOnGrip-PageProduitListing-800x800-1.webp
   caption: AIRBUS Add-On Grip
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

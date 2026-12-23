@@ -11,25 +11,37 @@ prices:
   amount: 199.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/de-de/shop/p/x56-space-flight-vr-simulator-controller.945-000058
+  availability: in_stock
+  list_amount: 249.99
 - region: UK
   currency: GBP
-  amount: 179.99
+  amount: 189.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/en-gb/shop/p/x56-space-flight-vr-simulator-controller.945-000058
+  history:
+  - amount: 179.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 219.99
 - region: US
   currency: USD
-  amount: 229.99
+  amount: 199.99
   incl_vat: false
   store: logitechg.com
   url: https://www.logitechg.com/en-us/shop/p/x56-space-flight-vr-simulator-controller.945-000058
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 229.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 249.99
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=984s

@@ -4,7 +4,7 @@ category: yoke_bundle
 status: current
 components:
 - moza/ay210-yoke-base
-- moza/mfy-yoke-pro
+- moza/mfy-yoke-handle
 verification: draft
 sources:
 - https://mozaracing.com
@@ -16,28 +16,43 @@ images:
 prices:
 - region: EU
   currency: EUR
-  amount: 908
+  amount: 819
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/ay210-ffb-yoke-bundle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 908
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 928
 - region: UK
   currency: GBP
-  amount: 828
+  amount: 769
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/ay210-ffb-yoke-bundle
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 828
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 848
 - region: US
   currency: USD
-  amount: 828
+  amount: 769
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/ay210-ffb-yoke-bundle
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 828
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 828
 platform_compatibility:
   pc: supported
   xbox: unsupported

@@ -9,7 +9,6 @@ platform_compatibility:
   sources:
   - https://virpil-controls.eu/vpc-cdt-vmax-throttle.html
 status: current
-release_year: 2026
 handedness: n/a
 mount: null
 controls:
@@ -74,7 +73,7 @@ hardware:
   extension_support: null
   throw_deg: null
 connectivity:
-  usb: null
+  usb: VIRPIL 4-pin USB cable
   standalone_usb: true
 software: VPC Configuration Tool
 physical:
@@ -96,27 +95,30 @@ prices:
   incl_vat: true
   store: eu.virpil-controls.com
   url: https://eu.virpil-controls.com/products/cdt-vmax-throttle
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 249.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/cdt-vmax-throttle
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 239.95
       verified: '2026-10-21'
+  availability: in_stock
 - region: US
   currency: USD
   amount: 269.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/cdt-vmax-throttle
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/vpc-cdt-vmax-throttle.html
@@ -124,3 +126,8 @@ images:
 - file: /images/virpil/cdt-vmax-throttle.jpg
   source: https://virpil-controls.eu/vpc-cdt-vmax-throttle.html
   caption: CDT-VMAX Throttle
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

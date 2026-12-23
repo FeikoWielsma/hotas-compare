@@ -65,24 +65,27 @@ prices:
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/ay90-yoke-base
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 379
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/ay90-yoke-base
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: US
   currency: USD
   amount: 399
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/ay90-yoke-base
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: unknown
@@ -120,3 +123,7 @@ connectivity:
   usb: USB Type-B to PC
   standalone_usb: true
 software: MOZA Cockpit
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

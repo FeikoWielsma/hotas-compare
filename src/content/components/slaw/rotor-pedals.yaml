@@ -1,5 +1,5 @@
 brand: slaw
-name: RH Rotor Pedals
+name: RH Rotor V2 Rudder Pedals
 category: pedals
 status: current
 handedness: n/a
@@ -67,8 +67,9 @@ prices:
   incl_vat: false
   store: slawdevice.com
   url: https://slawdevice.com/en/rudder-pedals/50-pre-order-rh-rotor-v2-rudder-pedals.html
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: out_of_stock
 verification: draft
 images:
   - file: /images/slaw/rotor-pedals.jpg
@@ -88,3 +89,7 @@ upgrade_paths:
 - to: slaw/slaw-damper-kit
   note: Optional damper add-on, sold separately. See the manufacturer for availability and fitting details.
   source: https://slawdevice.com/en/rudder-pedals/50-pre-order-rh-rotor-v2-rudder-pedals.html
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

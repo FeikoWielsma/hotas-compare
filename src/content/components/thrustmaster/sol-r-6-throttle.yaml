@@ -147,3 +147,8 @@ controls_evidence:
     click 6 is integrated. Five named axes are documented. Pages 16-18 establish one repositionable detent
     part with four configurations, not four installed detent controls. Undocumented hat clicks and button
     backlighting remain unset.
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

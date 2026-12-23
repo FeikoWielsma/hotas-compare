@@ -1,9 +1,17 @@
 import { config, fields, collection } from '@keystatic/core';
+import { MountIdEnum, UseCaseEnum } from './src/lib/schema';
+
+const platformConditionField = (label: string) => fields.object({
+  any_of: fields.array(fields.text({ label: 'Component or bundle ID' }), { label: 'Works when connected to any of' }),
+  note: fields.text({ label: 'Note' }),
+}, { label: `${label} needs another product` });
 
 const platformCompatibilityField = () => fields.object({
   pc: platformSupportField('PC'),
   xbox: platformSupportField('Xbox'),
   ps5: platformSupportField('PS5'),
+  xbox_requires: platformConditionField('Xbox'),
+  ps5_requires: platformConditionField('PS5'),
   notes: fields.text({ label: 'Compatibility notes', multiline: true }),
   sources: fields.array(fields.url({ label: 'Manufacturer URL' }), { label: 'Compatibility sources' }),
 }, { label: 'Platform compatibility' });
@@ -51,6 +59,8 @@ function optionalBoolean(label: string, description?: string) {
   } as typeof field;
 }
 
+const mountOptions = MountIdEnum.options.map((value) => ({ label: value, value }));
+const styleOptions = UseCaseEnum.options.map((value) => ({ label: value, value }));
 const catalogKindOptions = ['core', 'panel', 'accessory', 'controller_board'].map((value) => ({ label: value, value }));
 
 const priceHistoryField = () => fields.array(
@@ -96,7 +106,7 @@ const pricesField = () => fields.array(
     history: priceHistoryField(),
     incl_vat: fields.checkbox({ label: 'Includes VAT', defaultValue: true }),
     store: fields.text({ label: 'Store' }),
-    url: fields.url({ label: 'Product URL' }),
+    url: fields.url({ label: 'Product URL', validation: { isRequired: true } }),
     verified: fields.text({ label: 'Price Checked (YYYY-MM-DD)' }),
     source: fields.select({
       label: 'Source Type',
@@ -106,6 +116,14 @@ const pricesField = () => fields.array(
       ],
       defaultValue: 'manual',
     }),
+    availability: optionalSelect('Availability', [
+      { label: 'In stock', value: 'in_stock' },
+      { label: 'Pre-order', value: 'preorder' },
+      { label: 'Out of stock', value: 'out_of_stock' },
+      { label: 'End of life', value: 'end_of_life' },
+    ]),
+    list_amount: fields.number({ label: 'Normal price (only while on sale)' }),
+    sale_ends: fields.text({ label: 'Sale ends (YYYY-MM-DD)' }),
   }),
   { label: 'Prices' },
 );
@@ -203,9 +221,6 @@ export default config({
         name: fields.slug({ name: { label: 'Standard Name' } }),
         description: fields.text({ label: 'Description', multiline: true }),
         physical_type: fields.text({ label: 'Physical Type (e.g. thread_collar)' }),
-        compatible_with: fields.array(fields.text({ label: 'Standard ID' }), {
-          label: 'Compatible Standards (Bridged)',
-        }),
       },
     }),
 
@@ -271,11 +286,13 @@ export default config({
           defaultValue: 'n/a',
         }),
         mount: fields.object({
-          provides: fields.text({ label: 'Provides Mount Standard' }),
-          accepts: fields.array(fields.text({ label: 'Accepted Mount Standard' }), {
-            label: 'Accepts Mount Standards',
-          }),
+          provides: optionalSelect('Connector on this part (grips and handles)', mountOptions),
+          accepts: fields.multiselect({ label: 'Connectors this base takes', options: mountOptions }),
+          accepts_limited: fields.multiselect({ label: 'Connectors that fit with missing functions', options: mountOptions }),
+          also_accepts: fields.array(fields.text({ label: 'Component ID' }), { label: 'Also fits these parts (listed by the maker)' }),
         }),
+        includes_throttle: optionalBoolean('Stick that comes with its own separate throttle'),
+        off_hand: optionalBoolean('Built for the off hand (Omni-Throttle)'),
         placement: optionalSelect('Placement (leave unset when undocumented)', [
           { label: 'Desk or mount', value: 'both' },
           { label: 'Desk only', value: 'desk' },
@@ -400,6 +417,7 @@ export default config({
           { label: 'Baseline from specs', value: 'baseline' },
           { label: 'Community tier lists', value: 'community' },
         ]),
+        use_case_fit_ranked: fields.multiselect({ label: 'Styles scored by a tier list (set by the import script)', options: styleOptions }),
         tier_line: fields.text({ label: 'Tier line', description: 'Parts of this brand with the same tier line are ranked as one entry in community tier lists, e.g. "Orion 2 Throttle" for a base and its grips.' }),
         prices: pricesField(),
         external_reviews: externalReviewsField(),
@@ -458,8 +476,9 @@ export default config({
         }),
         successor: successorField(),
         components: fields.array(fields.text({ label: 'Component ID' }), {
-          label: 'Included Components',
+          label: 'Included components (one entry per piece in the box)',
         }),
+        buy_as: fields.array(fields.text({ label: 'Component or bundle ID' }), { label: 'Not sold as a set: buy these instead' }),
         prices: pricesField(),
         external_reviews: externalReviewsField(),
         upgrade_paths: upgradePathsField(),

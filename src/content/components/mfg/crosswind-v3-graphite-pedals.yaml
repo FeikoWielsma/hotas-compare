@@ -1,5 +1,5 @@
 brand: mfg
-name: Crosswind V3 Graphite Rudder Pedals
+name: Crosswind V3 Bf109 Rudder Pedals
 category: pedals
 status: current
 handedness: n/a
@@ -47,7 +47,7 @@ connectivity:
   standalone_usb: true
 physical:
   materials:
-  - steel
+  - composite
   - aluminium
 use_case_fit:
   modern_jet: 4
@@ -62,12 +62,17 @@ software: MFG software package v2.17 for Crosswind V1–V3 rudder pedals
 prices:
 - region: EU
   currency: EUR
-  amount: 286.22
+  amount: 276.22
   incl_vat: false
   store: mfg-sim.com
   url: https://mfg-sim.com/rudders/mfg-crosswind-v3-me109-rudder-pedals.html
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 286.22
+    verified: '2026-10-19'
+  availability: in_stock
+  list_amount: 298
 verification: verified
 images:
   - file: /images/mfg/crosswind-v3-graphite-pedals.jpg
@@ -89,3 +94,7 @@ upgrade_paths:
 - to: mfg/crosswind-hydraulic-damper
   note: Optional damper add-on, sold separately. See the manufacturer for availability and fitting details.
   source: https://mfg-sim.com/rudder-acessories/hydraulic-damper-universal-kit-for-v1-3-pedals.html
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

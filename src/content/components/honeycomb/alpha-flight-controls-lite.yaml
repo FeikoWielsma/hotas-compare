@@ -5,7 +5,7 @@ status: current
 release_year: 2025
 handedness: ambi
 mount:
-  provides: desk
+  provides: null
   accepts: []
 controls:
   - type: hat
@@ -68,17 +68,19 @@ prices:
     amount: 199.99
     incl_vat: true
     store: eu.flyhoneycomb.com
-    url: https://eu.flyhoneycomb.com/products/alpha-flight-controls-lite
-    verified: '2026-10-19'
-    source: manual
+    url: https://eu.flyhoneycomb.com/products/alpha-flight-controls-lite?country=DE
+    verified: '2026-12-23'
+    source: feed
+    availability: out_of_stock
   - region: US
     currency: USD
     amount: 199.99
     incl_vat: false
     store: flyhoneycomb.com
     url: https://flyhoneycomb.com/products/alpha-flight-controls-lite
-    verified: '2026-10-19'
-    source: manual
+    verified: '2026-12-23'
+    source: feed
+    availability: out_of_stock
 external_reviews: []
 verification: draft
 sources:
@@ -94,3 +96,7 @@ platform_compatibility:
   notes: Official product page lists PC and Mac only. PS5 is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/alpha-flight-controls-lite
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

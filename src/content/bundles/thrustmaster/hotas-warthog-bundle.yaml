@@ -7,20 +7,6 @@ components:
 - thrustmaster/warthog-stick-grip
 - thrustmaster/warthog-dual-throttle
 prices:
-- region: EU
-  currency: EUR
-  amount: 550
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 473
-  incl_vat: true
-  store: amazon.co.uk
-  verified: '2026-10-01'
-  source: manual
 - region: US
   currency: USD
   amount: 599.99

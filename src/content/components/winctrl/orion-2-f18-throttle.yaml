@@ -9,10 +9,10 @@ platform_compatibility:
     reviewed here establishes Xbox or PS5 support or incompatibility.
   sources:
   - https://eu.winctrl.com/view/goods-details.html?id=306
-status: current
+status: discontinued
 handedness: n/a
 mount:
-  provides: null
+  provides: winctrl-throttle
   accepts: []
 placement: mount_only
 controls:
@@ -84,30 +84,32 @@ prices:
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=306
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
 - region: US
   currency: USD
   amount: 112.85
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=306
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=306
+  verified: '2026-12-23'
   source: feed
-  history:
-    - amount: 141.06
-      verified: '2026-10-21'
+  availability: out_of_stock
 - region: UK
   currency: GBP
   amount: 116.23
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/306.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=306
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 145.29
       verified: '2026-10-21'
+  availability: end_of_life
+  list_amount: 145.29
+  sale_ends: '2026-12-31'
 
 verification: draft
 sources:
@@ -116,3 +118,8 @@ images:
 - file: /images/winctrl/orion-2-f18-throttle.jpg
   source: https://eu.winctrl.com/view/goods-details.html?id=306
   caption: NavyAce Metal Throttle Grip
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

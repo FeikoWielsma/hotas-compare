@@ -53,28 +53,40 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 119.99
+  amount: 104.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/de-de/shop/p/flight-simulator-rudder-pedals.945-000024
+  history:
+  - amount: 119.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 129.99
 - region: UK
   currency: GBP
   amount: 99.99
   incl_vat: true
   store: logitechg.com
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
   url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-rudder-pedals.945-000024
+  availability: in_stock
+  list_amount: 109.99
 - region: US
   currency: USD
-  amount: 159.99
+  amount: 129.99
   incl_vat: false
   store: logitechg.com
   url: https://www.logitechg.com/en-us/shop/p/flight-simulator-rudder-pedals.945-000024
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 159.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 179.99
 verification: draft
 sources:
 - https://www.logitechg.com/en-us/products/flight.html
@@ -91,3 +103,7 @@ platform_compatibility:
   notes: Official product page establishes PC use but the legacy product listing does not provide a sufficiently explicit exhaustive platform exclusion for console use; console compatibility remains unknown.
   sources:
   - https://www.logitechg.com/en-us/products/flight.html
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

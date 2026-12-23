@@ -12,24 +12,30 @@ prices:
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocityone-flight-velocityone-rudder-bundle
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
+  list_amount: 719.98
 - region: EU
   currency: EUR
   amount: 611.99
   incl_vat: true
-  store: turtlebeach.com
+  store: de.turtlebeach.com
   url: https://de.turtlebeach.com/products/velocityone-flight-velocityone-rudder-bundle
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
+  list_amount: 679.98
 - region: UK
   currency: GBP
   amount: 539.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocityone-flight-velocityone-rudder-bundle
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
+  list_amount: 599.98
 platform_compatibility:
   pc: supported
   xbox: supported

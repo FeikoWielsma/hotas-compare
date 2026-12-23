@@ -104,3 +104,9 @@ images:
 - file: /images/thrustmaster/t-flight-hotas-one-msfs.png
   source: https://www.thrustmaster.com/wp-content/uploads/2024/10/Transparent-TFHO_MSFS_SpecialEdition_1-1000x1000-1.png
   caption: T.Flight Hotas One Microsoft Flight Simulator Edition
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

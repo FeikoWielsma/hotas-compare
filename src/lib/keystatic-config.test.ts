@@ -28,7 +28,11 @@ const collectionSchemas: Record<string, z.ZodType> = {
 };
 
 /** Schema paths intentionally without a Keystatic widget. Each needs a reason; keys are `collection:path`. */
-const schemaOnly: Record<string, string> = {};
+const schemaOnly: Record<string, string> = {
+  'components:mount.accepts[]': 'Edited as one multi-select of known connectors.',
+  'components:mount.accepts_limited[]': 'Edited as one multi-select of known connectors.',
+  'components:use_case_fit_ranked[]': 'Edited as one multi-select of flying styles.',
+};
 
 /** Keystatic paths with no matching schema path. Each needs a reason; keys are `collection:path`. */
 const keystaticOnly: Record<string, string> = {

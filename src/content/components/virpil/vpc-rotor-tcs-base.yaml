@@ -14,7 +14,8 @@ release_year: 2021
 handedness: n/a
 mount:
   accepts:
-  - virpil-rotor-grip
+  - virpil-grip
+  - tm-din5
 placement: mount_only
 controls:
 - type: lever
@@ -87,24 +88,27 @@ prices:
   incl_vat: true
   store: eu.virpil-controls.com
   url: https://eu.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 329.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: US
   currency: USD
   amount: 349.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/vpc-rotor-tcs-plus-base-upgraded
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/products/vpc-rotor-tcs-plus-base
@@ -114,3 +118,8 @@ images:
 - file: /images/virpil/vpc-rotor-tcs-base.jpg
   source: https://virpil-controls.eu/vpc-rotor-tcs-plus-base-upgraded.html
   caption: VPC Rotor TCS Plus Base
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

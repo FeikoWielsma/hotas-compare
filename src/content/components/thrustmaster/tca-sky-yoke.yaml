@@ -148,3 +148,7 @@ images:
 - file: /images/thrustmaster/tca-sky-yoke-xbox-pc.png
   source: https://www.thrustmaster.com/wp-content/uploads/2026/09/Website-TCASkyYoke_Xbox-PageProduitListing-800x800-1.png
   caption: TCA SKY YOKE (Xbox / PC)
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

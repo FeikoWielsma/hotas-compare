@@ -1,5 +1,3 @@
 name: VIRPIL Grip Mount
-description: Threaded collar with internal multi-pin connector used on MongoosT-50 and WarBRD series bases. Supports Thrustmaster grips via DIN-5 wiring compatibility.
+description: Threaded collar with a multi-pin connector on the MongoosT-50, WarBRD, Rotor TCS and ATLAS bases. VIRPIL lists the Thrustmaster Warthog base as compatible with its grips, with missing or limited functions.
 physical_type: thread_collar
-compatible_with:
-  - tm-din5

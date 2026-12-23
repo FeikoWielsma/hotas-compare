@@ -63,24 +63,27 @@ prices:
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/z-axis-module
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 89
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/z-axis-module
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: US
   currency: USD
   amount: 89
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/z-axis-module
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 verification: draft
 sources:
 - https://mozaracing.com/products/z-axis-module
@@ -98,3 +101,5 @@ images:
 - file: /images/moza/z-axis-twist-module.webp
   source: https://mozaracing.com/products/z-axis-module
   caption: MOZA Z-Axis Twist Module
+use_case_fit_ranked:
+- airliner

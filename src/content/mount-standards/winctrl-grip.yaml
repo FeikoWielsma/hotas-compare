@@ -1,5 +1,3 @@
-name: WinCtrl / WinWing Grip Mount
-description: Threaded mini-DIN collar mount mechanically compatible with Thrustmaster DIN-5 bases, with WinCtrl electrical protocol.
+name: WINCTRL Grip Mount
+description: 'Threaded collar with a mini-DIN connector on WINCTRL joystick bases. A Thrustmaster grip does not plug in: WINCTRL sold a conversion kit that required opening the grip, and it is end of life.'
 physical_type: thread_collar
-compatible_with:
-  - tm-din5

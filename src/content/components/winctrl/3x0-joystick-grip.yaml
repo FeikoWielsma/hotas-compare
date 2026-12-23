@@ -13,10 +13,8 @@ platform_compatibility:
 status: discontinued
 handedness: right
 mount:
-  provides: null
-  accepts:
-  - winctrl-super-libra-base
-  - winctrl-orion-2-base
+  provides: winctrl-grip
+  accepts: []
 placement: mount_only
 controls:
 - type: trigger
@@ -72,28 +70,34 @@ use_case_fit_source: community
 prices:
 - region: US
   currency: USD
-  amount: 279.95
+  amount: 293.95
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/p/335.html
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=335
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
+  history:
+  - amount: 279.95
+    verified: '2026-12-23'
 - region: EU
   currency: EUR
   amount: 268.75
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/mobileview/goods-details.html?id=335
-  verified: '2026-12-22'
+  url: https://eu.winctrl.com/view/goods-details.html?id=335
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
 - region: UK
   currency: GBP
   amount: 288.35
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/335.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=335
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
 verification: draft
 sources:
 - https://eu.winctrl.com/static/download/QmQK51quPeFthZY6Qy3R46LtyS5wv6XPhco4nkYQbW66CA?filename=JOYSTICK-GRIP-OF-3XX-User-Manual-EN-V1.0.pdf
@@ -102,3 +106,7 @@ images:
 - file: /images/winctrl/3x0-joystick-grip.jpg
   source: https://eu.winctrl.com/mobileview/goods-details.html?id=335
   caption: 3X0 Joystick Grip
+use_case_fit_ranked:
+- airliner
+- modern_jet
+- space_hosas

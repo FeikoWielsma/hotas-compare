@@ -37,34 +37,40 @@ prices:
   amount: 56.84
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/1565.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=1565
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 63.16
       verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 63.16
+  sale_ends: '2026-12-31'
 - region: EU
   currency: EUR
   amount: 61.46
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=1565
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 68.29
       verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 68.29
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 51.87
+  amount: 70.61
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=1565
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=1565
+  verified: '2026-12-23'
   source: feed
-  history:
-    - amount: 57.63
-      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 78.45
+  sale_ends: '2026-12-31'
 verification: draft
 sources: *id001
 images:

@@ -114,24 +114,27 @@ prices:
   incl_vat: true
   store: eu.virpil-controls.com
   url: https://eu.virpil-controls.com/products/flnkr-grip
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 349.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/flnkr-grip
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: US
   currency: USD
   amount: 389.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/flnkr-grip
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=2316s
@@ -145,3 +148,8 @@ images:
 - file: /images/virpil/vpc-flanker-grip.jpg
   source: https://virpil-controls.eu/vpc-flnkr-grip.html
   caption: VPC FLNKR Grip
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -116,3 +116,9 @@ images:
 - file: /images/thrustmaster/t-flight-hotas-neo-ace-combat-8-wings-of-theve-edition-ps.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2026/09/Website_TFH-NeoAC8_PageProductListing.webp
   caption: T.FLIGHT HOTAS NEO Ace Combat 8 Wings Of Theve Edition (PlayStation / PC)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

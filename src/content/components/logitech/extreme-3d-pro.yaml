@@ -45,12 +45,17 @@ use_case_fit_source: baseline
 prices:
   - region: US
     currency: USD
-    amount: 39.99
+    amount: 27.99
     incl_vat: false
     store: logitechg.com
     url: https://www.logitechg.com/en-us/shop/p/extreme-3d-pro-joystick
-    verified: '2026-10-20'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 39.99
+      verified: '2026-10-20'
+    availability: out_of_stock
+    list_amount: 34.99
 external_reviews:
   - reviewer: mysh
     url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=176s
@@ -61,7 +66,7 @@ external_reviews:
     url: https://www.youtube.com/watch?v=2z54NHzy_Gc
     summary: "Testing the waters budget tier. It's ancient, runs on potentiometers and will develop drift eventually. But it flies, and if you're not sure the hobby sticks, don't spend more than that. Being phased out."
     tag: neutral
-    date: '2026-09-15'
+    date: '2025-11-23'
 upgrade_paths:
 - to: winctrl/ursa-minor-airline-joystick-r
   note: "At 50-60 euros the Ursa Minor Airline is the better buy, with a far better gimbal."

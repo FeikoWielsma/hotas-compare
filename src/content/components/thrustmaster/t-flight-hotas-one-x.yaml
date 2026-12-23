@@ -29,6 +29,11 @@ controls:
   count: 14
   label: Officially stated action-button total; mechanism breakdown not published
   source: https://eshop.thrustmaster.com/en_us/t-flight-hotas-one.html
+- type: hat
+  count: 1
+  location: grip
+  label: Point-of-view hat
+  source: https://ts.thrustmaster.com/download/accessories/Manuals/TFHOne/T-Flight_HO_Manual.pdf
 controls_evidence:
   coverage: partial
   source: https://ts.thrustmaster.com/download/accessories/Manuals/TFHOne/T-Flight_HO_Manual.pdf
@@ -46,7 +51,7 @@ hardware:
     sensor: potentiometer
   - name: Twist_Z
     sensor: potentiometer
-  force_adjustable: false
+  force_adjustable: true
   cams_swappable: false
   damping: null
   extension_support: false
@@ -121,3 +126,9 @@ platform_compatibility:
     X are separate variants.
   sources:
   - https://ts.thrustmaster.com/download/accessories/Manuals/TFHOne/T-Flight_HO_Manual.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

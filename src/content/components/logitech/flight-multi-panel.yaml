@@ -63,28 +63,43 @@ platform_compatibility:
 prices:
   - region: US
     currency: USD
-    amount: 169.99
+    amount: 135.99
     incl_vat: false
     store: logitechg.com
     url: https://www.logitechg.com/en-us/shop/p/flight-simulator-autopilot-multipanel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 169.99
+      verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 169.99
   - region: UK
     currency: GBP
-    amount: 69.99
+    amount: 59.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-autopilot-multipanel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 69.99
+      verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 79.99
   - region: EU
     currency: EUR
-    amount: 84.99
+    amount: 69.9
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/de-de/shop/p/flight-simulator-autopilot-multipanel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 84.99
+      verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 89.99
 verification: draft
 sources:
   - https://www.logitechg.com/en-us/shop/p/flight-simulator-autopilot-multipanel.945-000028

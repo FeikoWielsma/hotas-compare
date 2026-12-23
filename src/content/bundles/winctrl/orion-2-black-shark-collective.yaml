@@ -8,7 +8,7 @@ platform_compatibility:
   notes: Official listing identifies PC compatible hardware; no exact source establishes console compatibility.
   sources:
   - https://eu.winctrl.com/mobileview/goods-details.html?id=344
-status: current
+status: discontinued
 components:
 - winctrl/gemini-throttle-collective-base
 - winctrl/ka-50-collective-grip
@@ -18,23 +18,29 @@ prices:
   amount: 357.13
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/mobileview/goods-details.html?id=344
-  verified: '2026-12-22'
+  url: https://eu.winctrl.com/view/goods-details.html?id=344&sku_id=24
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 386.78
       verified: '2026-10-21'
+  availability: end_of_life
+  list_amount: 386.78
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 372.01
+  amount: 394.29
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/p/344.html
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=344&sku_id=24
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
   history:
-    - amount: 402.9
-      verified: '2026-10-21'
+  - amount: 372.01
+    verified: '2026-12-23'
+  list_amount: 428.3
+  sale_ends: '2026-12-31'
 verification: draft
 sources:
 - https://eu.winctrl.com/mobileview/goods-details.html?id=344

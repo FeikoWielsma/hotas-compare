@@ -1,6 +1,6 @@
 brand: winctrl
 name: 32 NWS Handwheel Left
-category: stick_fixed
+category: module
 platform_compatibility:
   pc: supported
   xbox: unknown
@@ -54,25 +54,28 @@ prices:
   amount: 84.77
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/6245.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=6245
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 79
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=6245
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: US
   currency: USD
-  amount: 82.3
+  amount: 90.61
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=6245
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=6245
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 verification: draft
 sources: *id001
 images:
@@ -86,3 +89,6 @@ physical:
   - 145
   - 135
   - 127
+catalog_kind: panel
+use_case_fit_ranked:
+- airliner

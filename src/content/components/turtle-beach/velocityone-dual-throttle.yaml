@@ -129,24 +129,27 @@ prices:
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocity-one-dual-throttle
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 139.99
   incl_vat: true
-  store: turtlebeach.com
+  store: de.turtlebeach.com
   url: https://de.turtlebeach.com/products/velocity-one-dual-throttle
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 129.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocity-one-dual-throttle
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: supported
@@ -155,6 +158,10 @@ platform_compatibility:
     II through its pass-through connection. Not compatible with Xbox Cloud streaming. PS5 is not mentioned.
   sources:
   - https://www.turtlebeach.com/products/velocity-one-dual-throttle?Title=Default+Title
+  xbox_requires:
+    any_of:
+    - turtle-beach/velocityone-flightstick-ii
+    note: Xbox edition of the stick; Xbox Series X|S only.
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1125s
@@ -171,3 +178,8 @@ sources:
 - https://uk.turtlebeach.com/products/velocity-one-dual-throttle
 - https://support.turtlebeach.com/s/article/velocityone-dual-throttle-quick-start-guide
 - https://acpv.prod.turtlebeach.com/support/v3/additional-files/en/45/VelocityOne-Dual-Throttle-en.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

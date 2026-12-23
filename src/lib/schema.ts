@@ -31,10 +31,24 @@ export const ProductStatusEnum = z.enum(['current', 'discontinued', 'announced']
 export type ProductStatus = z.infer<typeof ProductStatusEnum>;
 
 export const PlatformSupportEnum = z.enum(['supported', 'unsupported', 'unknown']);
+/** Keystatic writes an untouched object widget as `{}` or with empty lists; read that as "not set". */
+const optionalObject = <T extends z.ZodType>(schema: T) => z.union([
+  schema,
+  z.record(z.string(), z.array(z.never())).transform(() => undefined),
+]).optional();
+
+/** Console support that only holds when connected through another product. */
+export const PlatformConditionSchema = z.object({
+  /** Any one of these makes it work. */
+  any_of: z.array(z.string()).min(1),
+  note: z.string().optional(),
+});
 export const PlatformCompatibilitySchema = z.object({
   pc: PlatformSupportEnum.default('unknown'),
   xbox: PlatformSupportEnum.default('unknown'),
   ps5: PlatformSupportEnum.default('unknown'),
+  xbox_requires: optionalObject(PlatformConditionSchema),
+  ps5_requires: optionalObject(PlatformConditionSchema),
   notes: z.string().optional(),
   sources: z.array(z.url()).default([]),
 });
@@ -222,6 +236,10 @@ export const ControlItemSchema = z.discriminatedUnion('type', [
 export type ControlItem = z.infer<typeof ControlItemSchema>;
 
 // Price Schema
+/** What the store said when the price was last read. */
+export const AvailabilityEnum = z.enum(['in_stock', 'preorder', 'out_of_stock', 'end_of_life']);
+export type Availability = z.infer<typeof AvailabilityEnum>;
+
 export const PriceHistorySchema = z.array(z.object({
   amount: z.number().nonnegative(),
   verified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
@@ -239,10 +257,15 @@ export const PriceSchema = z.object({
   history: PriceHistorySchema.optional(),
   incl_vat: z.boolean().default(true),
   store: z.string(),
-  url: z.url().optional(),
+  /** The listing the amount was read from. A price nobody can check is not a price. */
+  url: z.url(),
   verified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD'),
   source: z.enum(['manual', 'feed']).default('manual'),
-});
+  availability: AvailabilityEnum.optional(),
+  /** The store's normal price while `amount` is a sale price, on the same tax basis. */
+  list_amount: z.number().positive().optional(),
+  sale_ends: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Must be YYYY-MM-DD').optional(),
+}).refine((price) => price.list_amount === undefined || price.list_amount > price.amount, 'list_amount must be higher than amount');
 export type Price = z.infer<typeof PriceSchema>;
 
 // External Review Schema
@@ -311,7 +334,6 @@ export const MountStandardSchema = z.object({
   name: z.string(),
   description: z.string(),
   physical_type: z.string(),
-  compatible_with: z.array(z.string()).default([]),
 });
 export type MountStandard = z.infer<typeof MountStandardSchema>;
 
@@ -358,9 +380,20 @@ export const HardwareSchema = z.object({
   throw_deg: z.number().nullable().optional(),
 }).nullable().optional();
 
+/** Every connector standard has a file in src/content/mount-standards; a test keeps the two in step. */
+export const MountIdEnum = z.enum([
+  'tm-din5', 'tm-sol-r', 'virpil-grip', 'virpil-yoke', 'vkb-gnx', 'vkb-rev-b', 'vkb-rev-c',
+  'winctrl-grip', 'winctrl-grip-gen2', 'winctrl-throttle', 'moza-flight-qr', 'moza-yoke',
+]);
 export const MountSchema = z.object({
-  provides: z.string().nullable().optional(),
-  accepts: z.array(z.string()).default([]).optional(),
+  /** Connector on a part that plugs into a base; leave empty on anything that is a base or stands alone. */
+  provides: MountIdEnum.nullable().optional(),
+  /** Connectors this base takes. */
+  accepts: z.array(MountIdEnum).default([]).optional(),
+  /** Connectors that fit although the maker warns some functions are missing. Shown with that warning, never recommended. */
+  accepts_limited: z.array(MountIdEnum).optional(),
+  /** Parts the manufacturer lists as fitting this base although their connector standard as a whole does not. */
+  also_accepts: z.array(z.string()).optional(),
 }).nullable().optional();
 
 export const PlacementEnum = z.enum(['desk', 'mount_only', 'both']);
@@ -392,6 +425,10 @@ export const ComponentSchema = z.object({
   release_year: z.number().int().optional(),
   handedness: HandednessEnum.default('n/a'),
   mount: MountSchema,
+  /** Built for the non-dominant hand next to another stick, such as an angled Omni-Throttle; never the main stick. */
+  off_hand: z.boolean().optional(),
+  /** A stick sold with its own separate throttle under one name, such as a T.Flight HOTAS: one record, both jobs. */
+  includes_throttle: z.boolean().optional(),
   placement: PlacementEnum.nullable().optional(),
   controls: z.array(ControlItemSchema).default([]),
   controls_evidence: z.object({
@@ -410,6 +447,8 @@ export const ComponentSchema = z.object({
    * seeding and never reviewed, `baseline` = derived from specs (scripts/fit-baseline.ts), `community` = tier lists.
    */
   use_case_fit_source: FitSourceEnum.optional(),
+  /** Flying styles whose score comes from a submitted tier list; the others are estimates. Written by scripts/tiers-import.ts. */
+  use_case_fit_ranked: z.array(UseCaseEnum).optional(),
   /** Parts of one brand with the same tier line are ranked as one entry on /tiers: editions, sizes, or a base and its grips. */
   tier_line: z.string().min(1).optional(),
   prices: z.array(PriceSchema).default([]),
@@ -441,7 +480,10 @@ export const BundleSchema = z.object({
   platform_compatibility: PlatformCompatibilitySchema.optional(),
   status: ProductStatusEnum.default('current'),
   successor: z.string().min(1).optional(),
+  /** Contents, one entry per piece in the box: a set with three quadrants lists the quadrant three times. */
   components: z.array(z.string()).min(1),
+  /** Set when no store sells this as one product: what to buy instead. The price shown is their sum. */
+  buy_as: z.array(z.string()).refine((ids) => ids.length !== 1, 'A set needs at least two parts').optional(),
   prices: z.array(PriceSchema).default([]),
   external_reviews: z.array(ExternalReviewSchema).default([]),
   upgrade_paths: z.array(UpgradePathSchema).default([]),

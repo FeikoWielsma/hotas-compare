@@ -44,11 +44,17 @@ controls:
   notes: Mapped 18 (cut-off) and 19 (afterburner) are the stop-switch inputs covered by the detent and trigger entries. 13-15 are the three-position switch, not extra push buttons.
   source: https://ts.thrustmaster.com/download/accessories/Manuals/Viper/Viper_Mission_Pack_User_Manual.pdf
 - type: rotary
-  mode: analog
-  count: 3
+  count: 2
   location: handle
-  label: Analog rotary axes (mapped 6 Rx, 9-10 Ry, 11)
   source: https://ts.thrustmaster.com/download/accessories/Manuals/Viper/Viper_Mission_Pack_User_Manual.pdf
+  mode: analog
+  label: Analog rotaries on the Rx and Ry axes (mapped 6 and 9-10)
+- type: rotary
+  count: 1
+  location: handle
+  source: https://ts.thrustmaster.com/download/accessories/Manuals/Viper/Viper_Mission_Pack_User_Manual.pdf
+  label: Third rotary (mapped 11)
+  notes: The manual maps five axes in total, all accounted for by the lever, the two analog rotaries and the slew control.
 - type: analog_ministick
   push: false
   count: 1
@@ -79,7 +85,7 @@ hardware:
   extension_support: false
   throw_deg: null
 connectivity:
-  usb: a_cable
+  usb: c
   standalone_usb: true
 software: T.A.R.G.E.T
 physical:
@@ -95,13 +101,6 @@ use_case_fit:
   space_hosas: 2
 use_case_fit_source: community
 prices:
-- region: EU
-  currency: EUR
-  amount: 330
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
 - region: UK
   currency: GBP
   amount: 299.99
@@ -133,3 +132,8 @@ platform_compatibility:
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/viper-tqs/
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

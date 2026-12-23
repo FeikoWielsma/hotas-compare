@@ -9,7 +9,7 @@ platform_compatibility:
     reviewed here establishes Xbox or PS5 support or incompatibility.
   sources: &id001
   - https://eu.winctrl.com/view/goods-details.html?id=375
-status: current
+status: discontinued
 components:
 - winctrl/orion-2-throttle-base
 - winctrl/orion-2-f18-throttle
@@ -19,34 +19,43 @@ prices:
   amount: 202.98
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/view/goods-details.html?id=375
-  verified: '2026-12-22'
+  url: https://eu.winctrl.com/view/goods-details.html?id=375&sku_id=22
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 204.33
       verified: '2026-10-21'
+  availability: end_of_life
+  list_amount: 253.72
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 235.54
+  amount: 252.36
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=375
-  verified: '2026-12-22'
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=375&sku_id=22
+  verified: '2026-12-23'
   source: feed
+  availability: end_of_life
   history:
-    - amount: 242.99
-      verified: '2026-10-21'
+  - amount: 235.54
+    verified: '2026-12-23'
+  list_amount: 315.45
+  sale_ends: '2026-12-31'
 - region: UK
   currency: GBP
   amount: 198.44
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/375.html
-  verified: '2026-12-22'
+  url: https://uk.winctrl.com/view/goods-details.html?id=375&sku_id=22
+  verified: '2026-12-23'
   source: feed
   history:
     - amount: 195.05
       verified: '2026-10-24'
+  availability: end_of_life
+  list_amount: 248.05
+  sale_ends: '2026-12-31'
 verification: draft
 sources: *id001
 images:

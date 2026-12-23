@@ -78,28 +78,31 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 169.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/b-jet-yoke-handle.html
-  verified: '2026-10-25'
-  source: manual
+  amount: 209.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/b-jet-yoke-handle
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 179.95
   incl_vat: false
   store: uk.virpil-controls.com
   url: https://uk.virpil-controls.com/products/b-jet-yoke-handle
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 - region: US
   currency: USD
   amount: 199.95
   incl_vat: false
   store: us.virpil-controls.com
   url: https://us.virpil-controls.com/products/b-jet-yoke-handle
-  verified: '2026-12-22'
+  verified: '2026-12-23'
   source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/b-jet-yoke-handle.html
@@ -107,3 +110,7 @@ images:
 - file: /images/virpil/b-jet-yoke-handle.jpg
   source: https://virpil-controls.eu/b-jet-yoke-handle.html
   caption: VPC B-JET Yoke Handle
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas
