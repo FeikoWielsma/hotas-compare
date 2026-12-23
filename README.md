@@ -3,22 +3,19 @@
 Flight simulation hardware catalog, comparison tool and setup guide at
 [hotas.razortek.nl](https://hotas.razortek.nl).
 
-Built with Astro, Svelte, TypeScript, YAML collections, Keystatic and Pagefind.
+Built with Astro, Svelte, TypeScript, YAML collections and Keystatic.
 See [the site status report](docs/site-status.md) for remaining work.
 
 ## Development
 
-Use Node >=26.12.0 (`.node-version`) and pnpm 10.33.2.
+Use the Node version in `.nvmrc` and pnpm 10.33.2.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec astro dev --background
+pnpm dev
 ```
 
 The dev server also serves the CMS at `/keystatic`, which edits the YAML files on disk.
-
-Manage the server with `pnpm exec astro dev status`, `pnpm exec astro dev logs`
-and `pnpm exec astro dev stop`.
 
 Product YAML is in `src/content/components/` and `src/content/bundles/`.
 The validation schema is `src/lib/schema.ts`; the editor schema is
@@ -27,17 +24,17 @@ sources. Research notes live in `docs/research/`.
 
 ## Release checks
 
-Run sequentially:
-
 ```sh
 pnpm check
 pnpm test
 pnpm build
+pnpm test:browser   # needs the build and an installed Chrome
 ```
 
 The build writes a fully static site to `dist/client`: the pages, resized product
-photos, the Pagefind search index, and these JSON files:
+photos, and these JSON files:
 
+- `/api/cards.json`: what the homepage cards show, loaded after the first ones
 - `/api/search.json`: names, prices and photos, for search and the compare picker
 - `/api/items/<id>.json`: one product in full, for the comparison table
 - `/api/catalog.json`: the whole catalog, as a public export
@@ -59,8 +56,8 @@ and assets after it succeeds.
 git push origin main
 ```
 
-`pnpm deploy` uploads the same static files to a Cloudflare **Worker**
-(`wrangler.json`). It is an alternative to Pages, not the current release process.
+`wrangler.json` describes the same files as a Cloudflare **Worker**. It is an
+alternative to Pages, not the current release process.
 
 The [original plan](docs/implementation_plan.md) and
 [research handover](docs/handover-hillclimb.md) provide background. Their

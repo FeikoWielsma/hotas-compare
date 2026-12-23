@@ -8,13 +8,9 @@ When a user correction reveals a recurring failure, prefer a schema constraint, 
 
 ## Development
 
-When starting the dev server, use background mode:
+Run the dev server with `pnpm dev` in the foreground, using your own tool's background mode. Avoid `astro dev --background`: it gives up after a fixed 30 seconds, which a busy machine or a cold start exceeds.
 
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Change YAML from scripts with `setYaml` (`src/lib/yaml-edit.ts`), never with regular expressions or by re-serialising a file.
 
 ## Documentation
 

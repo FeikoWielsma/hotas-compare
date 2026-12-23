@@ -10,11 +10,16 @@
   import type { UseCase } from '../lib/schema';
   import { catalogCategories, resolveItemRegion } from '../lib/catalog-ui';
   import { flyingStyles } from '../lib/catalog-columns';
-  import { filterCatalog, groupCatalog } from '../lib/catalog-filter';
+  import { loadCards } from '../lib/client-data';
+  import { filterCatalog, groupCatalog, type CatalogGroup } from '../lib/catalog-filter';
   import { emptyCatalogState, parseCatalogState, writeCatalogState, type CatalogState } from '../lib/catalog-url';
   import { platforms, type Platform } from '../lib/platforms';
   import { regionStore } from '../lib/stores/region.svelte';
-  let { initialItems, brandCount }: { initialItems: CardItem[]; brandCount: number } = $props();
+  /** The page arrives with its first cards; everything else follows in one request, so buttons work almost at once. */
+  let { first, total, brands: brandOptions }: { first: CatalogGroup[]; total: number; brands: [string, string][] } = $props();
+  let all = $state.raw<CardItem[]>();
+  let loadFailed = $state(false);
+  let filtersOpen = $state(false);
   let showIndividualParts = $state(false);
   let showDiscontinued = $state(false);
   let urlReady = $state(false);
@@ -53,7 +58,6 @@
     gimbal: ['All', 'Sticks & Combos', 'Bases'], hand: ['All', 'Sticks & Combos', 'Grips'], features: ['All', 'Sticks & Combos', 'Throttles', 'Grips'],
   };
   const shows = (chip: keyof typeof chips) => chips[chip].includes(category);
-  const brandOptions = $derived([...new Map(initialItems.map((item) => [item.brand, item.brandName])).entries()].sort((a, b) => a[1].localeCompare(b[1])));
   const brandSummary = $derived(brands.length === 1 ? brandOptions.find(([id]) => id === brands[0])?.[1] : brands.length ? `${brands.length} brands` : '');
   const priceSummary = $derived(minimum != null && maximum != null ? `${minimum}–${maximum}` : maximum != null ? `≤ ${maximum}` : minimum != null ? `≥ ${minimum}` : '');
   const moreCount = $derived([!!itemType, (minimumAxes ?? 0) > 0, (minimumInputs ?? 0) > 0, !!priceAvailability, showIndividualParts, showDiscontinued].filter(Boolean).length);
@@ -64,12 +68,17 @@
     !!handedness, (minimumAxes ?? 0) > 0, (minimumInputs ?? 0) > 0,
     showIndividualParts, showDiscontinued, !!itemType, !!priceAvailability, !!platform, ...gimbalTypes.map(() => true),
   ].filter(Boolean).length);
-  const items = $derived(initialItems.map((item) => resolveItemRegion(item, regionStore.region)));
+  const items = $derived((all ?? []).map((item) => resolveItemRegion(item, regionStore.region)));
   const filtered = $derived(filterCatalog(items, {
     showIndividualParts, showDiscontinued, search, categories: catalogCategories[category].categories, brands, minimum, maximum, ministick, brake, sensors,
     handedness, minimumAxes, minimumInputs, itemType, priceAvailability, sort: effectiveSort, platform, gimbalTypes, fits: styles,
   }));
-  const grouped = $derived(groupCatalog(filtered, effectiveSort));
+  /** Until the full list is in, the untouched page keeps showing the cards it came with. */
+  const waiting = $derived(!all && (activeCount > 0 || sort !== 'featured' || regionStore.region !== 'EU' && !!priceSummary));
+  const grouped = $derived(all ? groupCatalog(filtered, effectiveSort) : first);
+  const found = $derived(all ? grouped.length : total);
+  /** Filters in the sheet; search, category and flying style have their own controls in view. */
+  const sheetCount = $derived(activeCount - [search.trim().length > 0, category !== 'All', styles.length > 0].filter(Boolean).length);
   const rankingNote = $derived(effectiveSort === 'match' ? (styles.length > 1 ? 'best match first' : `best for ${flyingStyles.find(({ key }) => key === styles[0])?.label} first`) : fitSortLabel ? `best for ${fitSortLabel} first` : '');
   const currentState = (): CatalogState => ({
     search, category, brands, minimum, maximum, ministick, brake, sensors, styles, sort, handedness, minimumAxes, minimumInputs,
@@ -79,9 +88,15 @@
     ({ search, category, brands, minimum, maximum, ministick, brake, sensors, styles, sort, handedness, minimumAxes, minimumInputs,
       itemType, priceAvailability, platform, gimbalTypes, showIndividualParts, showDiscontinued } = state);
   }
+  /** A real address, so a category works before the page is interactive and in a new tab. */
+  function categoryHref(name: string) {
+    const params = new URLSearchParams();
+    writeCatalogState(params, { ...currentState(), category: name });
+    return params.size ? `/?${params}` : '/';
+  }
   const reset = () => applyState(emptyCatalogState());
   /** Cards appear a batch at a time as the visitor scrolls; the rest of the results are counted but not in the page yet. */
-  const BATCH = 40;
+  const BATCH = 20;
   let limit = $state(BATCH);
   const visible = $derived(grouped.slice(0, limit));
   const listKey = $derived(JSON.stringify([currentState(), regionStore.region]));
@@ -113,10 +128,14 @@
   onMount(() => {
     regionStore.init();
     const restore = () => applyState(parseCatalogState(new URL(location.href).searchParams, brandOptions.map(([id]) => id)));
+    // Keep what was typed while the page was still loading.
+    const typed = search;
     restore();
+    if (typed && !search) search = typed;
     urlReady = true;
     window.addEventListener('popstate', restore);
-    void restorePosition();
+    const start = () => loadCards().then((cards) => { all = cards; loadFailed = false; void restorePosition(); }, () => { loadFailed = true; });
+    void start();
     const savePosition = () => {
       try { sessionStorage.setItem(POSITION_KEY, JSON.stringify({ url: location.href, limit, y: window.scrollY })); } catch { /* Not essential. */ }
     };
@@ -144,7 +163,7 @@
   <div class="hero-inner">
     <div class="hero-copy">
       <h1 id="catalog-title">Flight sim hardware, <span>compared.</span></h1>
-      <p>Specs, fit and local prices side by side, from <a href="/brands">{brandCount} specialist brands</a>.</p>
+      <p>Specs, fit and local prices side by side, from <a href="/brands">{brandOptions.length} specialist brands</a>.</p>
     </div>
     <div class="hero-search">
       <label class="search"><span class="sr-only">Search catalog</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input type="search" bind:value={search} placeholder="Search hardware, brands, sensors…" /></label>
@@ -159,10 +178,11 @@
 </section>
 
 <section id="hardware" class="catalog" aria-label="Hardware catalog">
-  <nav class="categories" aria-label="Hardware category">{#each Object.entries(catalogCategories) as [name, { icon }] (name)}<button type="button" class:active={category === name} aria-pressed={category === name} onclick={() => category = name}><HardwareIcon name={icon} size={22} /><span>{name}</span></button>{/each}</nav>
+  <nav class="categories" aria-label="Hardware category">{#each Object.entries(catalogCategories) as [name, { icon }] (name)}<a href={categoryHref(name)} class:active={category === name} aria-current={category === name ? 'true' : undefined} onclick={(event) => { event.preventDefault(); category = name; }}><HardwareIcon name={icon} size={22} /><span>{name}</span></a>{/each}</nav>
 
   <div class="toolbar">
-    <div class="chips" bind:this={chipBar}>
+    <button type="button" class="toggle filters-button" class:active={sheetCount > 0} aria-expanded={filtersOpen} aria-controls="catalog-filters" onclick={() => filtersOpen = !filtersOpen}>Filters{sheetCount ? ` (${sheetCount})` : ''}</button>
+    <div class="chips" id="catalog-filters" class:open={filtersOpen} bind:this={chipBar}>
       <details name="catalog-filter" class:active={!!priceSummary}><summary>Price{priceSummary ? ` · ${regionStore.currency} ${priceSummary}` : ''}</summary><div class="menu">
         <div class="range"><label>Min<input type="number" min="0" step="any" bind:value={minimum} placeholder="0" /></label><span>—</span><label>Max<input type="number" min="0" step="any" bind:value={maximum} placeholder="Any" /></label></div>
         <p class="note">{regionStore.region} prices in {regionStore.currency}.</p>
@@ -190,7 +210,7 @@
       {#if activeCount}<button type="button" class="reset" onclick={reset}>Reset all ({activeCount})</button>{/if}
     </div>
     <div class="results-meta">
-      <p class="counter" role="status"><strong>{grouped.length}</strong> {grouped.length === 1 ? 'product' : 'products'}{rankingNote ? ` · ${rankingNote}` : ''}</p>
+      <p class="counter" role="status">{#if waiting}Loading…{:else}<strong>{found}</strong> {found === 1 ? 'product' : 'products'}{/if}{rankingNote ? ` · ${rankingNote}` : ''}</p>
       <label class="sort"><span class="sr-only">Sort by</span><select bind:value={sort}>
         <option value="featured">{styles.length ? 'Best match' : 'Recommended'}</option>
         {#if fitSortLabel}<option value={sort}>Best for {fitSortLabel}</option>{/if}
@@ -203,11 +223,12 @@
     </div>
   </div>
 
-  {#if !filtered.length}<div class="empty"><h2>No hardware matches your filters.</h2><p>{activeCount} active {activeCount === 1 ? 'filter is' : 'filters are'} narrowing the catalog. Try fewer requirements or a broader search. Price filters use {regionStore.region} listings only.</p><button type="button" onclick={reset}>Reset all filters</button></div>
+  {#if waiting}<div class="empty" role="status">{#if loadFailed}<p>The catalog could not be loaded. <button type="button" onclick={() => location.reload()}>Try again</button></p>{:else}<p>Loading the catalog…</p>{/if}</div>
+  {:else if all && !filtered.length}<div class="empty"><h2>No hardware matches your filters.</h2><p>{activeCount} active {activeCount === 1 ? 'filter is' : 'filters are'} narrowing the catalog. Try fewer requirements or a broader search. Price filters use {regionStore.region} listings only.</p><button type="button" onclick={reset}>Reset all filters</button></div>
   {:else if layout === 'table'}<CatalogTable groups={visible} {category} {styles} sort={effectiveSort} onsort={(value) => sort = value === 'match' ? 'featured' : value} />
     <p class="fit-note">{styles.length ? 'Showing fit for your flying styles only. Pick Anything to see all seven.' : 'Fit is 1–5 per flying style. Pick what you fly to narrow these columns and rank by match.'}</p>
   {:else}<div class="grid">{#each visible as group (group.key)}<CatalogCard {group} {styles} />{/each}</div>{/if}
-  {#if grouped.length > limit}<div class="more" use:nearEnd><button type="button" onclick={() => limit += BATCH}>Show more ({grouped.length - limit} left)</button></div>{/if}
+  {#if grouped.length > limit}<div class="more" use:nearEnd><button type="button" onclick={() => limit += BATCH}>Show more ({found - limit} left)</button></div>{/if}
 </section>
 
 <style>
@@ -230,8 +251,8 @@
   .style:hover { border-color: var(--color-highlight); } .style.on { background: var(--color-highlight); border-color: var(--color-highlight); color: #172e42; }
   .catalog { color: var(--color-ink); font-family: var(--font-sans); scroll-margin-top: 1.5rem; }
   .categories { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; border-bottom: 1px solid var(--color-rule); padding-top: .5rem; }
-  .categories button { display: flex; align-items: center; gap: .45rem; min-height: 48px; padding: 0 .1rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-ink); font: 500 .875rem var(--font-sans); cursor: pointer; }
-  .categories button:hover { color: var(--color-accent); } .categories button.active { color: var(--color-accent); border-bottom-color: var(--color-accent); font-weight: 700; }
+  .categories a { display: flex; align-items: center; gap: .45rem; min-height: 48px; padding: 0 .1rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-ink); font: 500 .875rem var(--font-sans); text-decoration: none; }
+  .categories a:hover { color: var(--color-accent); } .categories a.active { color: var(--color-accent); border-bottom-color: var(--color-accent); font-weight: 700; }
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .9rem 0 1rem; }
   .chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
   details { position: relative; }
@@ -267,14 +288,16 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .hero :is(button, a):focus-visible { outline-color: var(--color-highlight); }
+  .filters-button { display: none; }
   @media (max-width: 640px) { .hero { margin-top: -1.4rem; } }
   @media (max-width: 700px) {
-    .hero-inner { padding-top: 1.25rem; } .hero-search { flex-wrap: wrap; } .wizard { flex: 1; justify-content: center; }
+    .hero-inner { padding-top: 1.25rem; } .hero-search { flex-wrap: wrap; } .search, .wizard { flex: 1 0 100%; justify-content: center; }
     .styles { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 1.4rem; scrollbar-width: none; } .style, .fly-label { flex: none; }
-    .categories { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .categories button { flex: none; }
-    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; } .chips > * { flex: none; }
-    .results-meta { margin-left: 0; width: 100%; } .counter { flex: 1; }
-    .menu { position: fixed; left: 1rem; right: 1rem; top: auto; bottom: 1rem; width: auto; max-width: none; max-height: 70vh; overflow: auto; }
+    .categories { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .categories a { flex: none; }
+    /* Filters open as a list in the page: every one of them is visible, and results update right below. */
+    .filters-button { display: inline-flex; min-height: 44px; } .chips { display: none; order: 3; width: 100%; } .chips.open { display: grid; gap: .5rem; } .chips :is(summary, .toggle) { width: 100%; min-height: 44px; justify-content: space-between; }
+    .toolbar { flex-wrap: wrap; } .results-meta { flex: 1; flex-wrap: nowrap; margin-left: 0; gap: .5rem; } .sort select { max-width: 8.5rem; min-height: 44px; } .layouts { display: none; } .counter { flex: 1; text-align: right; }
+    .menu, .menu.wide { position: static; width: auto; max-width: none; margin-top: .35rem; box-shadow: none; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   }
   @media (max-width: 380px) { .grid { grid-template-columns: minmax(0, 1fr); } }

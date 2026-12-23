@@ -5,10 +5,14 @@
   import { loadSearchIndex } from '../lib/client-data';
   import type { SearchItem } from '../lib/client-items';
   import { resolvePrice } from '../lib/derive';
+  import { searchItems } from '../lib/search';
   import { regionStore } from '../lib/stores/region.svelte';
 
   type Result = { url: string; title: string; item?: SearchItem };
-  type Pagefind = { search: (query: string) => Promise<{ results: { data: () => Promise<{ url: string; meta: { title?: string } }> }[] }> };
+  const pages = [
+    { url: '/wizard', title: 'Setup guide', words: 'setup guide wizard help choose beginner recommend' }, { url: '/tiers', title: 'Tier lists', words: 'tier list ranking best' },
+    { url: '/compare', title: 'Compare', words: 'compare comparison versus' }, { url: '/brands', title: 'Brands', words: 'brands makers manufacturers' },
+  ];
   /** Downloaded when search is first opened, so pages do not carry the whole catalog. */
   let items = $state.raw<SearchItem[]>([]);
   let failed = $state(false);
@@ -17,56 +21,14 @@
   let input = $state<HTMLInputElement>();
   let open = $state(false);
   let query = $state('');
-  let results = $state<Result[]>([]);
-  let busy = $state(false);
-  let pagefind: Promise<Pagefind | null> | undefined;
-  let generation = 0;
-  let trigger: HTMLElement | null = null;
-  const path = (url: string) => new URL(url, 'https://hotas.razortek.nl').pathname.replace(/\/$/, '');
-
-  function fallback(term: string): Result[] {
-    const words = term.toLowerCase().split(/\s+/).filter(Boolean);
-    return items.filter(item => words.every(word => `${item.name} ${item.brandName} ${item.formerBrandNames.join(' ')} ${itemCategoryLabel(item)}`.toLowerCase().includes(word)))
-      .slice(0, 12).map(item => ({ url: detailHref(item), title: item.name, item }));
-  }
-  async function search(term: string, version: number) {
-    try { items = await loadSearchIndex(); failed = false; } catch { failed = true; }
-    const local = fallback(term);
-    try {
-      // Pagefind is generated after the production build; Vite must leave this URL intact.
-      const moduleUrl = '/pagefind/pagefind.js';
-      pagefind ??= import(/* @vite-ignore */ moduleUrl).catch(() => null);
-      const api = await pagefind;
-      let found = local;
-      if (api) {
-        const response = await api.search(term);
-        const pages = await Promise.all(response.results.slice(0, 12).map(result => result.data()));
-        found = pages.map(page => {
-          const item = items.find(item => path(detailHref(item)) === path(page.url));
-          return { url: page.url, title: item?.name ?? page.meta.title ?? 'View page', item };
-        });
-      }
-      if (version === generation) results = found;
-    } catch {
-      if (version === generation) results = local;
-    } finally {
-      if (version === generation) busy = false;
-    }
-  }
-  $effect(() => {
-    const term = query.trim();
-    const version = ++generation;
-    if (!open) return;
-    if (!term) {
-      busy = !items.length && !failed;
-      results = fallback('');
-      return;
-    }
-    busy = true;
-    results = [];
-    const timer = window.setTimeout(() => void search(term, version), 180);
-    return () => window.clearTimeout(timer);
+  const LIMIT = 20;
+  const results = $derived.by((): Result[] => {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    return [...pages.filter((page) => words.every((word) => word.length > 2 && page.words.includes(word))), ...searchItems(items, query).slice(0, LIMIT).map((item) => ({ url: detailHref(item), title: item.name, item }))];
   });
+  const loading = $derived(!items.length && !failed);
+  let trigger: HTMLElement | null = null;
   async function show() {
     if (dialog.open) return;
     trigger = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : searchButton;
@@ -100,18 +62,17 @@
 <dialog bind:this={dialog} id="quick-search" aria-labelledby="search-title" oncancel={(event) => { event.preventDefault(); close(); }} onclick={(event) => { if (event.target === dialog) close(); }} onkeydown={(event) => { if (event.key === 'Escape') { event.preventDefault(); close(); } }}>
   {#if open}
     <div class="search-panel" in:fly={{ y: -12, duration: 160 }} out:fade={{ duration: 120 }} onoutroend={finishClose}>
-      <header><div><h2 id="search-title">Find your next upgrade.</h2></div><button type="button" class="close" aria-label="Close search" onclick={close}>Esc ×</button></header>
-      <label for="search-query">Search hardware, brands and guides</label>
-      <input bind:this={input} bind:value={query} id="search-query" type="search" placeholder="Try Gladiator, throttle, VKB…" autocomplete="off" aria-controls="search-results" />
-      <p class="readout" role="status">{busy ? 'Searching…' : `${results.length} results${results.length === 12 ? ' · top matches' : ''}`} <span>{regionStore.region} prices</span></p>
-      <ul id="search-results" aria-busy={busy}>
+      <header><div><h2 id="search-title">Search</h2></div><button type="button" class="close" aria-label="Close search" onclick={close}>Esc ×</button></header>
+      <label for="search-query" class="sr-only">Search hardware, brands and pages</label>
+      <input bind:this={input} bind:value={query} id="search-query" type="search" placeholder="Product, brand or aircraft" autocomplete="off" aria-controls="search-results" />
+      <p class="readout" role="status">{!query.trim() ? '' : loading ? 'Loading…' : `${results.length} ${results.length === 1 ? 'result' : 'results'}`}</p>
+      <ul id="search-results">
         {#each results as result (result.url)}
-          <li><a href={result.url}>{#if result.item}{@const photo = thumbnailSrc(result.item.images[0]?.file, 160)}{#if photo}<img class="thumb" src={photo} alt="" />{/if}{/if}<span class="result-copy"><span class="category">{result.item ? itemCategoryLabel(result.item) : 'Guide / page'}</span><strong>{result.title}</strong><span class="brand">{result.item?.brandName ?? 'HOTAS Compare'}</span></span>{#if result.item}{@const price = resolvePrice(result.item.prices, regionStore.region)}<span class="price">{price.formatted ?? 'Price unavailable'}{#if price.isStale}<small>Verify store price</small>{/if}</span>{/if}<span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href={result.url}>{#if result.item}{@const photo = thumbnailSrc(result.item.images[0]?.file, 160)}{#if photo}<img class="thumb" src={photo} alt="" />{/if}{/if}<span class="result-copy"><span class="category">{result.item ? itemCategoryLabel(result.item) : 'Page'}</span><strong>{result.title}</strong><span class="brand">{result.item?.brandName ?? 'HOTAS Compare'}</span></span>{#if result.item}{@const price = resolvePrice(result.item.prices, regionStore.region)}<span class="price">{price.formatted ?? ''}</span>{/if}<span class="arrow" aria-hidden="true">↗</span></a></li>
         {:else}
-          <li class="empty">{busy ? 'Searching the catalog…' : failed ? 'Search could not load. Check your connection and try again.' : 'No results found. Try a product name, brand or category.'}</li>
+          <li class="empty">{failed ? 'Search could not load. Check your connection and try again.' : query.trim() && !loading ? 'Nothing found. Try a brand or a shorter name.' : ''}</li>
         {/each}
       </ul>
-      <footer>Tab to navigate <span>Enter to select · Esc to close</span></footer>
     </div>
   {/if}
 </dialog>
@@ -123,4 +84,5 @@
   @media(max-width:640px){.search-word{display:none}}
   @media(max-width:480px){.search-panel{padding:1rem}.price{max-width:90px;font-size:.75rem}footer{flex-wrap:wrap}.thumb{width:44px;height:44px}li a{gap:.65rem}.arrow{display:none}h2{font-size:2.2rem}}
   @media(prefers-reduced-motion:reduce){.search-panel{transform:none!important;transition:none!important;animation-duration:0s!important}}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>

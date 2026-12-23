@@ -2,6 +2,7 @@
   import type { CatalogGroup } from '../lib/catalog-filter';
   import { matchScore } from '../lib/catalog-filter';
   import type { UseCase } from '../lib/schema';
+  import { toFitScore } from '../lib/fit-groups';
   import { detailHref, formatAmount, thumbnailSrc } from '../lib/catalog-ui';
   import { flyingStyles, tableColumns } from '../lib/catalog-columns';
   import GimbalBadge from './GimbalBadge.svelte';
@@ -13,7 +14,7 @@
   const fitColumns = $derived(flyingStyles.filter(({ key }) => !styles.length || styles.includes(key)));
   const showMatch = $derived(styles.length > 1);
   const heat = (value: number) => `h${Math.max(0, Math.min(5, Math.round(value)))}`;
-  const round = (value: number) => Number(value.toFixed(1));
+  const round = toFitScore;
   const versions = (group: CatalogGroup) => group.options.reduce((sum, option) => sum + option.variants.length, 0);
 </script>
 
@@ -53,7 +54,7 @@
           {#if showMatch}{@const match = matchScore(item, styles)!}<td class="fit"><span class={`heat ${heat(match)}`} class:ring={sort === 'match'} title="Average fit across your flying styles">{round(match)}</span></td>{/if}
           {#each fitColumns as style (style.key)}
             {@const value = item.use_case_fit[style.key]}
-            <td class="fit"><span class={`heat ${heat(value)}`} class:ring={sort === `fit:${style.key}`} title={`${style.label} fit: ${round(value)}/5`}>{round(value)}</span></td>
+            <td class="fit"><span class={`heat ${heat(value)}`} class:ring={sort === `fit:${style.key}`} class:estimate={!item.fitRanked.includes(style.key)} title={`${style.label} fit: ${round(value)}/5, ${item.fitRanked.includes(style.key) ? 'ranked by hand' : 'estimated from the specs'}`}>{round(value)}</span></td>
           {/each}
           <td class="price">{item.resolvedPrice.price ? formatAmount(item) : `No ${regionStore.region} price`}</td>
         </tr>
@@ -84,4 +85,5 @@
   .ring { box-shadow: 0 0 0 2px var(--color-navy); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :is(a, button, input):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .estimate { opacity: .6; }
 </style>

@@ -25,7 +25,7 @@ describe('public product visibility', () => {
     const catalog = await loadCatalog();
     const listed = new Set((await getCatalogItems()).map(item => item.id));
     const hidden = collections.values.components.filter(entry => !isListed(entry.data));
-    expect(hidden.length).toBe(48);
+    expect(hidden.length).toBe(50);
     expect(collections.values.bundles.filter(entry => !isListed(entry.data)).map(entry => entry.id).sort()).toEqual(['winctrl/efis-combo', 'winctrl/glareshield-3', 'winctrl/pdc-3-combo']);
     for (const collection of ['components', 'bundles'] as const) {
       const routes = new Set(productPaths(collections.values[collection], collection === 'components' ? 'component' : 'bundle').map(route => route.params.slug));
@@ -53,7 +53,7 @@ describe('public product visibility', () => {
     expect((await getCatalogItems()).map(item => item.id)).toEqual(['test/base', 'test/combo']);
     expect(productPaths(collections.values.bundles, 'bundle').map(route => route.params.slug)).toEqual(['test/combo']);
     expect(resolveUpgradePaths('test/base', [{ to: 'test/damper', note: 'Optional damper' }], new Map([['test/damper', accessory]]), new Map())).toMatchObject([{ id: 'test/damper', name: 'Damper', href: null }]);
-    const grip = ComponentSchema.parse({ brand: 'test', name: 'Hidden grip', category: 'grip', catalog_kind: 'accessory', mount: { provides: 'test' } });
-    expect(compatibleParts({ ...base, mount: { accepts: ['test'] } }, new Map([['test/grip', grip]]), new Map())?.items).toEqual([]);
+    const grip = ComponentSchema.parse({ brand: 'test', name: 'Hidden grip', category: 'grip', catalog_kind: 'accessory', mount: { provides: 'virpil-grip' } });
+    expect(compatibleParts('test/base', { ...base, mount: { accepts: ['virpil-grip'] } }, new Map([['test/grip', grip]]))?.items).toEqual([]);
   });
 });

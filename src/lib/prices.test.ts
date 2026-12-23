@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PriceSchema } from './schema';
 import { displayPrice, priceOfferLabel, regionalPrices, resolvePrice } from './derive';
 
-const price = (overrides = {}) => PriceSchema.parse({ region: 'EU', currency: 'EUR', amount: 100, store: 'store.test', verified: '2026-10-01', ...overrides });
+const price = (overrides = {}) => PriceSchema.parse({ region: 'EU', currency: 'EUR', amount: 100, store: 'store.test', url: 'https://store.test', verified: '2026-10-01', ...overrides });
 
 describe('regional offers', () => {
   it('defaults legacy prices to official and validates the kind', () => {

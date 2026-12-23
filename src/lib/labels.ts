@@ -25,6 +25,7 @@ export function humanize(value: string | null | undefined): string {
 }
 
 export const statusLabels = { current: 'Available', discontinued: 'Discontinued', announced: 'Announced' } as const;
+export const availabilityLabels = { in_stock: 'In stock', preorder: 'Pre-order', out_of_stock: 'Out of stock', end_of_life: 'No longer made' } as const;
 export const placementLabels = { desk: 'Desk only', mount_only: 'Mount required', both: 'Desk or mount' } as const;
 /** Brand `country` codes as shown on brand pages; an unlisted code is shown as stored. */
 export const countryNames: Record<string, string> = { US: 'United States', CH: 'Switzerland', HR: 'Croatia', CN: 'China', PL: 'Poland', FR: 'France', BY: 'Belarus' };
@@ -32,3 +33,6 @@ export const countryNames: Record<string, string> = { US: 'United States', CH: '
 export function yesNoUnknown(value: boolean | null | undefined) {
   return value == null ? null : value ? 'Yes' : 'No';
 }
+
+/** Stored YYYY-MM-DD dates as people read them, e.g. "23 Dec 2026". */
+export const formatDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });

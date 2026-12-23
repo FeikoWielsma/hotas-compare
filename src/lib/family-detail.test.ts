@@ -44,8 +44,8 @@ describe('detail family comparison', () => {
   it('distinguishes unknown axes and controls from documented zero and resolves mount names', async () => {
     const { items } = await loadCatalog();
     const unknown = { ...items[0], totalAxes: 0, axisCountKnown: false, totalLogicalButtons: 0, controlSections: [], mount: null, placement: null, prices: [] };
-    const known = { ...unknown, axisCountKnown: true, mount: { provides: 'test' }, placement: 'mount_only' as const, controlSections: [{ name: 'Empty', category: 'module' as const, controls: [], controls_evidence: { coverage: 'complete' as const, source: 'https://example.com', checked: '2026-10-25' } }] };
-    const rows = familyDiffRows([unknown, known], 'EU', { test: 'Test mount' });
+    const known = { ...unknown, axisCountKnown: true, mount: { provides: 'virpil-grip' as const }, placement: 'mount_only' as const, controlSections: [{ name: 'Empty', category: 'module' as const, controls: [], controls_evidence: { coverage: 'complete' as const, source: 'https://example.com', checked: '2026-10-25' } }] };
+    const rows = familyDiffRows([unknown, known], 'EU', { 'virpil-grip': 'Test mount' });
     expect(rows.find(row => row.label === 'Axes')?.values).toEqual(['Not documented', '0']);
     expect(rows.find(row => row.label === 'Push buttons')?.values).toEqual(['Not documented', '0']);
     expect(rows.find(row => row.label === 'Placement')?.values).toEqual(['Not documented', 'Mount required']);

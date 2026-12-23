@@ -23,7 +23,7 @@ Choose checks from the current `package.json` and existing tests. Match verifica
 
 - **Application logic, schema, or broad catalog edits:** run type checks, the relevant tests, and the production build. Run the full suite for shared behavior or integration changes.
 - **Focused data corrections:** run the relevant schema/content checks and inspect affected derived values. A source citation establishes provenance; a passing test establishes only what that test checks.
-- **UI changes:** run the relevant code checks and exercise the changed behavior in the browser at desktop and narrow widths. Check affected states such as unknown values, empty results, and long product names.
+- **UI changes:** run the relevant code checks and `pnpm test:browser` after a build, and exercise the changed behavior in the browser at desktop and narrow widths. Check affected states such as unknown values, empty results, and long product names.
 - **Documentation only:** check the diff, referenced paths, and consistency with actual commands and tools. Application tests are unnecessary unless executable behavior changed.
 
 Schema additions in `src/lib/schema.ts` must also get a widget in `keystatic.config.ts`; `src/lib/keystatic-config.test.ts` fails on drift, because Keystatic drops fields it has no widget for when a product is saved.

@@ -17,7 +17,7 @@ interface Props {
 }
 const {
   title = 'Flight sim hardware, compared',
-  description = 'Compare flight sticks, throttles, yokes and rudder pedals. Specs, regional prices, community fit scores and reviews from trusted sources.',
+  description = 'Compare flight sticks, throttles, yokes and rudder pedals. Specs, regional prices, fit scores and reviews from trusted sources.',
   image = '/social/default.png', jsonLd, noindex = false, pageSearch = false,
 } = Astro.props;
 const pageTitle = `${title} | HOTAS Compare`;
@@ -57,13 +57,21 @@ const structuredData = jsonLd == null ? undefined : JSON.stringify(typeof jsonLd
     <Font cssVariable="--font-barlow-condensed" preload={[{ subset: 'latin', weight: 700 }]} />
     <script is:inline>
       try { document.documentElement.classList.toggle('light', localStorage.getItem('hotas_theme') !== 'dark'); } catch {}
+      // Prices are built for the EU. Hide them for everyone else until regionStore has switched, or after 2 s regardless.
+      try {
+        const root = document.documentElement, saved = localStorage.getItem('hotas_region');
+        if (saved ? saved !== 'EU' : !/^Europe\/(?!London|Belfast)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) {
+          root.setAttribute('data-region-pending', '');
+          setTimeout(() => root.removeAttribute('data-region-pending'), 2000);
+        }
+      } catch {}
     </script>
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Navbar {pageSearch} />
-    <main id="main-content" tabindex="-1" data-pagefind-body data-pagefind-ignore={noindex ? 'all' : undefined}><slot /></main>
+    <main id="main-content" tabindex="-1"><slot /></main>
     <Footer />
     {!trayHidden && <CompareTray client:load />}
   </body>

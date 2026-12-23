@@ -29,10 +29,11 @@ function createRegionStore() {
   return {
     get region() { return active; },
     get currency() { return REGION_CURRENCIES[active]; },
-    setRegion(region: Region) {
+    /** `remember: false` is for links: someone else's setup shows their prices without changing where you live. */
+    setRegion(region: Region, { remember = true } = {}) {
       if (!isRegion(region) || typeof window === 'undefined') return;
       active = region;
-      persist();
+      if (remember) persist();
     },
     /** Call from onMount. Never mutate the module singleton during SSR. */
     init() {
@@ -43,6 +44,8 @@ function createRegionStore() {
       const localeCountry = navigator.language.match(/[-_]([a-z]{2})$/i)?.[1];
       active = isRegion(saved) ? saved : regionFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? regionFromCountry(localeCountry) ?? 'EU';
       persist();
+      // The page was built with EU prices; the head script hides them until this visitor's own are in.
+      requestAnimationFrame(() => document.documentElement.removeAttribute('data-region-pending'));
       window.addEventListener('storage', (event) => {
         if (event.key === 'hotas_region' && isRegion(event.newValue)) {
           active = event.newValue;

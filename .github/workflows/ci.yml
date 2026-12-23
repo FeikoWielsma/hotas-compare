@@ -25,3 +25,5 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm build
+      # Uses the Chrome that ships with the runner.
+      - run: pnpm test:browser

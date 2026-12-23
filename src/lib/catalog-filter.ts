@@ -1,5 +1,6 @@
 import { isSuperseded } from './successors';
 import { toFitScore } from './fit-groups';
+import { searchScore } from './search';
 import type { PricedCard } from './client-items';
 import { contactless } from './catalog-ui';
 import { bestFits } from './catalog-columns';
@@ -17,8 +18,6 @@ export interface CatalogFilters {
   ministick?: boolean;
   brake?: boolean;
   sensors?: boolean;
-  fit?: string;
-  minimumFit?: number;
   handedness?: string;
   minimumAxes?: number;
   minimumInputs?: number;
@@ -39,24 +38,25 @@ export function matchScore(item: Pick<PricedCard, 'use_case_fit'>, fits: UseCase
 /** A review nudges the order; fit decides it. Avoid stays below everything unreviewed. */
 const reviewTagWeight: Record<string, number> = { recommended: 10, mixed: 0, neutral: 0, avoid: -300 };
 
+/** Hardware rated this low for everything you fly is left out once you say what you fly. */
+const POOR_FIT = 2;
+
 /** Filter a regional catalog projection. Unknown counts cannot meet a positive minimum. */
 export function filterCatalog(items: PricedCard[], filters: CatalogFilters = {}): PricedCard[] {
-  const query = (filters.search ?? '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const meetsMinimum = (count: number, minimum?: number) => minimum == null || minimum <= 0 || (Number.isFinite(count) && count > 0 && count >= minimum);
   return items.filter((item) => {
-    const text = [item.name, item.brandName, item.brand, ...item.formerBrandNames, item.category.replaceAll('_', ' '), item.yokePart ? `yoke ${item.yokePart}` : '', item.sensor ?? '', item.gimbal ?? '', item.item_type, item.hasMinistick ? 'ministick' : '', item.hasBrakeAxis ? 'brake' : ''].join(' ').toLocaleLowerCase();
     const amount = item.resolvedPrice.price?.amount;
-    const fit = filters.fit === 'ga_airliner' ? Math.max(item.use_case_fit.ga, item.use_case_fit.airliner) : item.use_case_fit[filters.fit as keyof PricedCard['use_case_fit']] ?? 0;
     return (filters.showDiscontinued || !isSuperseded(item))
       && (filters.showIndividualParts || item.item_type !== 'component' || (item.soldStandalone !== false && !item.soldMainlyInBundle))
-      && query.every((word) => text.includes(word))
+      && (!filters.search?.trim() || searchScore(item, filters.search) > 0)
+      && (!filters.fits?.length || filters.fits.some((style) => toFitScore(item.use_case_fit[style]) > POOR_FIT))
       && (!filters.categories?.length || filters.categories.includes(item.category) || (item.yokePart === 'base' && filters.categories.includes('yoke')))
       && (!filters.gimbalTypes?.length || (item.gimbalType != null && filters.gimbalTypes.includes(item.gimbalType)))
       && (!filters.brands?.length || filters.brands.includes(item.brand))
       && (filters.minimum == null || (amount != null && amount >= filters.minimum))
       && (filters.maximum == null || (amount != null && amount <= filters.maximum))
       && (!filters.ministick || item.hasMinistick) && (!filters.brake || item.hasBrakeAxis)
-      && (!filters.sensors || contactless(item)) && (!filters.fit || toFitScore(fit) >= (filters.minimumFit ?? 4))
+      && (!filters.sensors || contactless(item))
       && (!filters.handedness || item.handedness.includes(filters.handedness))
       && meetsMinimum(item.totalAxes, filters.minimumAxes) && meetsMinimum(item.totalLogicalButtons, filters.minimumInputs)
       && (!filters.itemType || item.item_type === filters.itemType)
@@ -67,9 +67,11 @@ export function filterCatalog(items: PricedCard[], filters: CatalogFilters = {})
     if (filters.sort?.startsWith('price')) {
       const ap = a.resolvedPrice.price?.amount, bp = b.resolvedPrice.price?.amount;
       result = ap == null ? bp == null ? 0 : 1 : bp == null ? -1 : filters.sort === 'price-low' ? ap - bp : bp - ap;
+    } else if (filters.search?.trim() && (!filters.sort || filters.sort === 'featured')) {
+      result = searchScore(b, filters.search) - searchScore(a, filters.search) || featuredRank(b) - featuredRank(a);
     } else if (filters.sort === 'buttons') result = b.totalLogicalButtons - a.totalLogicalButtons;
     else if (filters.sort === 'axes') result = b.totalAxes - a.totalAxes;
-    else if (filters.sort === 'match' && filters.fits?.length) result = matchScore(b, filters.fits)! - matchScore(a, filters.fits)! || featuredRank(b) - featuredRank(a);
+    else if (filters.sort === 'match' && filters.fits?.length) result = Math.round(matchScore(b, filters.fits)!) - Math.round(matchScore(a, filters.fits)!) || setupWeight(b) - setupWeight(a) || matchScore(b, filters.fits)! - matchScore(a, filters.fits)! || featuredRank(b) - featuredRank(a);
     else if (filters.sort?.startsWith('fit:')) {
       const key = filters.sort.slice(4) as UseCase;
       result = (b.use_case_fit[key] ?? 0) - (a.use_case_fit[key] ?? 0) || featuredRank(b) - featuredRank(a);
@@ -100,24 +102,7 @@ export function topFit(item: Pick<PricedCard, 'use_case_fit'>): number {
  */
 export function featuredRank(item: PricedCard) {
   return topFit(item) * 40 + setupWeight(item) + (reviewTagWeight[item.reviewTag ?? ''] ?? 0)
-    + (item.verification === 'verified' ? 3 : 0)
     + (item.status === 'current' ? 2 : 0) + (item.images.length ? 1 : 0) + (item.totalLogicalButtons > 0 ? 1 : 0);
-}
-
-/** Human-readable factors behind the base rank and the card diversity pass. */
-export function rankReasons(item: PricedCard): string[] {
-  const out: string[] = [];
-  out.push(`Best fit ${Number(topFit(item).toFixed(1))}/5`);
-  const review = item.latestReview;
-  if (review) out.push(`${review.reviewerName}: ${review.tag}${review.tag === 'avoid' ? ' (ranked lower)' : ''}`);
-  const setup = setupWeight(item);
-  out.push(setup === 32 ? 'Complete setup bundle' : setup === 24 ? 'Main flight control' : setup === 8 ? 'Additional flight control' : 'Separate part or module (lower setup priority)');
-  if (item.verification === 'verified') out.push('Specs verified');
-  if (item.status === 'current') out.push('Currently sold');
-  if (item.images.length) out.push('Product photo available');
-  if (item.totalLogicalButtons > 0) out.push('Inputs documented');
-  out.push('First 12 cards spread across flying styles, categories, brands and gimbal types; family variants share one place');
-  return out;
 }
 
 const handPatterns: [RegExp, string][] = [

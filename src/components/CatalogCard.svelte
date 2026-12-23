@@ -29,7 +29,7 @@
 
 <style>
   .switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; margin: 0 .4rem 0 0; border: 1px solid var(--color-rule); border-radius: 2px; vertical-align: middle; }
-  .switch button { padding: .2rem .6rem; min-height: 0; border: 0; border-radius: 0; background: transparent; color: var(--color-muted); font: 600 .72rem/1.4 var(--font-sans); cursor: pointer; }
+  .switch button { padding: .2rem .6rem; min-height: 26px; border: 0; border-radius: 0; background: transparent; color: var(--color-muted); font: 600 .72rem/1.4 var(--font-sans); cursor: pointer; }
   .switch button + button { border-left: 1px solid var(--color-rule); }
   .switch button.active { color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface)); }
   .menu { display: flex; align-items: center; gap: .45rem; color: var(--color-muted); font: 600 .72rem/1.4 var(--font-sans); }

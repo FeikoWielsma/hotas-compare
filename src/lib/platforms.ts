@@ -7,7 +7,7 @@ export const platforms = [
 ] as const;
 export type Platform = typeof platforms[number]['key'];
 
-export function platformSupport(compatibility: PlatformCompatibility | undefined, platform: Platform): string {
+export function platformSupport(compatibility: Partial<PlatformCompatibility> | undefined, platform: Platform): string {
   const status = compatibility?.[platform];
-  return status === 'supported' ? 'Supported' : status === 'unsupported' ? 'Not supported' : 'Unknown';
+  return status === 'supported' ? 'Supported' : status === 'unsupported' ? 'Not supported' : 'Not listed by the maker';
 }

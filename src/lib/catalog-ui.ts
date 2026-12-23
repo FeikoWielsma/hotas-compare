@@ -1,11 +1,11 @@
 import type { CatalogItem } from './catalog';
 import type { Region, UseCase } from './schema';
-import { resolvePrice } from './derive';
+import { resolvePrice, type PriceLike } from './derive';
 import { thumbnailPath, type ThumbnailWidth } from './thumbnails';
 import { yokePartLabels } from './yoke-parts';
 
 /** Client-safe regional projection: do not import the content loader into islands. */
-export function resolveItemRegion<T extends Pick<CatalogItem, 'prices'>>(item: T, region: Region): T & Pick<CatalogItem, 'region' | 'resolvedPrice'> {
+export function resolveItemRegion<T extends { prices: PriceLike[] }>(item: T, region: Region): T & Pick<CatalogItem, 'region' | 'resolvedPrice'> {
   return { ...item, region, resolvedPrice: resolvePrice(item.prices, region) };
 }
 
