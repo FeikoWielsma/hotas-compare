@@ -14,8 +14,11 @@ platform_compatibility:
 status: current
 components:
 - vkb/gnx-thq
+- vkb/gnx-thq
+- vkb/gnx-thq
 - vkb/gnx-sem-v
 - vkb/gnx-mfh
+- vkb/gnx-usb-controller-hid-main
 prices:
 - region: US
   currency: USD

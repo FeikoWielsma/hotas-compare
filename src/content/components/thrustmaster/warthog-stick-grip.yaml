@@ -58,7 +58,7 @@ hardware:
   throw_deg: null
 connectivity:
   usb: a_cable
-  standalone_usb: true
+  standalone_usb: false
 software: T.A.R.G.E.T
 physical:
   materials:

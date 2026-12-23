@@ -191,8 +191,14 @@ export function displayPrice(price: PriceLike): DisplayPrice {
   return { ...price, amount: withVat(price.amount), ...(price.list_amount ? { list_amount: withVat(price.list_amount) } : {}), incl_vat: true, vatEstimated: true, listedAmount: price.amount };
 }
 
-export function regionalPrices(prices: PriceLike[], region: Region): DisplayPrice[] {
-  return prices.filter(price => price.region === region).map(displayPrice).sort((a, b) => a.amount - b.amount);
+/** Once a sale's end date has passed the normal price applies, also when nobody has checked the store since. */
+function currentPrice<T extends PriceLike>(price: T, now: Date): T {
+  if (!price.sale_ends || !price.list_amount || now.toISOString().slice(0, 10) <= price.sale_ends) return price;
+  return { ...price, amount: price.list_amount, list_amount: undefined, sale_ends: undefined };
+}
+
+export function regionalPrices(prices: PriceLike[], region: Region, now = new Date()): DisplayPrice[] {
+  return prices.filter(price => price.region === region).map((price) => displayPrice(currentPrice(price, now))).sort((a, b) => a.amount - b.amount);
 }
 
 /** What a set that no store sells costs when its parts are bought separately; a region is left out when a part has no price there. */
@@ -206,7 +212,7 @@ export function sumOfParts(parts: PriceLike[][]): Price[] {
     return [{
       kind: 'official' as const, region, currency: offers[0].currency, amount, incl_vat: offers[0].incl_vat, store: 'parts bought separately', url: '#buy-as',
       verified: offers.map((offer) => offer.verified).sort()[0], source: 'manual' as const,
-      ...(normal > amount ? { list_amount: normal } : {}), ...(worst ? { availability: worst } : {}),
+      ...(normal > amount ? { list_amount: normal, ...((ends) => ends.length ? { sale_ends: ends[0] } : {})(offers.flatMap((offer) => offer.sale_ends ?? []).sort()) } : {}), ...(worst ? { availability: worst } : {}),
     }];
   });
 }
@@ -234,7 +240,7 @@ export function resolvePrice(
   targetRegion: Region = 'EU',
   referenceDate: Date = new Date()
 ): ResolvedPrice {
-  const match = regionalPrices(prices, targetRegion)[0];
+  const match = regionalPrices(prices, targetRegion, referenceDate)[0];
   if (!match) {
     return { isStale: false };
   }

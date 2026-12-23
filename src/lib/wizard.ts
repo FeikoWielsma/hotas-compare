@@ -60,6 +60,8 @@ export interface WizardLoadout {
   overBudget?: number;
   /** Console only: the setup works, but is made of entry-level parts we do not recommend where there is a choice. */
   basicOnly?: true;
+  /** Console only: wanted controls that no maker confirms for this platform. */
+  unavailable?: WizardPiece[];
   /** Controls left for later because the budget only covers part of the wish list. */
   postponed?: WizardPiece[];
 }
@@ -468,13 +470,18 @@ function pickMismatch(ids: WizardPick, items: WizardItem[], answers: WizardAnswe
   const byId = new Map(items.map((item) => [item.id, item]));
   const limited = (id: string): boolean => { const item = byId.get(id); return !!item && (isLastResort(item, answers.useCase) || item.componentIds.some(limited)); };
   if (ids.some(limited)) return 'Rated limited for this flying style, so the wizard does not recommend it.';
-  if (!offered({ ...answers, mountType: 'clamp', piecesNeeded: [...PIECES], needsTwist: false })) return `Not sold on its own with a current ${region} price.`;
+  const anywhere = { ...answers, mountType: 'clamp' as const, piecesNeeded: [...PIECES], needsTwist: false };
+  if (answers.platform !== 'pc' && !offered(anywhere) && offered({ ...anywhere, platform: 'pc' })) return `Its maker does not list it for ${answers.platform === 'xbox' ? 'Xbox' : 'PS5'}.`;
+  if (!offered(anywhere)) return `Not sold on its own with a current ${region} price.`;
   if (!offered({ ...answers, mountType: 'clamp', needsTwist: false })) return 'No longer one of your selected controls.';
   if (answers.mountType === 'desk' && !offered({ ...answers, needsTwist: false })) return 'Requires a desk mount or cockpit rig and cannot sit loose on a desk.';
   return 'Has no twist axis, and without pedals the stick must now provide yaw.';
 }
+const mainControl = (answers: WizardAnswers) => answers.piecesNeeded.find((piece) => piece === 'yoke') ?? answers.piecesNeeded[0];
 /** A setup this close over the budget is shown whole rather than cut down. */
 const STRETCH = 1.15;
+/** Over budget either way: the main control alone is the advice when it costs at most this share of the whole set. */
+const START_SMALL = 0.6;
 /** What waits first when money is short: pedals, then the second hand. */
 const LATER: WizardPiece[] = ['pedals', 'quadrant', 'collective', 'throttle', 'second_stick'];
 const mountWarning = (answers: WizardAnswers) => answers.mountType === 'desk' ? 'Desktop stability and included base plates need checking against manufacturer specifications.' : 'Mount hardware, brackets and cockpit compatibility need checking; mount costs are not included.';
@@ -505,6 +512,14 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
   // Few makers support consoles. Where nothing we would normally recommend exists, basic gear that does work
   // beats an empty page; it is shown with that said.
   const unlimited = { ...answers, budgetMax: Infinity };
+  // Some controls do not exist for a console at any price. Say which, and answer for the rest.
+  if (answers.platform !== 'pc' && !search(everything, unlimited, [])) {
+    const optional = LATER.filter((piece) => piece !== mainControl(answers) && answers.piecesNeeded.includes(piece));
+    for (let cut = 1; cut <= optional.length; cut++) for (const missing of subsets(optional, cut)) {
+      const rest = recommendLoadout(items, { ...answers, piecesNeeded: answers.piecesNeeded.filter((piece) => !missing.includes(piece)) }, region, { pinned, prefer });
+      if (rest.complete) return { ...rest, unavailable: missing };
+    }
+  }
   const basicOnly = answers.platform !== 'pc' && !search(options, unlimited, []) && !!search(everything, unlimited, []);
   if (basicOnly) options = everything;
   const dropped: DroppedPick[] = [];
@@ -517,14 +532,11 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
     if (matches.length && seeds([...pins, matches]).length) pins.push(matches);
     else drop(ids, matches.length ? 'Overlaps another pinned control.' : pickMismatch(ids, items, answers, region));
   }
-  const searchPinned = (groups: RecommendedPiece[][]) => {
-    let found: ReturnType<typeof search>;
-    for (const seed of seeds(groups)) {
-      const result = search(options, answers, seed, prefer);
-      if (result && (!found || result.score > found.score)) found = result;
-    }
-    return found;
-  };
+  /** The best (or cheapest) setup over every combination of roles the pins can take. */
+  const searchWith = (pool: RecommendedPiece[], wanted: WizardAnswers, groups: RecommendedPiece[][], cheapest = false) => seeds(groups)
+    .map((seed) => search(pool, wanted, seed, prefer, cheapest)).filter((found) => !!found)
+    .reduce<ReturnType<typeof search>>((best, found) => !best || (cheapest ? found.price < best.price : found.score > best.score) ? found : best, undefined);
+  const searchPinned = (groups: RecommendedPiece[][]) => searchWith(options, answers, groups);
   let best = searchPinned(pins);
   // When nothing fits at all, the pins are not to blame; they stay pinned for a later change.
   if (!best && pins.length && search(options, answers, [])) {
@@ -541,14 +553,29 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
   // A budget that cannot cover everything buys the main control now and leaves the rest for later, which every
   // buying guide we checked prefers over three poor parts or a total far over budget.
   const affordable = { ...answers, budgetMax: answers.budgetMax * STRETCH };
-  if (!best && !pins.length && !search(options, affordable, [], prefer) && search(options, { ...answers, budgetMax: Infinity }, [], prefer)) {
-    const main = answers.piecesNeeded.find((piece) => piece === 'yoke') ?? answers.piecesNeeded[0];
-    const optional = LATER.filter((piece) => piece !== main && answers.piecesNeeded.includes(piece));
-    for (let cut = 1; cut <= optional.length && !best; cut++) {
+  if (!best && !searchWith(options, affordable, pins) && searchWith(options, unlimited, pins)) {
+    const optional = LATER.filter((piece) => piece !== mainControl(answers) && answers.piecesNeeded.includes(piece));
+    // What the visitor would otherwise be told to stretch to; the same preference for sound hardware as below.
+    const whole = (searchWith(options.filter((option) => !option.items.some(limited)), unlimited, pins, true) ?? searchWith(options, unlimited, pins, true)!).price;
+    for (let cut = 1; cut <= optional.length; cut++) {
       const postponed = optional.slice(0, cut);
       const partial = normalizeWizardAnswers({ ...answers, piecesNeeded: answers.piecesNeeded.filter((piece) => !postponed.includes(piece)) });
-      const found = search(candidates(items, partial, region).filter((option) => basicOnly || !option.items.some(limited)), partial, [], prefer);
-      if (found) { const loadout = makeLoadout(found.pieces, region, true, dropped); loadout.postponed = postponed; if (basicOnly) loadout.basicOnly = true; loadout.warnings.push(mountWarning(answers)); return loadout; }
+      const pool = candidates(items, partial, region).filter((option) => basicOnly || !option.items.some(limited));
+      const kept = pins.map(([pin]) => pool.filter((option) => sameIds(idsOf(option), idsOf(pin))).map((option) => ({ ...option, pinned: true })));
+      if (!kept.every((group) => group.length)) continue;
+      let found = searchWith(pool, partial, kept);
+      // Not even the main control fits: still start there when it costs far less than stretching for everything.
+      if (!found && cut === optional.length) {
+        const start = searchWith(pool, { ...partial, budgetMax: Infinity }, kept, true);
+        if (start && start.price <= whole * START_SMALL) found = start;
+      }
+      if (!found) continue;
+      const loadout = makeLoadout(found.pieces, region, true, dropped);
+      loadout.postponed = postponed;
+      if (found.price > answers.budgetMax) loadout.overBudget = Math.round((found.price - answers.budgetMax) * 100) / 100;
+      if (basicOnly) loadout.basicOnly = true;
+      loadout.warnings.push(mountWarning(answers));
+      return loadout;
     }
   }
   // Rather than an empty result or rejected hardware, show the cheapest recommended setup over budget. A buyer who
@@ -556,12 +583,13 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
   // better setup costing only a little more than the cheapest one wins.
   let overBudget: number | undefined;
   if (!best) {
-    const relaxed = { ...answers, budgetMax: Infinity };
-    const cheapestOf = (pool: RecommendedPiece[]) => seeds(pins).map((seed) => search(pool, relaxed, seed, prefer, true)).find(Boolean) ?? search(pool, relaxed, [], prefer, true);
+    // Pins stay as long as any setup can hold them; otherwise they are reported, never silently lost.
     const sound = options.filter((option) => !option.items.some(limited));
-    let pool = sound;
-    let cheapest = cheapestOf(sound);
-    if (!cheapest) { pool = options; cheapest = cheapestOf(options); }
+    const attempts = [{ pool: sound, groups: pins }, { pool: options, groups: pins }, { pool: sound, groups: [] }, { pool: options, groups: [] }];
+    const attempt = attempts.find(({ pool, groups }) => searchWith(pool, unlimited, groups, true));
+    const pool = attempt?.pool ?? options;
+    const cheapest = attempt && searchWith(pool, unlimited, attempt.groups, true);
+    if (cheapest && !attempt.groups.length) for (const pin of pins) drop(idsOf(pin[0]), 'No complete setup with your other controls includes it.');
     if (cheapest) {
       best = search(pool, { ...answers, budgetMax: cheapest.price * OVER_BUDGET_TOLERANCE }, cheapest.pieces.filter((piece) => piece.pinned), prefer) ?? cheapest;
       overBudget = Math.round((best.price - answers.budgetMax) * 100) / 100;

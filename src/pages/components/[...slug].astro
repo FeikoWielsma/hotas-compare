@@ -11,7 +11,7 @@ import { loadCatalog, needsPedals, usesPotentiometerPrimaryAxes } from '../../li
 import ProductHero from '../../components/detail/ProductHero.astro';
 import UseCaseFit from '../../components/detail/UseCaseFit.astro';
 import Reviews from '../../components/detail/Reviews.astro';
-import PriceTable from '../../components/detail/PriceTable.astro';
+import PriceTable from '../../components/detail/PriceTable.svelte';
 import UpgradePaths from '../../components/detail/UpgradePaths.astro';
 import Explain from '../../components/Explain.svelte';
 import { compatibleParts, resolveUpgradePaths } from '../../lib/upgrades';
@@ -119,7 +119,7 @@ const sections = [
     {h?.axes && h.axes.length > 0 && <div class="axes"><h3>Axes</h3><table><thead><tr><th>Axis</th><th>Sensor</th><th>Resolution</th></tr></thead><tbody>{h.axes.map(a => <tr><td>{humanize(a.name)}</td><td>{humanize(a.sensor) || '\u2014'}</td><td>{a.resolution_bits ? `${a.resolution_bits}-bit` : '\u2014'}</td></tr>)}</tbody></table>{stats.totalAxes > h.axes.length && <p class="missing">{stats.totalAxes} axes in total; {h.axes.length} are described individually.</p>}</div>}
   </section>
   {c.controls_evidence && <p class="checked">Controls {c.controls_evidence.coverage === 'complete' ? 'checked' : 'partly checked'} against <a href={c.controls_evidence.source} rel="external noopener">{sourceLabel(c.controls_evidence.source)}</a> on {formatDate(c.controls_evidence.checked)}. <a href="https://github.com/FeikoWielsma/hotas-compare/issues/new" rel="external noopener">Something wrong?</a></p>}
-  <PriceTable prices={c.prices} notes={brand?.landed_cost_notes} />
+  <PriceTable client:visible prices={c.prices} notes={brand?.landed_cost_notes} />
   {c.sources.length > 0 && <details class="references"><summary>References ({c.sources.length})</summary><ul>{c.sources.map((source: string) => <li><a href={source} rel="external noopener">{sourceLabel(source)}</a></li>)}</ul></details>}
 </div>
 </BaseLayout>

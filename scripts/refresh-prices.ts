@@ -102,7 +102,8 @@ const failed = checked.filter((c) => !c.result.ok && !c.result.ambiguous && c.re
 
 if (write) {
   // Stock and sale details are saved even when the amount is the same.
-  const updates = Map.groupBy([...changed, ...(touch ? same : [])], (c) => c.file);
+  const details = (c: Checked) => { const seen = c.result as PriceObservation; return seen.availability !== c.price.availability || seen.listAmount !== c.price.list_amount || seen.saleEnds !== c.price.sale_ends; };
+  const updates = Map.groupBy([...changed, ...same.filter((c) => touch || details(c))], (c) => c.file);
   for (const [file, list] of updates) {
     writeFileSync(file, list.reduce((text, c) => updatePriceText(text, c.region, c.url, c.result as unknown as PriceObservation, today), readFileSync(file, 'utf8')));
   }

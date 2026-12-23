@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { isMap, isScalar, isSeq, parseDocument, stringify, type Node, type Pair, type YAMLMap, type YAMLSeq } from 'yaml';
 
 /**
@@ -32,6 +33,7 @@ function edit(text: string, path: YamlPath, value: unknown): string {
     const item = (parent as YAMLSeq<Node>).items[last as number];
     if (!item) throw new Error(`YAML path not found: ${path.join('.')}`);
     const start = item.range![0], end = endOf(text, item);
+    if (parent.flow) return edit(text, path.slice(0, -1), parent.toJSON().flatMap((entry: unknown, index: number) => index !== last ? [entry] : value === undefined ? [] : [value]));
     if (value === undefined) {
       if (parent.items.length === 1) return edit(text, path.slice(0, -1), []);
       return text.slice(0, text.lastIndexOf('\n', start - 1) + 1) + text.slice(text.indexOf('\n', end) + 1);
@@ -61,10 +63,27 @@ function edit(text: string, path: YamlPath, value: unknown): string {
   return text.slice(0, lineStart) + text.slice(nextLine);
 }
 
-/** Set (or, with `undefined`, remove) the value at a path. New keys go at the end of their map. */
+/** The same change made on plain data, to compare the edited text against. */
+function applied(data: any, path: YamlPath, value: unknown): unknown {
+  const parent = path.slice(0, -1).reduce((node, step) => node[step], data), last = path.at(-1)!;
+  if (value !== undefined) parent[last] = value;
+  else if (Array.isArray(parent)) parent.splice(last as number, 1);
+  else delete parent[last];
+  return data;
+}
+
+/**
+ * Set (or, with `undefined`, remove) the value at a path. New keys go at the end of their map.
+ * The result is read back and must differ in exactly that value; anything else, such as a file whose
+ * anchors the edit would break, throws and leaves the file for a person.
+ */
 export function setYaml(text: string, path: YamlPath, value: unknown): string {
   const crlf = text.includes('\r\n');
   const next = edit(crlf ? text.replaceAll('\r\n', '\n') : text, path, value);
+  const doc = parseDocument(next);
+  if (doc.errors.length || !isDeepStrictEqual(doc.toJS(), applied(parseDocument(text).toJS(), path, value === undefined ? undefined : JSON.parse(JSON.stringify(value))))) {
+    throw new Error(`Editing ${path.join('.')} would change more than that value; edit the file by hand`);
+  }
   return crlf ? next.replaceAll('\n', '\r\n') : next;
 }
 

@@ -13,16 +13,31 @@
   let saved: Saved = {};
   const listKey = () => `${useCase}/${group}`;
   /** The list as it was before the last wholesale change, so nothing is lost to one click. */
-  let undo = $state.raw<{ tiers: Map<string, Tier>; sharedBy: string | null } | null>(null);
-  function replaceList(next: () => void) { undo = { tiers, sharedBy }; next(); sharedBy = null; selected = null; save(); }
-  function undoReplace() { if (!undo) return; tiers = undo.tiers; sharedBy = undo.sharedBy; undo = null; if (!sharedBy) save(); }
-  function save() {
-    saved = { ...saved, [listKey()]: [...tiers] };
+  let undo = $state.raw<{ tiers: Map<string, Tier>; sharedBy: string | null; own: [string, Tier][] | undefined } | null>(null);
+  /** Address of the shared list on screen, so it can be passed on or returned to unchanged. */
+  let sharedLink = '';
+  const snapshot = () => ({ tiers, sharedBy, own: readLists()[listKey()] });
+  function replaceList(next: () => void) { undo = snapshot(); next(); sharedBy = null; selected = null; save([...tiers]); }
+  function undoReplace() {
+    if (!undo) return;
+    ({ tiers, sharedBy } = undo);
+    save(undo.own);
+    if (sharedBy) history.replaceState(history.state, '', sharedLink);
+    undo = null;
+  }
+  /** Another tab may have saved a different list since, so always start from what is stored. */
+  function readLists(): Saved {
+    try { saved = JSON.parse(localStorage.getItem(LISTS_KEY) ?? 'null') ?? saved; } catch { /* Keep what this page knows. */ }
+    return saved;
+  }
+  function save(list: [string, Tier][] | undefined) {
+    const { [listKey()]: _, ...others } = readLists();
+    saved = list ? { ...others, [listKey()]: list } : others;
     try { localStorage.setItem(LISTS_KEY, JSON.stringify(saved)); } catch { /* Storage can be disabled; the list lasts as long as the page. */ }
   }
   /** The visitor's own list if there is one, otherwise the site's scores to start from. */
   function open() {
-    const own = saved[listKey()];
+    const own = readLists()[listKey()];
     if (own) tiers = new Map(own.filter(([id, tier]) => itemById.has(id) && TIERS.includes(tier)));
     else fromSite();
   }
@@ -79,8 +94,9 @@
   }
   /** Moving a part in someone's list makes a copy of your own; the list you had can be brought back. */
   function changed(entries: [string, Tier][]) {
-    undo = sharedBy && saved[listKey()] ? { tiers: new Map(saved[listKey()]), sharedBy: null } : null;
-    tiers = new Map(entries); status = ''; sharedBy = null; save();
+    if (sharedBy) undo = snapshot();
+    else undo = null;
+    tiers = new Map(entries); status = ''; sharedBy = null; save([...tiers]);
   }
   /** Move a ranked part one place up (-1) or down (1) within its tier. */
   function nudge(id: string, step: -1 | 1) {
@@ -196,7 +212,7 @@
   const memberList = () => ({ useCase, group, by, tiers: expandTiers(items, tiers), order: expandOrder(items, tiers) });
   function shareUrl() {
     // An unedited shared list is passed on as-is, keeping its author.
-    if (sharedBy) return location.href;
+    if (sharedBy) return sharedLink;
     const url = new URL('/tiers', location.origin);
     url.search = serializeTierList(memberList()).toString();
     return url.href;
@@ -217,12 +233,12 @@
     // Registered by hand because it must be able to cancel scrolling once a touch drag has started.
     const holdScroll = (event: TouchEvent) => { if (drag) event.preventDefault(); };
     root.addEventListener('touchmove', holdScroll, { passive: false });
-    try { by = localStorage.getItem(NAME_KEY) ?? ''; saved = JSON.parse(localStorage.getItem(LISTS_KEY) ?? '{}'); } catch { /* Storage can be disabled; the list still works. */ }
+    try { by = localStorage.getItem(NAME_KEY) ?? ''; } catch { /* Storage can be disabled; the list still works. */ }
     const restore = () => {
       const shared = parseTierList(location.search, ids);
       if (shared && groupsWithItems.includes(shared.group)) {
         useCase = shared.useCase; group = shared.group; selected = null;
-        if (new URLSearchParams(location.search).has('r')) { tiers = collapseTiers(items, shared.tiers, shared.order); sharedBy = shared.by ?? 'someone'; }
+        if (new URLSearchParams(location.search).has('r')) { tiers = collapseTiers(items, shared.tiers, shared.order); sharedBy = shared.by ?? 'someone'; sharedLink = location.href; }
         else { sharedBy = null; open(); }
       } else open();
     };

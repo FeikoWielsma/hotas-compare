@@ -24,6 +24,9 @@ describe('search', () => {
     expect(new Set(searchItems(items, 'winwing').slice(0, 10).map((item) => item.brand))).toEqual(new Set(['winctrl']));
     expect(searchItems(items, 'hosas').slice(0, 5).every((item) => item.category === 'hosas_bundle' || /hosas/i.test(item.name))).toBe(true);
   });
+  it('does not read one known word as a typo of another', () => {
+    expect(searchItems(items, 'hosas').every((item) => item.category === 'hosas_bundle' || /hosas/i.test(item.name))).toBe(true);
+  });
   it('requires every word and ignores nonsense', () => {
     expect(searchItems(items, 'vkb yoke')).toEqual([]);
     expect(searchItems(items, 'qwertyuiop')).toEqual([]);

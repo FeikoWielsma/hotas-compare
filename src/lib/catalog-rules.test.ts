@@ -32,6 +32,10 @@ describe('catalog rules', () => {
     expect(missing).toEqual([]);
   });
 
+  it('does not call a part that mounts on a base standalone', () => {
+    expect([...components].filter(([, part]) => mountsOnBase(part) && part.connectivity.standalone_usb === true).map(([id]) => id)).toEqual([]);
+  });
+
   it('sells no set whose grip does not fit a base in the same box', () => {
     const errors = [...bundles].flatMap(([id, bundle]) => {
       const parts = bundle.components.map((ref) => [ref, components.get(ref)!] as const);

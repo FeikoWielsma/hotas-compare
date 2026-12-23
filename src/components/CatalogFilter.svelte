@@ -125,6 +125,7 @@
     } catch { /* Storage can be unavailable; the list then starts at the top. */ }
   }
   let chipBar: HTMLElement;
+  let start = $state.raw<() => void>(() => {});
   onMount(() => {
     regionStore.init();
     const restore = () => applyState(parseCatalogState(new URL(location.href).searchParams, brandOptions.map(([id]) => id)));
@@ -134,8 +135,8 @@
     if (typed && !search) search = typed;
     urlReady = true;
     window.addEventListener('popstate', restore);
-    const start = () => loadCards().then((cards) => { all = cards; loadFailed = false; void restorePosition(); }, () => { loadFailed = true; });
-    void start();
+    start = () => void loadCards().then((cards) => { all = cards; loadFailed = false; void restorePosition(); }, () => { loadFailed = true; });
+    start();
     const savePosition = () => {
       try { sessionStorage.setItem(POSITION_KEY, JSON.stringify({ url: location.href, limit, y: window.scrollY })); } catch { /* Not essential. */ }
     };
@@ -223,7 +224,8 @@
     </div>
   </div>
 
-  {#if waiting}<div class="empty" role="status">{#if loadFailed}<p>The catalog could not be loaded. <button type="button" onclick={() => location.reload()}>Try again</button></p>{:else}<p>Loading the catalog…</p>{/if}</div>
+  {#if loadFailed}<p class="failed" role="alert">Only part of the catalog could be loaded. <button type="button" onclick={start}>Try again</button></p>{/if}
+  {#if waiting}{#if !loadFailed}<div class="empty" role="status"><p>Loading the catalog…</p></div>{/if}
   {:else if all && !filtered.length}<div class="empty"><h2>No hardware matches your filters.</h2><p>{activeCount} active {activeCount === 1 ? 'filter is' : 'filters are'} narrowing the catalog. Try fewer requirements or a broader search. Price filters use {regionStore.region} listings only.</p><button type="button" onclick={reset}>Reset all filters</button></div>
   {:else if layout === 'table'}<CatalogTable groups={visible} {category} {styles} sort={effectiveSort} onsort={(value) => sort = value === 'match' ? 'featured' : value} />
     <p class="fit-note">{styles.length ? 'Showing fit for your flying styles only. Pick Anything to see all seven.' : 'Fit is 1–5 per flying style. Pick what you fly to narrow these columns and rank by match.'}</p>
@@ -283,8 +285,9 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .9rem; }
   .fit-note { margin: .6rem 0 0; color: var(--color-muted); font-size: .75rem; }
   .more { padding: 1.5rem 0; text-align: center; }
+  .failed { padding: .75rem 1rem; border-left: 3px solid var(--color-danger); background: var(--color-surface); }
   .empty { padding: 3rem 1rem; text-align: center; background: var(--color-surface); border: 1px solid var(--color-rule); } .empty h2 { font: 600 2rem/1.15 var(--font-display); } .empty p { color: var(--color-muted); }
-  :is(.empty, .more) button { border: 1px solid var(--color-rule); border-radius: 2px; background: var(--color-surface); color: var(--color-ink); font: .875rem var(--font-sans); padding: .65rem .8rem; cursor: pointer; }
+  :is(.empty, .more, .failed) button { border: 1px solid var(--color-rule); border-radius: 2px; background: var(--color-surface); color: var(--color-ink); font: .875rem var(--font-sans); padding: .65rem .8rem; cursor: pointer; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .hero :is(button, a):focus-visible { outline-color: var(--color-highlight); }

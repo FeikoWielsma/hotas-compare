@@ -18,6 +18,8 @@ const synonyms: Record<string, string[]> = {
   helicopter: ['collective', 'cyclic', 'rotor'], heli: ['collective', 'cyclic', 'rotor'], ffb: ['force feedback', 'ffb'], forcefeedback: ['force feedback', 'ffb'],
   hall: ['hall', 'contactless', 'magnetic'], dual: ['dual', 'hosas'], joystick: ['joystick', 'stick'], panel: ['panel', 'module'],
 };
+/** Words with a meaning of their own are never read as a typo of another: HOSAS is not a misspelt HOTAS. */
+const vocabulary = new Set([...Object.values(categoryWords).flatMap((words) => words.split(' ')), ...Object.keys(synonyms)]);
 const filler = new Set(['the', 'a', 'for', 'and', 'with', 'hand', 'handed', 'best', 'sim', 'flight']);
 
 const plain = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
@@ -54,7 +56,7 @@ function scoreWord(entry: Entry, word: string): number {
   if (word.length > 2 && entry.all.includes(word)) return 5;
   if (synonyms[word]?.some((other) => entry.all.includes(squash(other)))) return 4;
   // A typo in the product's own name beats one in the words describing its category.
-  const typo = word.length >= 5 && !/\d/.test(word) ? entry.words.filter((candidate) => candidate.length >= 4 && nearly(word, candidate)) : [];
+  const typo = word.length >= 5 && !/\d/.test(word) && !vocabulary.has(word) ? entry.words.filter((candidate) => candidate.length >= 4 && nearly(word, candidate)) : [];
   if (typo.length) return typo.some((candidate) => entry.name.includes(candidate)) ? 3 : 2;
   return 0;
 }

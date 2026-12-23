@@ -21,6 +21,11 @@ function createCompareStore() {
     const ids = normalize((params.get('items') ?? '').split(','));
     return same(ids, own) ? null : ids;
   }
+  /** Show the comparison in the address. With nothing saved there is nothing to protect, so it simply becomes the visitor's. */
+  function open() {
+    const link = readLink();
+    if (link && !own.length) { own = link; linked = null; persist(); } else linked = link;
+  }
   function readSaved(value: string | null) {
     try { return normalize(JSON.parse(value ?? '[]')); } catch { return []; }
   }
@@ -39,15 +44,15 @@ function createCompareStore() {
   return {
     get items(): readonly string[] { return [...(linked ?? own)]; },
     /** True while showing a comparison from a link that differs from a saved one worth keeping. */
-    get fromLink() { return linked !== null && own.length > 0; },
+    get fromLink() { return linked !== null; },
     get href() { return `/compare?${new URLSearchParams({ items: (linked ?? own).join(',') })}`; },
     init() {
       if (initialized || typeof window === 'undefined') return;
       initialized = true;
       try { own = readSaved(localStorage.getItem(STORAGE_KEY)); } catch { /* Storage can be disabled. */ }
-      linked = readLink();
+      open();
       persist();
-      window.addEventListener('popstate', () => { linked = readLink(); });
+      window.addEventListener('popstate', () => { open(); });
       window.addEventListener('storage', (event) => {
         if (event.key !== STORAGE_KEY) return;
         own = readSaved(event.newValue);

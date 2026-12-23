@@ -3,7 +3,7 @@ import { wizardItem, type WizardItem } from './client-items';
 import { readContentCollections } from './fixtures/real-catalog';
 import { mountFit } from './mounts';
 import type { Region, UseCase } from './schema';
-import { normalizeWizardAnswers, PIECES, recommendLoadout, type WizardAnswers, type WizardPiece } from './wizard';
+import { normalizeWizardAnswers, picksOf, PIECES, recommendLoadout, type WizardAnswers, type WizardPiece } from './wizard';
 
 /**
  * Sweeps the wizard over the live catalog. Nothing here judges taste, so nothing here depends on prices or scores:
@@ -35,10 +35,10 @@ function check(answers: WizardAnswers, region: Region): string[] {
   const label = `${region} ${answers.platform} ${answers.useCase} ${answers.piecesNeeded.join('+')} ${answers.mountType} ${answers.budgetMax}`;
   const problems: string[] = [];
   const fail = (what: string) => problems.push(`${label}: ${what}`);
-  if (!loadout.complete && (answers.platform === 'pc' || answers.useCase === 'modern_jet')) fail('no setup at all');
+  if (!loadout.complete && (answers.platform === 'pc' || ['modern_jet', 'ga', 'airliner'].includes(answers.useCase))) fail('no setup at all');
   if (loadout.totalPrice > answers.budgetMax && loadout.overBudget === undefined) fail(`costs ${loadout.totalPrice} without saying so`);
   const covered = loadout.pieces.flatMap((piece) => piece.roles);
-  if (loadout.complete) for (const piece of answers.piecesNeeded) if (!covered.includes(piece) && !loadout.postponed?.includes(piece)) fail(`${piece} silently missing`);
+  if (loadout.complete) for (const piece of answers.piecesNeeded) if (!covered.includes(piece) && !loadout.postponed?.includes(piece) && !loadout.unavailable?.includes(piece)) fail(`${piece} silently missing`);
   if (new Set(covered).size !== covered.length) fail('two parts for one job');
   for (const piece of loadout.pieces) for (const item of piece.items) {
     const price = item.prices.find((entry) => entry.region === region);
@@ -66,6 +66,24 @@ describe('every setup the wizard suggests', () => {
       expect(problems).toEqual([]);
     }, 60_000);
   }
+
+  it('keeps its promises when a pick is pinned', () => {
+    const problems = regions.flatMap((region) => (['pc', 'xbox'] as const).flatMap((platform) => (['modern_jet', 'ga', 'space_hosas'] as const).flatMap((useCase) => [100, 250, 750].flatMap((budgetMax) => {
+      const answers = normalizeWizardAnswers({ useCase, budgetMax, platform });
+      const before = recommendLoadout(catalogs[region], answers, region);
+      return picksOf(before).flatMap((pin) => {
+        const after = recommendLoadout(catalogs[region], answers, region, { pinned: [pin] });
+        const label = `${region} ${platform} ${useCase} ${budgetMax} ${pin}`;
+        const kept = picksOf(after).some((ids) => ids.join() === pin.join());
+        return [
+          ...(kept || after.dropped.length ? [] : [`${label}: pin silently lost`]),
+          // Pinning what is already suggested asks for nothing new. A tenth is allowed: pinned parts are not swapped for a cheaper set.
+          ...(kept && after.totalPrice > before.totalPrice * 1.1 && after.totalPrice > budgetMax ? [`${label}: ${before.totalPrice} became ${after.totalPrice}`] : []),
+        ];
+      });
+    }))));
+    expect(problems).toEqual([]);
+  }, 60_000);
 
   it('can include every set that is for sale', () => {
     const styles = Object.keys(wishes) as UseCase[];

@@ -29,7 +29,7 @@ export interface CatalogItem {
   soldMainlyInBundle?: boolean;
   platform_compatibility?: Component['platform_compatibility'];
   /** Not sold as a set: the products to buy instead. The price is their sum. */
-  buyAs?: { id: string; name: string; href: string }[];
+  buyAs?: { id: string; name: string; /** Null for parts without a page of their own. */ href: string | null }[];
   /** Flying styles whose score comes from a submitted ranking; the others are estimates from the specs. */
   fitRanked: UseCase[];
   weightG?: number;
@@ -169,7 +169,7 @@ export async function loadCatalog(region: Region = 'EU', now = new Date()) {
     const partsToBuy = 'buy_as' in data && data.buy_as?.length ? data.buy_as.map((ref) => {
       const part = componentMap.get(ref) ?? bundleMap.get(ref);
       if (!part) throw new Error(`"${id}" says to buy missing item "${ref}"`);
-      return { id: ref, data: part, href: `/${componentMap.has(ref) ? 'components' : 'bundles'}/${ref}` };
+      return { id: ref, data: part, href: isListed(part) ? `/${componentMap.has(ref) ? 'components' : 'bundles'}/${ref}` : null };
     }) : null;
     const prices = partsToBuy ? sumOfParts(partsToBuy.map((part) => part.data.prices)) : data.prices;
     const addonId = members.map((member) => member.hardware?.damper_addon).find((ref): ref is string => !!ref) ?? null;

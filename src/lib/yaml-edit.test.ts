@@ -33,6 +33,11 @@ describe('YAML edits', () => {
     expect(parseYaml(appendYaml(text, ['prices'], { region: 'US', amount: 70 })).prices).toHaveLength(3);
     expect(parseYaml(appendYaml(text, ['tags'], 'new')).tags).toEqual(['new']);
   });
+  it('handles inline lists and refuses edits that would break an anchor', () => {
+    expect(parseYaml(setYaml('tags: [a, b, c]\n', ['tags', 1], undefined))).toEqual({ tags: ['a', 'c'] });
+    const shared = 'sources: &s\n- one\nmore: *s\n';
+    expect(() => setYaml(shared, ['sources'], ['two'])).toThrow(/by hand|alias/i);
+  });
   it('refuses a path that does not exist', () => {
     expect(() => setYaml(text, ['prices', 5, 'amount'], 1)).toThrow(/not found/);
   });

@@ -26,6 +26,13 @@ describe('regional offers', () => {
     expect(offers[1]).toMatchObject({ listedAmount: 100, vatEstimated: true });
   });
 
+  it('returns to the normal price once a sale has ended', () => {
+    const sale = price({ amount: 80, list_amount: 100, sale_ends: '2026-12-31' });
+    expect(resolvePrice([sale], 'EU', new Date('2026-12-31T12:00:00Z')).price).toMatchObject({ amount: 80, list_amount: 100 });
+    const after = resolvePrice([sale], 'EU', new Date('2027-01-01T12:00:00Z')).price!;
+    expect(after.amount).toBe(100);
+    expect(after.sale_ends).toBeUndefined();
+  });
   it('uses the selected offer verification date for staleness', () => {
     const result = resolvePrice([price(), price({ amount: 90, verified: '2025-01-01' })], 'EU', new Date('2026-10-01'));
     expect(result.isStale).toBe(true);

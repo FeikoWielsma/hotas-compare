@@ -270,10 +270,13 @@
           {#if loadout.basicOnly}
             <p class="over-budget"><strong>Basic, but it works.</strong> Few makers support {platforms.find(({ key }) => key === answers.platform)?.label}. On a PC the same money buys a clearly better stick.</p>
           {/if}
-          {#if loadout.postponed}
-            <p class="over-budget"><strong>Start with this.</strong> {budgetMoney(answers.budgetMax)} does not cover everything well, so this leaves the {loadout.postponed.map((piece) => label(piece).toLowerCase()).join(' and ')} for later. One good part beats several poor ones.</p>
+          {#if loadout.unavailable}
+            <p class="over-budget">No maker confirms {loadout.unavailable.map((piece) => label(piece).toLowerCase()).join(' or ')} for {platforms.find(({ key }) => key === answers.platform)?.label} with these controls, so {loadout.unavailable.length === 1 ? 'it is' : 'they are'} left out.</p>
           {/if}
-          {#if loadout.overBudget !== undefined}
+          {#if loadout.postponed}
+            <p class="over-budget"><strong>Start with this.</strong> {budgetMoney(answers.budgetMax)} does not cover everything well, so this leaves the {loadout.postponed.map((piece) => label(piece).toLowerCase()).join(' and ')} for later. One good part beats several poor ones.{#if loadout.overBudget !== undefined} It is still {money(loadout.overBudget)} over.{/if}</p>
+          {/if}
+          {#if loadout.overBudget !== undefined && !loadout.postponed}
             <p class="over-budget"><strong>{money(loadout.overBudget)} over your budget.</strong> Nothing we recommend for these controls fits {budgetMoney(answers.budgetMax)}; this is the setup to stretch for.</p>
           {/if}
           {#if editorsPick}<button class="editors" onclick={() => tab = 'curated'}><b>Editor's pick: {editorsPick.data.title}</b><span>{money(editorsPick.totalPrice!)}, chosen by hand</span></button>{/if}

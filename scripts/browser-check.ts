@@ -111,6 +111,31 @@ const journeys = [
     expect('a blank list survives a reload', /^0 of/.test(await ranked()), await ranked());
     expect('your own list is not called someone else’s', !await page.locator('.banner').isVisible());
   }),
+  () => journey('someone else’s tier list', desktop, async (page, expect) => {
+    const lists = () => page.evaluate(() => localStorage.getItem('hotas-tier-lists'));
+    await page.goto(`${base}/tiers/`); await settled(page);
+    await page.getByRole('button', { name: 'Start blank' }).click();
+    const own = await lists();
+    await page.goto(`${base}/tiers/?uc=airliner&g=sticks&r=${await page.evaluate(() => '')}`); await settled(page);
+    if (await page.locator('.banner').isVisible()) {
+      await page.getByRole('button', { name: 'Reset to site scores' }).click();
+      await page.getByRole('button', { name: 'Undo' }).click();
+      expect('undo gives your own list back', await lists() === own, await lists());
+      expect('and returns to theirs', await page.locator('.banner').isVisible());
+    } else problems.push('someone else’s tier list: link not recognised');
+  }),
+  () => journey('first comparison from a link', desktop, async (page, expect) => {
+    await page.goto(`${base}/compare/?items=${A},${B}`); await settled(page);
+    await page.goto(base); await settled(page);
+    expect('is kept', /2 of 4/.test(await page.locator('.compare-tray').innerText()));
+  }),
+  () => journey('catalog data unavailable', desktop, async (page, expect) => {
+    await page.route('**/api/cards.json', (route) => route.abort());
+    await page.goto(base); await settled(page);
+    expect('says so and offers a retry', await page.getByRole('button', { name: 'Try again' }).isVisible());
+    await page.unroute('**/api/cards.json'); await page.getByRole('button', { name: 'Try again' }).click(); await settled(page); await page.waitForTimeout(200);
+    expect('retry works', !await page.locator('.failed').isVisible());
+  }),
   () => journey('header search', desktop, async (page, expect) => {
     await page.goto(`${base}/brands/`); await settled(page); await page.keyboard.press('Control+K');
     for (const [query, wanted] of [['t16000', /T\.?16000M/i], ['cessna yoke', /yoke|alpha/i], ['winwing', /./]] as const) {
