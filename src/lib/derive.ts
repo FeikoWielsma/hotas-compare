@@ -4,7 +4,6 @@ import type {
   Price,
   Region,
   UseCase,
-  MountStandard,
 } from './schema';
 
 export interface ControlsSummary {
@@ -163,7 +162,8 @@ export interface DerivedComponentStats {
 export function deriveComponentStats(component: Component): DerivedComponentStats {
   const summary = deriveControlsSummary(component.controls);
   const hardwareAxesCount = component.hardware?.axes?.length ?? 0;
-  const totalAxes = component.hardware?.axis_count ?? Math.max(hardwareAxesCount, summary.estimatedAxesCount);
+  // The maker's total counts axes nobody has itemised, but never hides ones that are.
+  const totalAxes = Math.max(component.hardware?.axis_count ?? 0, hardwareAxesCount, component.hardware?.axis_count === undefined ? summary.estimatedAxesCount : 0);
 
   return {
     controlsSummary: summary,
@@ -174,24 +174,45 @@ export function deriveComponentStats(component: Component): DerivedComponentStat
 /** Standard VAT rates used to estimate a comparable price when a store lists EU/UK prices ex VAT. EU uses the Dutch rate. */
 export const VAT_RATES: Partial<Record<Region, number>> = { EU: 0.21, UK: 0.2 };
 
+/** The price fields every calculation needs; pages that never link to a store are not sent its address. */
+export type PriceLike = Omit<Price, 'url' | 'history'> & Partial<Pick<Price, 'url' | 'history'>>;
+
 /** A price as shown to visitors: ex-VAT EU/UK listings get VAT added so they compare fairly with incl-VAT listings. */
-export interface DisplayPrice extends Price {
+export interface DisplayPrice extends PriceLike {
   vatEstimated: boolean;
   /** The amount the store actually lists, before any VAT estimate. */
   listedAmount: number;
 }
 
-export function displayPrice(price: Price): DisplayPrice {
+export function displayPrice(price: PriceLike): DisplayPrice {
   const rate = VAT_RATES[price.region];
   if (price.incl_vat || rate == null) return { ...price, vatEstimated: false, listedAmount: price.amount };
-  return { ...price, amount: Math.round(price.amount * (1 + rate) * 100) / 100, incl_vat: true, vatEstimated: true, listedAmount: price.amount };
+  const withVat = (amount: number) => Math.round(amount * (1 + rate) * 100) / 100;
+  return { ...price, amount: withVat(price.amount), ...(price.list_amount ? { list_amount: withVat(price.list_amount) } : {}), incl_vat: true, vatEstimated: true, listedAmount: price.amount };
 }
 
-export function regionalPrices(prices: Price[], region: Region): DisplayPrice[] {
+export function regionalPrices(prices: PriceLike[], region: Region): DisplayPrice[] {
   return prices.filter(price => price.region === region).map(displayPrice).sort((a, b) => a.amount - b.amount);
 }
 
-export function priceOfferLabel(price: Price): string {
+/** What a set that no store sells costs when its parts are bought separately; a region is left out when a part has no price there. */
+export function sumOfParts(parts: PriceLike[][]): Price[] {
+  return (['EU', 'UK', 'US'] as const).flatMap((region) => {
+    const offers = parts.map((prices) => regionalPrices(prices, region)[0]);
+    if (!offers.length || offers.some((offer) => !offer)) return [];
+    const total = (amount: (offer: DisplayPrice) => number) => Math.round(offers.reduce((sum, offer) => sum + amount(offer), 0) * 100) / 100;
+    const amount = total((offer) => offer.amount), normal = total((offer) => offer.list_amount ?? offer.amount);
+    const worst = availabilityOrder.find((state) => offers.some((offer) => offer.availability === state));
+    return [{
+      kind: 'official' as const, region, currency: offers[0].currency, amount, incl_vat: offers[0].incl_vat, store: 'parts bought separately', url: '#buy-as',
+      verified: offers.map((offer) => offer.verified).sort()[0], source: 'manual' as const,
+      ...(normal > amount ? { list_amount: normal } : {}), ...(worst ? { availability: worst } : {}),
+    }];
+  });
+}
+const availabilityOrder = ['end_of_life', 'out_of_stock', 'preorder', 'in_stock'] as const;
+
+export function priceOfferLabel(price: PriceLike): string {
   const amount = new Intl.NumberFormat('en', { style: 'currency', currency: price.currency }).format(price.amount);
   return price.kind === 'street' ? `${amount} street · ${price.store}` : `${amount} official · ${price.store}`;
 }
@@ -209,7 +230,7 @@ export interface ResolvedPrice {
 }
 
 export function resolvePrice(
-  prices: Price[] = [],
+  prices: PriceLike[] = [],
   targetRegion: Region = 'EU',
   referenceDate: Date = new Date()
 ): ResolvedPrice {
@@ -231,66 +252,6 @@ export function resolvePrice(
     isStale,
     daysOld,
     formatted,
-  };
-}
-
-export interface CompatibilityResult {
-  compatible: boolean;
-  reason: string;
-}
-
-export function checkMountCompatibility(
-  base: Component,
-  grip: Component,
-  standardsMap: Map<string, MountStandard> = new Map()
-): CompatibilityResult {
-  if (base.category !== 'base' && base.category !== 'stick_fixed') {
-    return {
-      compatible: false,
-      reason: `First item "${base.name}" is not a joystick base.`,
-    };
-  }
-
-  if (grip.category !== 'grip') {
-    return {
-      compatible: false,
-      reason: `Second item "${grip.name}" is not a grip.`,
-    };
-  }
-
-  const gripProvides = grip.mount?.provides;
-  const baseAccepts = base.mount?.accepts ?? [];
-
-  if (!gripProvides) {
-    return {
-      compatible: false,
-      reason: `Grip "${grip.name}" does not specify a mount standard.`,
-    };
-  }
-
-  if (baseAccepts.includes(gripProvides)) {
-    return {
-      compatible: true,
-      reason: `Direct mechanical and electrical compatibility via "${gripProvides}".`,
-    };
-  }
-
-  // Check if standard has known interoperability in standardsMap
-  const standard = standardsMap.get(gripProvides);
-  if (standard) {
-    for (const compatibleStd of standard.compatible_with) {
-      if (baseAccepts.includes(compatibleStd)) {
-        return {
-          compatible: true,
-          reason: `Compatible via standard bridge (${gripProvides} -> ${compatibleStd}).`,
-        };
-      }
-    }
-  }
-
-  return {
-    compatible: false,
-    reason: `Base accepts [${baseAccepts.join(', ')}] but grip provides "${gripProvides}". Adapter or different mount needed.`,
   };
 }
 

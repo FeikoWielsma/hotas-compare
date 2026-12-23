@@ -1,11 +1,11 @@
 import { isListed } from './visibility';
-import { checkMountCompatibility } from './derive';
+import { mountFit, mountsOnBase, sameJob } from './mounts';
 import { isSuperseded, resolveSuccessor } from './successors';
 import { isYokeHandle } from './yoke-parts';
-import type { Bundle, Component, MountStandard, ReviewTag, UpgradePath } from './schema';
+import type { Bundle, Component, ReviewTag, UpgradePath } from './schema';
 
-export interface LinkedItem { id: string; name: string; href: string; reviewTag: ReviewTag | null }
-export interface ResolvedUpgrade extends Omit<LinkedItem, 'href'> { href: string | null; note: string; source?: string }
+export interface LinkedItem { id: string; name: string; href: string; reviewTag: ReviewTag | null; /** Fits, but its maker warns that some functions do not work. */ limited?: true }
+export interface ResolvedUpgrade extends Omit<LinkedItem, 'href' | 'limited'> { href: string | null; note: string; source?: string }
 
 const latestTag = (data: Component | Bundle): ReviewTag | null =>
   [...data.external_reviews].sort((a, b) => b.date.localeCompare(a.date))[0]?.tag ?? null;
@@ -25,26 +25,19 @@ export function resolveUpgradePaths(
   });
 }
 
-/** Grips and yoke handles that need a base; a desk-mounted yoke is complete on its own. */
-const mountsOnBase = (item: Component) => (item.category === 'grip' && !!item.mount?.provides) || isYokeHandle(item);
-
 const tagOrder: Record<string, number> = { recommended: 0, mixed: 2, neutral: 2, avoid: 3 };
 
-/** Grips that fit a base, or bases that fit a grip, via documented mount standards. Recommended first. */
+/** Grips that fit a base, or bases that fit a grip, according to their makers. Recommended first. */
 export function compatibleParts(
-  item: Component, components: Map<string, Component>, standards: Map<string, MountStandard>,
+  ownId: string, item: Component, components: Map<string, Component>,
 ): { kind: 'grips' | 'handles' | 'bases' | 'yoke_bases'; items: LinkedItem[] } | null {
-  const isBase = item.category === 'base' && (item.mount?.accepts?.length ?? 0) > 0;
+  const isBase = (item.mount?.accepts?.length ?? 0) > 0;
   const isGrip = mountsOnBase(item);
   if (!isBase && !isGrip) return null;
-  // checkMountCompatibility only knows sticks, so compare yoke handles' mounts directly.
-  const fits = (base: Component, handle: Component) => handle.category === 'grip'
-    ? checkMountCompatibility(base, handle, standards).compatible
-    : !!handle.mount?.provides && (base.mount?.accepts ?? []).includes(handle.mount.provides);
-  const items = [...components].filter(([, other]) => isListed(other) && other.status !== 'discontinued' && (isBase
-    ? mountsOnBase(other) && fits(item, other)
-    : other.category === 'base' && fits(other, item)))
-    .map(([id, data]) => ({ id, name: data.name, href: `/components/${id}`, reviewTag: latestTag(data) }))
-    .sort((a, b) => (tagOrder[a.reviewTag ?? ''] ?? 1) - (tagOrder[b.reviewTag ?? ''] ?? 1) || a.name.localeCompare(b.name));
+  const items = [...components].filter(([otherId, other]) => isListed(other) && other.status !== 'discontinued' && sameJob(item, other) && (isBase
+    ? mountsOnBase(other) && mountFit(item.mount, other.mount, otherId)
+    : (other.mount?.accepts?.length ?? 0) > 0 && mountFit(other.mount, item.mount, ownId)))
+    .map(([id, data]) => ({ id, name: data.name, href: `/components/${id}`, reviewTag: latestTag(data), ...((isBase ? mountFit(item.mount, data.mount, id) : mountFit(data.mount, item.mount, ownId)) === 'limited' ? { limited: true as const } : {}) }))
+    .sort((a, b) => Number(!!a.limited) - Number(!!b.limited) || (tagOrder[a.reviewTag ?? ''] ?? 1) - (tagOrder[b.reviewTag ?? ''] ?? 1) || a.name.localeCompare(b.name));
   return { kind: isBase ? (items.every(({ id }) => components.get(id)?.category === 'yoke') && items.length ? 'handles' : 'grips') : isYokeHandle(item) ? 'yoke_bases' : 'bases', items };
 }

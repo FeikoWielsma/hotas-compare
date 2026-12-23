@@ -4,7 +4,8 @@ import type { BudgetTier, Currency, Region, Setup, UseCase } from './schema';
 import { isTiller, toFitScore } from './fit-groups';
 import { humanize } from './labels';
 import { isSuperseded } from './successors';
-import { isYokeHandle } from './yoke-parts';
+import { mountFit, sameJob, type MountPart } from './mounts';
+import type { Platform } from './platforms';
 
 export const PIECES = ['stick', 'second_stick', 'throttle', 'collective', 'pedals', 'yoke', 'quadrant'] as const;
 export type WizardPiece = typeof PIECES[number];
@@ -15,6 +16,8 @@ export interface WizardAnswers {
   budgetMax: number;
   mountType: 'desk' | 'clamp' | 'chair_pit';
   needsTwist: boolean;
+  /** Where it has to work. On a console, only hardware its maker lists as supported there is offered. */
+  platform: Platform;
   /** Pedals already owned are kept, without charging them to the new-hardware budget. */
   hasExistingPedals?: boolean;
 }
@@ -55,6 +58,10 @@ export interface WizardLoadout {
   dropped: DroppedPick[];
   /** Set when nothing acceptable fits the budget: the cheapest recommended setup, and by how much it exceeds it. */
   overBudget?: number;
+  /** Console only: the setup works, but is made of entry-level parts we do not recommend where there is a choice. */
+  basicOnly?: true;
+  /** Controls left for later because the budget only covers part of the wish list. */
+  postponed?: WizardPiece[];
 }
 const currencies: Record<Region, Currency> = { EU: 'EUR', UK: 'GBP', US: 'USD' };
 const disciplines: UseCase[] = ['modern_jet', 'space_hosas', 'space_hotas', 'heli', 'ga', 'airliner', 'ww2'];
@@ -67,12 +74,14 @@ export function defaultPieces(useCase: UseCase): WizardPiece[] {
 }
 export function normalizeWizardAnswers(value: Partial<WizardAnswers> = {}): WizardAnswers {
   const useCase = disciplines.includes(value.useCase!) ? value.useCase! : 'modern_jet';
-  const piecesNeeded = value.piecesNeeded ? PIECES.filter((piece) => value.piecesNeeded!.includes(piece)) : defaultPieces(useCase);
+  // Pedals you already own are never bought again, whichever flying style adds them by default.
+  const piecesNeeded = PIECES.filter((piece) => (value.piecesNeeded ?? defaultPieces(useCase)).includes(piece) && !(piece === 'pedals' && value.hasExistingPedals));
   return {
     useCase, piecesNeeded,
     targetSim: value.targetSim?.trim().slice(0, 80) || undefined,
     budgetMax: Number.isFinite(value.budgetMax) && value.budgetMax! > 0 ? Math.min(value.budgetMax!, 100000) : 750,
     mountType: value.mountType === 'clamp' || value.mountType === 'chair_pit' ? value.mountType : 'desk',
+    platform: value.platform === 'xbox' || value.platform === 'ps5' ? value.platform : 'pc',
     needsTwist: !value.hasExistingPedals && !piecesNeeded.includes('pedals') && (piecesNeeded.includes('stick') || piecesNeeded.includes('second_stick')),
     ...(value.hasExistingPedals ? { hasExistingPedals: true } : {}),
   };
@@ -94,6 +103,7 @@ export function picksOf(loadout: Pick<WizardLoadout, 'pieces'>): WizardPick[] {
 export function serializeWizardState(answers: WizardAnswers, pinned: WizardPick[] = []): string {
   const a = normalizeWizardAnswers(answers);
   const params = new URLSearchParams({ useCase: a.useCase, piecesNeeded: a.piecesNeeded.join(','), budgetMax: String(a.budgetMax), mountType: a.mountType, needsTwist: String(a.needsTwist) });
+  if (a.platform !== 'pc') params.set('platform', a.platform);
   if (a.targetSim) params.set('targetSim', a.targetSim);
   if (a.hasExistingPedals) params.set('hasExistingPedals', 'true');
   if (pinned.length) params.set('pinned', serializePicks(pinned));
@@ -103,7 +113,7 @@ export function deserializeWizardState(searchParams: URLSearchParams | string): 
   const p = typeof searchParams === 'string' ? new URLSearchParams(searchParams) : searchParams;
   return normalizeWizardAnswers({ useCase: p.get('useCase') as UseCase, targetSim: p.get('targetSim') ?? undefined,
     piecesNeeded: p.has('piecesNeeded') ? p.get('piecesNeeded')!.split(',') as WizardPiece[] : undefined,
-    budgetMax: Number(p.get('budgetMax')), mountType: p.get('mountType') as WizardAnswers['mountType'], hasExistingPedals: p.get('hasExistingPedals') === 'true' });
+    budgetMax: Number(p.get('budgetMax')), mountType: p.get('mountType') as WizardAnswers['mountType'], platform: p.get('platform') as Platform, hasExistingPedals: p.get('hasExistingPedals') === 'true' });
 }
 /** Slider range per currency: an entry-level single stick up to a full high-end cockpit. */
 export const BUDGET_RANGES: Record<Currency, { min: number; max: number }> = {
@@ -130,6 +140,7 @@ export function nearestBudgetStop(stops: number[], budget: number): number {
 export function budgetTier(budget: number): BudgetTier {
   return budget <= 350 ? 'budget' : budget <= 750 ? 'mid' : budget <= 1500 ? 'high_end' : 'enthusiast';
 }
+const availabilityOf = (item: WizardItem, region: Region) => resolvePrice(item.prices, region).price?.availability;
 function priceOf(item: WizardItem, region: Region): number | undefined {
   const price = resolvePrice(item.prices, region).price;
   return price?.currency === currencies[region] ? price.amount : undefined;
@@ -231,9 +242,10 @@ const isLastResort = (item: WizardItem, useCase: UseCase) => item.budgetGear ===
 const LIMITED_FIT = 2;
 /** Unreviewed hardware must be clearly better than a reviewed alternative before it is recommended. */
 const REVIEWS_PENDING_PENALTY = 12;
+/** Something you can have now beats an equal you have to wait for; a clearly better one still wins. */
+const NOT_IN_STOCK_PENALTY = 6;
 const NO_STICK: WizardItem['category'][] = ['throttle', 'pedals', 'quadrant', 'module', 'base'];
-/** Per-item warnings; the wizard groups these by count instead of repeating them. */
-export const DRAFT_SPECS_WARNING = 'Draft specifications: verify before buying.';
+/** Per-item warning; the wizard groups it by count instead of repeating it. */
 export const STALE_PRICE_WARNING = 'Regional price is over 90 days old.';
 /** Only the stick's twist replaces pedals; a throttle's Z axis or rudder rocker earns no yaw bonus. */
 const TWIST_BONUS = 12;
@@ -273,7 +285,6 @@ function qualityOf(item: WizardItem, answers: WizardAnswers) {
     score += 6; explanations.push('+ Rudder and toe-brake axes support taildragger ground handling');
   }
   if (item.reviewsPending) warnings.push(`${item.name} has no published reviews yet: treat it as a tentative pick.`);
-  if (item.verification !== 'verified') warnings.push(DRAFT_SPECS_WARNING);
   return { score, explanations, warnings };
 }
 /**
@@ -297,32 +308,45 @@ export function scoreWizardItem(item: WizardItem, answers: WizardAnswers, region
     score += 5 * (1 - price / answers.budgetMax);
     explanations.push('+ Regional price fits within the total budget; package cost checked separately');
   }
+  const availability = availabilityOf(item, region);
+  if (availability === 'preorder' || availability === 'out_of_stock') {
+    score -= NOT_IN_STOCK_PENALTY;
+    warnings.push(`${item.name} was ${availability === 'preorder' ? 'pre-order only' : 'out of stock'} when we last checked the ${region} store.`);
+  }
   if (resolvePrice(item.prices, region).isStale) warnings.push(STALE_PRICE_WARNING);
   return { score, explanations, warnings };
 }
 
-/** Grips and yoke handles that mount onto a base; never a complete control on their own. */
-function needsBase(item: WizardItem) {
-  return item.category === 'grip' || isYokeHandle(item);
+/** Does nothing until it is plugged into something else, so it is only ever offered together with that. */
+const needsBase = (item: WizardItem) => item.item_type === 'component' && item.category !== 'base' && (!!item.needsHost || !!item.mount?.provides);
+/** Works on the chosen platform by itself, or together with another product (checked once the setup is complete). */
+const supports = (item: WizardItem, platform: Platform) => platform === 'pc' ? item.platform_compatibility?.pc !== 'unsupported' : item.platform_compatibility?.[platform] === 'supported';
+const consoleCondition = (item: WizardItem, platform: Platform) => platform === 'pc' ? undefined : item.platform_compatibility?.[`${platform}_requires`];
+/** Every part that only works on this console through another product has that product in the setup. */
+function conditionsMet(pieces: RecommendedPiece[], platform: Platform) {
+  const owned = pieces.flatMap((piece) => piece.items.flatMap((item) => [item.id, ...item.componentIds]));
+  return pieces.every((piece) => piece.items.every((item) => consoleCondition(item, platform)?.any_of.some((id) => owned.includes(id)) ?? true));
 }
 /** Only complete sticks (fixed, SKU bundles, or direct-compatible base + grip pairs) enter the search. */
 function candidates(items: WizardItem[], answers: WizardAnswers, region: Region): RecommendedPiece[] {
   const map = new Map(items.map((item) => [item.id, item]));
   // Parts only sold inside a bundle cannot be bought on their own; the bundle is offered instead.
   // On a desk setup, surface-sitting controls marked mount_only cannot sit loose on the desktop.
-  const buyable = items.filter((item) => item.status === 'current' && item.soldStandalone !== false && !isTiller(item.name) && (answers.mountType !== 'desk' || needsBase(item) || item.placement !== 'mount_only'));
+  const buyable = items.filter((item) => item.status === 'current' && item.soldStandalone !== false && !item.buyAs && !isTiller(item.name)
+    && supports(item, answers.platform) && availabilityOf(item, region) !== 'end_of_life' && (answers.mountType !== 'desk' || needsBase(item) || item.placement !== 'mount_only'));
   const groups = buyable.filter((item) => !['base', 'module'].includes(item.category) && !needsBase(item)).map((item) => [item]);
   for (const base of buyable.filter((item) => item.category === 'base')) {
     for (const handle of buyable.filter(needsBase)) {
-      if (handle.mount?.provides && base.mount?.accepts?.includes(handle.mount.provides)) groups.push([base, handle]);
+      if (sameJob(base as MountPart, handle as MountPart) && mountFit(base.mount, handle.mount, handle.id) === 'full') groups.push([base, handle]);
     }
   }
   const result: RecommendedPiece[] = [];
   for (const group of groups) {
     if (group.some((item) => priceOf(item, region) === undefined)) continue;
-    const leaves = group.flatMap((item) => item.item_type === 'bundle' ? item.componentIds.map((id) => map.get(id)) : [item]);
-    if (leaves.some((item) => !item || item.status !== 'current')) continue;
-    const members = leaves as WizardItem[];
+    // Hidden parts (panels, controller boards) are in the box but not in the visitor's catalog; they fill no role here.
+    const members = group.flatMap((item) => item.item_type === 'bundle' ? item.componentIds.flatMap((id) => map.get(id) ?? []) : [item]);
+    // A set can stay on sale after one of its parts stops being sold separately.
+    if (!members.length || members.some(isSuperseded)) continue;
     const surfaceMembers = members.filter((item) => !needsBase(item) && item.category !== 'module');
     if (
       answers.mountType === 'desk'
@@ -331,18 +355,20 @@ function candidates(items: WizardItem[], answers: WizardAnswers, region: Region)
     ) continue;
     const grips = members.filter((item) => item.category === 'grip');
     const bases = members.filter((item) => item.category === 'base');
-    if (members.filter(needsBase).length !== bases.length) continue;
+    // The maker sells a set complete; only pairs put together here need every base to have its grip.
+    if (group.length === 2 && members.filter(needsBase).length !== bases.length) continue;
     // Bundles declare assembled compatibility; separate pairs require a direct mount match above.
     // A collective lever turns the grips on that base into collective heads rather than sticks.
     const collective = members.some(isCollective);
     const sticks = collective ? [] : [...members.filter((item) => item.category === 'stick_fixed'), ...grips];
-    const otherRoles = members.flatMap((item): WizardPiece[] => ['throttle', 'pedals', 'yoke', 'quadrant'].includes(item.category) ? [item.category as WizardPiece] : []);
+    const otherRoles = [...new Set(members.flatMap((item): WizardPiece[] => item.includesThrottle ? answers.piecesNeeded.includes('throttle') ? ['throttle'] : [] : ['throttle', 'pedals', 'yoke', 'quadrant'].includes(item.category) ? [item.category as WizardPiece] : []))];
     if (collective) otherRoles.push('collective');
     const primary = members.filter((item) => ['stick_fixed', 'grip', 'yoke'].includes(item.category) && !collective);
-    if (new Set(otherRoles).size !== otherRoles.length || sticks.length > 2) continue;
+    if (sticks.length > 2) continue;
     const assignments: WizardPiece[][] = sticks.length === 0 ? [[]] : sticks.length === 1 ? [['stick'], ['second_stick']] : [['stick', 'second_stick'], ['second_stick', 'stick']];
     for (const assignment of assignments) {
       if (assignment.some((role, index) => {
+        if (role === 'stick' && sticks[index].offHand) return true;
         const hands = sticks[index].handedness;
         return hands.length > 0 && !hands.includes('ambi') && !hands.includes(role === 'stick' ? 'right' : 'left');
       })) continue;
@@ -357,7 +383,7 @@ function candidates(items: WizardItem[], answers: WizardAnswers, region: Region)
         if (!roles.length || roles.some((role) => !answers.piecesNeeded.includes(role))) continue;
         result.push({ items: group, roles, price: group.reduce((sum, item) => sum + priceOf(item, region)!, 0), score,
           value: score * (roles.length - standIns.length) + standIns.reduce((sum, standIn) => sum + Math.min(score, STAND_IN_CREDIT) - standIn.penalty, 0), standIns: standIns.map((standIn) => standIn.role),
-          explanations: [...new Set(scores.flatMap((item) => item.explanations)), ...(group.length === 2 ? [`+ Base and ${group[1].category === 'yoke' ? 'yoke handle' : 'grip'} share a direct mount standard`] : []),
+          explanations: [...new Set(scores.flatMap((item) => item.explanations)), ...(group.length === 2 ? [`+ Base and ${group[1].category === 'yoke' ? 'yoke handle' : 'grip'} fit together directly`] : []),
             ...(roles.includes('second_stick') ? ['+ Left-hand or ambidextrous control supplies the second stick'] : []),
             ...(collective ? ['+ Dedicated collective with a long, friction-held stroke'] : []),
             ...standIns.map((standIn) => `+ ${standIn.note}`)],
@@ -411,7 +437,7 @@ function search(options: RecommendedPiece[], answers: WizardAnswers, seed: Recom
     states = [...new Set([...quality, ...cheap])];
     if (!states.length) break;
   }
-  const complete = states.filter((state) => answers.piecesNeeded.length > 0 && answers.piecesNeeded.every((role) => state.roles.includes(role)));
+  const complete = states.filter((state) => conditionsMet(state.pieces, answers.platform) && answers.piecesNeeded.length > 0 && answers.piecesNeeded.every((role) => state.roles.includes(role)));
   if (!complete.length) return undefined;
   if (cheapest) return preferBundles(complete.sort((a, b) => a.price - b.price || b.score - a.score)[0], options);
   // Among equally scored setups, keep the one sharing most picks with the current result, then the cheapest.
@@ -447,6 +473,11 @@ function pickMismatch(ids: WizardPick, items: WizardItem[], answers: WizardAnswe
   if (answers.mountType === 'desk' && !offered({ ...answers, needsTwist: false })) return 'Requires a desk mount or cockpit rig and cannot sit loose on a desk.';
   return 'Has no twist axis, and without pedals the stick must now provide yaw.';
 }
+/** A setup this close over the budget is shown whole rather than cut down. */
+const STRETCH = 1.15;
+/** What waits first when money is short: pedals, then the second hand. */
+const LATER: WizardPiece[] = ['pedals', 'quadrant', 'collective', 'throttle', 'second_stick'];
+const mountWarning = (answers: WizardAnswers) => answers.mountType === 'desk' ? 'Desktop stability and included base plates need checking against manufacturer specifications.' : 'Mount hardware, brackets and cockpit compatibility need checking; mount costs are not included.';
 /** Over budget, setups up to this multiple of the cheapest acceptable setup's price compete on score. */
 const OVER_BUDGET_TOLERANCE = 1.1;
 /** Every way to take one role variant per pin without two pins sharing a role or hardware. */
@@ -469,7 +500,13 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
   // Bundles average their members' fit, so check each member: a pack must not slip in rejected pedals.
   const rejected = (item: WizardItem): boolean => isLastResort(item, answers.useCase) || item.componentIds.some((id) => { const member = map.get(id); return !!member && rejected(member); });
   const limited = (item: WizardItem): boolean => toFitScore(item.use_case_fit[answers.useCase]) <= LIMITED_FIT || item.componentIds.some((id) => { const member = map.get(id); return !!member && limited(member); });
-  const options = candidates(items, answers, region).filter((option) => !option.items.some(rejected));
+  const everything = candidates(items, answers, region);
+  let options = everything.filter((option) => !option.items.some(rejected));
+  // Few makers support consoles. Where nothing we would normally recommend exists, basic gear that does work
+  // beats an empty page; it is shown with that said.
+  const unlimited = { ...answers, budgetMax: Infinity };
+  const basicOnly = answers.platform !== 'pc' && !search(options, unlimited, []) && !!search(everything, unlimited, []);
+  if (basicOnly) options = everything;
   const dropped: DroppedPick[] = [];
   const drop = (ids: WizardPick, reason: string) => dropped.push({ ids, reason, items: ids.flatMap((id) => map.get(id) ? [map.get(id)!] : []) });
   // A pin fixes the hardware, not its roles: each pin keeps every role variant (e.g. a yoke with or without
@@ -501,6 +538,19 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
       drop(idsOf(pin[0]), pin[0].price > answers.budgetMax ? 'Over the new budget on its own.' : 'Does not fit the new budget alongside your other controls.');
     }
   }
+  // A budget that cannot cover everything buys the main control now and leaves the rest for later, which every
+  // buying guide we checked prefers over three poor parts or a total far over budget.
+  const affordable = { ...answers, budgetMax: answers.budgetMax * STRETCH };
+  if (!best && !pins.length && !search(options, affordable, [], prefer) && search(options, { ...answers, budgetMax: Infinity }, [], prefer)) {
+    const main = answers.piecesNeeded.find((piece) => piece === 'yoke') ?? answers.piecesNeeded[0];
+    const optional = LATER.filter((piece) => piece !== main && answers.piecesNeeded.includes(piece));
+    for (let cut = 1; cut <= optional.length && !best; cut++) {
+      const postponed = optional.slice(0, cut);
+      const partial = normalizeWizardAnswers({ ...answers, piecesNeeded: answers.piecesNeeded.filter((piece) => !postponed.includes(piece)) });
+      const found = search(candidates(items, partial, region).filter((option) => basicOnly || !option.items.some(limited)), partial, [], prefer);
+      if (found) { const loadout = makeLoadout(found.pieces, region, true, dropped); loadout.postponed = postponed; if (basicOnly) loadout.basicOnly = true; loadout.warnings.push(mountWarning(answers)); return loadout; }
+    }
+  }
   // Rather than an empty result or rejected hardware, show the cheapest recommended setup over budget. A buyer who
   // has to stretch anyway is not steered to last-resort hardware while a setup without it exists, and a clearly
   // better setup costing only a little more than the cheapest one wins.
@@ -519,8 +569,10 @@ export function recommendLoadout(items: WizardItem[], input: WizardAnswers, regi
   }
   const loadout = makeLoadout(best?.pieces ?? [], region, !!best, dropped);
   if (overBudget !== undefined) loadout.overBudget = overBudget;
-  loadout.warnings.push(answers.mountType === 'desk' ? 'Desktop stability and included base plates need checking against manufacturer specifications.' : 'Mount hardware, brackets and cockpit compatibility need checking; mount costs are not included.');
-  if (!best) loadout.warnings.unshift('No complete loadout meets these pieces, yaw requirements and regional budget. Increase the budget or revise your controls.');
+  loadout.warnings.push(mountWarning(answers));
+  if (best && basicOnly) loadout.basicOnly = true;
+  if (!best && answers.platform !== 'pc') loadout.warnings.unshift(`No setup with these controls is confirmed to work on ${answers.platform === 'xbox' ? 'Xbox' : 'PS5'} by its makers.`);
+  else if (!best) loadout.warnings.unshift('No complete loadout meets these pieces, yaw requirements and regional budget. Increase the budget or revise your controls.');
   return loadout;
 }
 export function matchCuratedSetups(setups: WizardSetup[], items: WizardItem[], input: WizardAnswers, region: Region) {
@@ -529,7 +581,7 @@ export function matchCuratedSetups(setups: WizardSetup[], items: WizardItem[], i
   return setups.filter((setup) => setup.data.use_case === answers.useCase && setup.data.budget_tier === budgetTier(answers.budgetMax))
     .filter((setup) => setup.data.items.every((ref) => {
       const item = map.get(ref.id);
-      return !item || (!isSuperseded(item) && item.componentIds.every((id) => {
+      return !item || (!isSuperseded(item) && supports(item, answers.platform) && item.componentIds.every((id) => {
         const member = map.get(id);
         return !member || !isSuperseded(member);
       }));
@@ -538,11 +590,10 @@ export function matchCuratedSetups(setups: WizardSetup[], items: WizardItem[], i
     const unknownPrice = included.some(({ item }) => !item || priceOf(item, region) === undefined);
     const totalPrice = unknownPrice ? null : Math.round(included.reduce((sum, { item }) => sum + priceOf(item!, region)!, 0) * 100) / 100;
     const members = included.flatMap(({ item }) => !item ? [] : item.item_type === 'bundle' ? item.componentIds.flatMap((id) => map.get(id) ? [map.get(id)!] : []) : [item]);
-    const bases = members.filter((item) => item.category === 'base').length;
-    const grips = members.filter((item) => item.category === 'grip').length;
     const surfaceMembers = members.filter((item) => !needsBase(item) && item.category !== 'module');
     const warnings: string[] = [];
-    if (bases !== grips) warnings.push('This reference includes an unpaired base or grip. Additional compatible hardware is required and is not included in the listed total.');
+    const loose = included.flatMap(({ item }) => item ? [item] : []).filter((item) => needsBase(item) && !members.some((base) => mountFit(base.mount, item.mount, item.id)));
+    if (loose.length) warnings.push(`${loose.map((item) => item.name).join(', ')} needs a base that is not part of this setup.`);
     if (
       answers.mountType === 'desk'
       && (included.some(({ item }) => item && !needsBase(item) && item.placement === 'mount_only')
