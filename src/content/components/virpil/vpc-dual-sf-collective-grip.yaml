@@ -11,7 +11,7 @@ platform_compatibility:
 status: current
 handedness: n/a
 mount:
-  provides: virpil-rotor-grip
+  provides: virpil-grip
   accepts: []
 placement: mount_only
 controls:
@@ -86,28 +86,34 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 269.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/vpc-dual-sf-collective-grip.html
-  verified: '2026-10-20'
-  source: manual
+  amount: 319.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/dual-sf-collective-grip
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
-  amount: 289.95
+  amount: 279.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/vpc-dual-sf-collective-grip.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/dual-sf-collective-grip
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 289.95
+      verified: '2026-10-21'
+  availability: in_stock
 - region: US
   currency: USD
   amount: 319.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/vpc-dual-sf-collective-grip.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/dual-sf-collective-grip
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/vpc-dual-sf-collective-grip.html
@@ -116,3 +122,8 @@ images:
 - file: /images/virpil/vpc-dual-sf-collective-grip.jpg
   source: https://virpil-controls.eu/vpc-dual-sf-collective-grip.html
   caption: VPC Dual-SF Collective Grip
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

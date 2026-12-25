@@ -12,24 +12,31 @@ prices:
   incl_vat: true
   store: logitechg.com
   url: https://www.logitechg.com/de-de/shop/p/x52-pro-space-flight-simulator-controller
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  availability: out_of_stock
 - region: UK
   currency: GBP
   amount: 199.99
   incl_vat: true
   store: logitechg.com
   url: https://www.logitechg.com/en-gb/shop/p/x52-pro-space-flight-simulator-controller
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  availability: out_of_stock
 - region: US
   currency: USD
-  amount: 199.99
+  amount: 139.99
   incl_vat: false
   store: logitechg.com
   url: https://www.logitechg.com/en-us/shop/p/x52-pro-space-flight-simulator-controller.945-000022
-  verified: '2026-10-21'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 199.99
+    verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 229.99
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=895s

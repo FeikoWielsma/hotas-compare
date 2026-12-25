@@ -54,7 +54,7 @@ images:
   caption: Sol-R 3 AVA Add-On Grip
 handedness: ambi
 mount:
-  provides: tm-din5
+  provides: tm-sol-r
   accepts: []
 placement: mount_only
 controls:
@@ -123,3 +123,8 @@ controls_evidence:
     Twist plus ministick X/Y provide three analog axes. Includes two STAR cams for AVA; resistance/damping
     belong to the base. English PDF printed pages 7, 8 and 13 provide diagrams.
 software: T.A.R.G.E.T. when used with compatible base
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -1,9 +1,11 @@
-import { fitCap } from './fit-baseline';
+import { fitCap, TWIST_AXIS } from './fit-baseline';
 import { isListed } from './visibility';
 import { resolveSuccessor } from './successors';
-import { deriveComponentStats, deriveControlsSummary, resolvePrice } from './derive';
+import { deriveComponentStats, deriveControlsSummary, resolvePrice, sumOfParts } from './derive';
+import { mountsOnBase } from './mounts';
 import type { ControlsSummary, ResolvedPrice } from './derive';
-import type { Component, Bundle, Region, UseCaseFit, ReviewTag, GimbalType, DamperType, ControlItem, Placement } from './schema';
+import type { Component, Bundle, Region, UseCase, UseCaseFit, ReviewTag, GimbalType, DamperType, ControlItem, Placement } from './schema';
+import { UseCaseEnum } from './schema';
 import type { ControlSection } from './control-inventory';
 import { familyIndex, validateFamilies } from './families';
 import { yokePart, yokeStandards } from './yoke-parts';
@@ -26,7 +28,18 @@ export interface CatalogItem {
   soldStandalone?: false;
   soldMainlyInBundle?: boolean;
   platform_compatibility?: Component['platform_compatibility'];
-  verification: Component['verification'];
+  /** Not sold as a set: the products to buy instead. The price is their sum. */
+  buyAs?: { id: string; name: string; /** Null for parts without a page of their own. */ href: string | null }[];
+  /** Flying styles whose score comes from a submitted ranking; the others are estimates from the specs. */
+  fitRanked: UseCase[];
+  weightG?: number;
+  dimensionsMm?: [number, number, number];
+  /** Angled for the off hand; never a main stick. */
+  offHand?: true;
+  /** One product that is both the stick and a separate throttle. */
+  includesThrottle?: true;
+  /** Has no USB of its own and is not a set, so it needs another part before it does anything. */
+  needsHost?: true;
   prices: Component['prices'];
   region: Region;
   resolvedPrice: ResolvedPrice;
@@ -47,11 +60,11 @@ export interface CatalogItem {
   budgetGear?: true;
   /** Tag of the most recent external review (e.g. Mysh's latest roundup), if any. */
   reviewTag?: ReviewTag | null;
-  /** The most recent external review, for review chips and rank explanations. */
   /** Airbus or Boeing replica; for bundles, set when the members agree. */
   airlinerFamily?: 'airbus' | 'boeing';
   /** Date no independent reviews could be found, for products still awaiting them. */
   reviewsPending?: string;
+  /** The most recent external review, for review chips and rank explanations. */
   latestReview?: { reviewer: string; reviewerName: string; tag: ReviewTag; url: string; summary: string; date: string } | null;
   /** Stick gimbal family of the member that carries the stick gimbal, if documented. */
   gimbalType?: GimbalType | null;
@@ -85,7 +98,6 @@ export interface CatalogItem {
 }
 
 const completeStickCategories = new Set(['stick_fixed', 'stick_combo', 'hotas_bundle', 'system']);
-const twistAxis = /twist|(^|[ _-])r?z($|[ _-])|rudder/i;
 const primaryAxis = /^(?:x|y|pitch|roll|yaw|rudder|throttle|collective|brake|aileron|elevator)(?:\b|[_ -])/i;
 
 /** Detect potentiometers on the main controls, ignoring secondary twist and slider axes. */
@@ -99,7 +111,7 @@ export function usesPotentiometerPrimaryAxes(hardware: Component['hardware']): b
 export function needsPedals(category: string, members: Pick<Component, 'hardware'>[]) {
   return completeStickCategories.has(category)
     && members.some((member) => member.hardware?.gimbal_type != null && member.hardware.axes.length > 0)
-    && !members.some((member) => member.hardware?.axes.some((axis) => twistAxis.test(axis.name)));
+    && !members.some((member) => member.hardware?.axes.some((axis) => TWIST_AXIS.test(axis.name)));
 }
 
 /** Derive pedal brake status from axis controls without guessing from missing data. */
@@ -132,11 +144,6 @@ export function derivePlacement(
   return 'both';
 }
 
-/** Resolve a serialized item without requiring another content query. */
-export function resolveCatalogRegion(item: CatalogItem, region: Region, now = new Date()): CatalogItem {
-  return { ...item, region, resolvedPrice: resolvePrice(item.prices, region, now) };
-}
-
 export async function loadCatalog(region: Region = 'EU', now = new Date()) {
   const { getCollection } = await import('astro:content');
   const [components, bundles, brands, mount_standards, reviewers, families] = await Promise.all([
@@ -159,6 +166,12 @@ export async function loadCatalog(region: Region = 'EU', now = new Date()) {
       if (!component) throw new Error(`Bundle "${id}" references missing component "${ref}"`);
       return component;
     }) : [data];
+    const partsToBuy = 'buy_as' in data && data.buy_as?.length ? data.buy_as.map((ref) => {
+      const part = componentMap.get(ref) ?? bundleMap.get(ref);
+      if (!part) throw new Error(`"${id}" says to buy missing item "${ref}"`);
+      return { id: ref, data: part, href: isListed(part) ? `/${componentMap.has(ref) ? 'components' : 'bundles'}/${ref}` : null };
+    }) : null;
+    const prices = partsToBuy ? sumOfParts(partsToBuy.map((part) => part.data.prices)) : data.prices;
     const addonId = members.map((member) => member.hardware?.damper_addon).find((ref): ref is string => !!ref) ?? null;
     const addon = addonId ? componentMap.get(addonId) : null;
     if (addonId && !addon) throw new Error(`Item "${id}" references missing damper_addon "${addonId}"`);
@@ -188,11 +201,15 @@ export async function loadCatalog(region: Region = 'EU', now = new Date()) {
     };
     return {
       id, slug: id, name: data.name, brand: data.brand, brandName: brand.name,
-      category: data.category, item_type, status: data.status, successor: successors.get(id)?.id, verification: data.verification,
+      category: data.category, item_type, status: data.status, successor: successors.get(id)?.id,
+      ...(partsToBuy ? { buyAs: partsToBuy.map(({ id: ref, data: part, href }) => ({ id: ref, name: part.name, href })) } : {}),
+      ...('includes_throttle' in data && data.includes_throttle ? { includesThrottle: true as const } : {}),
+      ...('off_hand' in data && data.off_hand ? { offHand: true as const } : {}),
+      ...(!('components' in data) && (data.connectivity.standalone_usb === false || mountsOnBase(data)) ? { needsHost: true as const } : {}),
       ...('sold_mainly_in_bundle' in data && data.sold_mainly_in_bundle === true ? { soldMainlyInBundle: true } : {}),
       ...('sold_standalone' in data && data.sold_standalone === false ? { soldStandalone: false as const } : {}),
       ...(data.platform_compatibility ? { platform_compatibility: data.platform_compatibility } : {}),
-      prices: data.prices, region, resolvedPrice: resolvePrice(data.prices, region, now),
+      prices, region, resolvedPrice: resolvePrice(prices, region, now),
       totalAxes: stats.reduce((sum, stat) => sum + stat.totalAxes, 0),
       axisCountKnown: stats.some((stat) => stat.totalAxes > 0) || members.every((member) => member.hardware?.axis_count != null),
       totalLogicalButtons: controlsSummary.totalLogicalButtons,
@@ -207,6 +224,10 @@ export async function loadCatalog(region: Region = 'EU', now = new Date()) {
       })(),
       ...(members.some((member) => fitCap(member).reasons.length) ? { budgetGear: true as const } : {}),
       use_case_fit,
+      // A set counts as ranked for a style only when every main part in it was.
+      fitRanked: UseCaseEnum.options.filter((style) => { const parts = members.filter((member) => member.category !== 'module' || members.length === 1); return parts.length > 0 && parts.every((member) => member.use_case_fit_ranked?.includes(style)); }),
+      ...(!('components' in data) && data.physical?.weight_g ? { weightG: data.physical.weight_g } : {}),
+      ...(!('components' in data) && data.physical?.dimensions_mm ? { dimensionsMm: data.physical.dimensions_mm } : {}),
       ...(() => {
         const review = [...data.external_reviews].sort((a, b) => b.date.localeCompare(a.date))[0];
         return { reviewTag: review?.tag ?? null, latestReview: review ? { ...review, reviewerName: reviewerNames.get(review.reviewer) ?? review.reviewer } : null };

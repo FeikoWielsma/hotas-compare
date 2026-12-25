@@ -77,8 +77,9 @@ prices:
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/kg12-gf-gen-1-add-on-grip-for-gunfighter-mk-iii
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/kg12-gf-gen-1-add-on-grip-for-gunfighter-mk-iii
@@ -86,3 +87,8 @@ images:
 - file: /images/vkb/kg12-gf-gen-1-add-on-grip-for-gunfighter-mk-iii.jpg
   source: https://vkbsimcontrollers.com/products/kg12-gf-gen-1-add-on-grip-for-gunfighter-mk-iii
   caption: KG12 GF (Gen.1) Add-On Grip for Gunfighter Mk.III
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

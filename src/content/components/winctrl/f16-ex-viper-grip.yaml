@@ -1,5 +1,5 @@
 brand: winctrl
-name: F-16EX Viper Grip
+name: ViperAce EX Metal Joystick Grip
 category: grip
 platform_compatibility:
   pc: supported
@@ -23,11 +23,14 @@ controls:
   - type: hat
     ways: 4
     count: 5
+    push: true
   - type: hat
     ways: 8
     count: 1
+    push: true
   - type: analog_ministick
     count: 1
+    push: true
   - type: lever
     kind: brake
     analog: true
@@ -77,25 +80,40 @@ use_case_fit_source: community
 prices:
   - region: EU
     currency: EUR
-    amount: 145
+    amount: 102.79
     incl_vat: true
-    store: winwing.cn
-    verified: '2026-10-01'
-    source: manual
+    store: eu.winctrl.com
+    verified: '2026-12-23'
+    source: feed
+    url: https://eu.winctrl.com/view/goods-details.html?id=338
+    availability: in_stock
+    list_amount: 128.49
+    sale_ends: '2026-12-31'
   - region: UK
     currency: GBP
-    amount: 129
+    amount: 110.3
     incl_vat: true
-    store: winwing.cn
-    verified: '2026-10-01'
-    source: manual
+    store: uk.winctrl.com
+    verified: '2026-12-23'
+    source: feed
+    url: https://uk.winctrl.com/view/goods-details.html?id=338
+    availability: in_stock
+    list_amount: 137.87
+    sale_ends: '2026-12-31'
   - region: US
     currency: USD
-    amount: 139
+    amount: 117.9
     incl_vat: false
-    store: winwing.cn
-    verified: '2026-10-01'
-    source: manual
+    store: ea.winctrl.com
+    verified: '2026-12-23'
+    source: feed
+    url: https://ea.winctrl.com/view/goods-details.html?id=338
+    availability: in_stock
+    history:
+    - amount: 107.08
+      verified: '2026-12-23'
+    list_amount: 147.37
+    sale_ends: '2026-12-31'
 external_reviews: []
 verification: verified
 sources:
@@ -108,3 +126,8 @@ images:
   - file: /images/winctrl/f16-ex-viper-grip.jpg
     source: https://eu.winctrl.com/view/goods-details.html?id=341
     caption: F-16EX Viper Grip
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

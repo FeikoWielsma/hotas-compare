@@ -24,23 +24,23 @@ controls_evidence:
   checked: '2026-10-19'
   notes: 'Bare VPC-106-001 base has two analog X/Y axes and adjustable gimbal hardware but no installed grip or standalone buttons/switches; compatible grips are sold separately.'
 hardware:
-  gimbal: dual_spring
+  gimbal: dual_cam
   gimbal_type: cam_and_spring
   sensor: contactless_magnetic
   axes:
     - name: X
-      resolution_bits: 16
+      resolution_bits: 14
       sensor: contactless_magnetic
     - name: Y
-      resolution_bits: 16
+      resolution_bits: 14
       sensor: contactless_magnetic
   force_adjustable: true
   cams_swappable: true
   damping: dry_clutch
-  extension_support: false
+  extension_support: true
   throw_deg: 44
 connectivity:
-  usb: c
+  usb: VIRPIL 4-pin USB cable
   standalone_usb: true
 software: VPC Configuration Tool
 physical:
@@ -60,28 +60,31 @@ use_case_fit_source: community
 prices:
   - region: EU
     currency: EUR
-    amount: 219.95
-    incl_vat: false
-    store: virpil-controls.eu
-    url: https://virpil-controls.eu/vpc-warbrd-d-base.html
-    verified: '2026-10-19'
-    source: manual
+    amount: 269.95
+    incl_vat: true
+    store: eu.virpil-controls.com
+    url: https://eu.virpil-controls.com/products/warbrd-d-base
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
   - region: UK
     currency: GBP
     amount: 239.95
     incl_vat: false
-    store: virpil-controls.co.uk
-    url: https://virpil-controls.co.uk/vpc-warbrd-d-base.html
-    verified: '2026-10-21'
-    source: manual
+    store: uk.virpil-controls.com
+    url: https://uk.virpil-controls.com/products/warbrd-d-base
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
   - region: US
     currency: USD
     amount: 259.95
     incl_vat: false
-    store: virpil-controls.us.com
-    url: https://virpil-controls.us.com/vpc-warbrd-d-base.html
-    verified: '2026-10-21'
-    source: manual
+    store: us.virpil-controls.com
+    url: https://us.virpil-controls.com/products/warbrd-d-base
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3096s
@@ -95,3 +98,9 @@ images:
   - file: /images/virpil/warbrd-d-base.jpg
     source: https://virpil-controls.eu/vpc-warbrd-d-base.html
     caption: VPC WarBRD-D Base
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

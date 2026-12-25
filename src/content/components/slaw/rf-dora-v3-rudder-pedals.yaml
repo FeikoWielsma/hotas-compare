@@ -68,8 +68,9 @@ prices:
   incl_vat: false
   store: slawdevice.com
   url: https://slawdevice.com/en/glowna/52-pre-order-rx-viper-v3-rudder-pedals-dark-metalic.html
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 verification: draft
 images:
   - file: /images/slaw/rf-dora-v3-rudder-pedals.jpg
@@ -84,3 +85,7 @@ platform_compatibility:
   notes: Manufacturer lists a rudder pedals calibration program for RF Dora pedals on its downloads page; the page does not state an operating system. No Xbox or PS5 statement appears.
   sources:
   - https://slawdevice.com/en/content/7-downloads
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

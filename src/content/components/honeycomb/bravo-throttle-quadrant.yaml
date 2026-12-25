@@ -118,24 +118,28 @@ prices:
   amount: 299.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/bravo-throttle-quadrant
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/bravo-throttle-quadrant?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
-  amount: 249
+  amount: 249.99
   incl_vat: true
-  store: honeycomb.com
-  verified: '2026-10-01'
-  source: manual
+  store: eu.flyhoneycomb.com
+  verified: '2026-12-23'
+  source: feed
+  url: https://eu.flyhoneycomb.com/products/bravo-throttle-quadrant?country=GB
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 299.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/bravo-throttle-quadrant
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 images:
 - file: /images/honeycomb/bravo-throttle-quadrant.jpg
@@ -154,3 +158,12 @@ platform_compatibility:
     is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/bravo-throttle-quadrant
+  xbox_requires:
+    any_of:
+    - honeycomb/alpha-flight-controls-xpc
+    note: Also needs the Honeycomb Xbox Hub.
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -130,30 +130,32 @@ prices:
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocity-one-flight-stick-ii?Platform=Xbox
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 139.99
   incl_vat: true
-  store: turtlebeach.com
+  store: de.turtlebeach.com
   url: https://de.turtlebeach.com/products/velocity-one-flight-stick-ii
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 129.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocity-one-flight-stick-ii
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: supported
   ps5: unknown
-  notes: Official Xbox product page lists XBOX Series X|S and Windows 10/11 compatibility with USB-C to
-    USB-A connection; Xbox Cloud is not supported. PS5 is not mentioned.
+  notes: Sold in an Xbox edition and a PC-only edition at the same price. Only the Xbox edition works on Xbox; check which one you order.
   sources:
   - https://www.turtlebeach.com/products/velocity-one-flight-stick-ii?Platform=Xbox
 external_reviews:
@@ -175,3 +177,8 @@ sources:
 - https://www.turtlebeach.com/products/velocity-one-flight-stick-ii?Platform=Xbox
 - https://support.turtlebeach.com/s/article/velocityone-flightstick-ii-quick-start-guide
 - https://acpv.prod.turtlebeach.com/support/v3/additional-files/en/43/VelocityOne-Flightstick-II-en.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

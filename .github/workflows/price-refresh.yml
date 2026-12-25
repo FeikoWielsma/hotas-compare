@@ -1,6 +1,7 @@
-# Weekly price check against store feeds (VKB US, flightsimcontrols, WINCTRL, VIRPIL EU).
+# Weekly price check against store feeds (VKB, WINCTRL and Honeycomb; see src/lib/price-feeds.ts).
 # Opens or updates a pull request with the changed prices and the full report; nothing is
 # merged automatically. Big moves and announced products are held for review in the report.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 name: Price refresh
 
 on:
@@ -21,19 +22,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # --touch records that an unchanged price was seen today; without it every price turns stale after 90 days.
       - name: Check store prices
-        run: pnpm prices:refresh --write --report=price-report.md
+        run: pnpm prices:refresh --write --touch --report=price-report.md
+      # Pull requests opened with the workflow token do not start the CI workflow, so validate here.
       - name: Validate content
-        run: pnpm test
+        run: pnpm test && pnpm build
       - name: Open pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: automation/price-refresh
           delete-branch: true

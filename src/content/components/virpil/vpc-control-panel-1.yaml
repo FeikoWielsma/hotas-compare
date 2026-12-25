@@ -76,7 +76,7 @@ hardware:
   extension_support: false
   throw_deg: null
 connectivity:
-  usb: c
+  usb: null
   standalone_usb: true
 software: VPC Configuration Tool
 physical:
@@ -96,28 +96,31 @@ use_case_fit_source: seeded
 prices:
 - region: EU
   currency: EUR
-  amount: 229.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/vpc-control-panel-1.html
-  verified: '2026-10-19'
-  source: manual
+  amount: 289.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/universal-control-panel-1
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
   amount: 259.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/vpc-control-panel-1.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/universal-control-panel-1
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 269.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/vpc-control-panel-1.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/universal-control-panel-1
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/products/vpc-universal-control-panel-1

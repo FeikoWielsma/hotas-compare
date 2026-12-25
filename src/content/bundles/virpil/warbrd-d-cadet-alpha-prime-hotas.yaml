@@ -13,31 +13,7 @@ components:
 - virpil/warbrd-d-base
 - virpil/constellation-alpha-prime-r
 - virpil/cdt-vmax-throttle
-prices:
-- region: EU
-  currency: EUR
-  amount: 594.87
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/warbrd-d-cadet-hotas-bundle-alpha-prime-edition.html
-  verified: '2026-10-21'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 645.87
-  incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/warbrd-d-cadet-hotas-bundle-alpha-prime-edition.html
-  verified: '2026-10-21'
-  source: manual
-- region: US
-  currency: USD
-  amount: 679.87
-  incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/warbrd-d-cadet-hotas-bundle-alpha-prime-edition.html
-  verified: '2026-10-21'
-  source: manual
+prices: []
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3096s
@@ -51,3 +27,7 @@ images:
 - file: /images/virpil/warbrd-d-cadet-alpha-prime-hotas.jpg
   source: https://virpil-controls.eu/warbrd-d-cadet-hotas-bundle-alpha-prime-edition.html
   caption: WarBRD-D CADET H.O.T.A.S Bundle - ALPHA Prime Edition
+buy_as:
+- virpil/warbrd-d-base
+- virpil/constellation-alpha-prime-r
+- virpil/cdt-vmax-throttle

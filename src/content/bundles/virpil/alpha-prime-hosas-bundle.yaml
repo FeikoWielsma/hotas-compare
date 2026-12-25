@@ -17,28 +17,34 @@ components:
 prices:
   - region: EU
     currency: EUR
-    amount: 934.66
-    incl_vat: false
-    store: virpil-controls.eu
-    url: https://virpil-controls.eu/warbrd-d-hosas-bundle-alpha-prime-edition.html
-    verified: '2026-10-19'
-    source: manual
+    amount: 1138.66
+    incl_vat: true
+    store: eu.virpil-controls.com
+    url: https://eu.virpil-controls.com/products/warbrd-d-hosas-bundle-alpha-prime-edition
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
+    list_amount: 1339.6
   - region: UK
     currency: GBP
     amount: 1062.16
     incl_vat: false
-    store: virpil-controls.co.uk
-    url: https://virpil-controls.co.uk/warbrd-d-hosas-bundle-alpha-prime-edition.html
-    verified: '2026-10-21'
-    source: manual
+    store: uk.virpil-controls.com
+    url: https://uk.virpil-controls.com/products/warbrd-d-hosas-bundle-alpha-prime-edition
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
+    list_amount: 1249.6
   - region: US
     currency: USD
     amount: 1096.16
     incl_vat: false
-    store: virpil-controls.us.com
-    url: https://virpil-controls.us.com/warbrd-d-hosas-bundle-alpha-prime-edition.html
-    verified: '2026-10-21'
-    source: manual
+    store: us.virpil-controls.com
+    url: https://us.virpil-controls.com/products/warbrd-d-hosas-bundle-alpha-prime-edition
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
+    list_amount: 1289.6
 verification: draft
 sources:
 - https://virpil-controls.eu/products/alpha-prime-hosas-bundle

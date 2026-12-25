@@ -45,28 +45,43 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 769
+  amount: 709
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/ay210-yoke-base
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 769
+    verified: '2026-10-19'
+  availability: in_stock
+  list_amount: 769
 - region: UK
   currency: GBP
-  amount: 699
+  amount: 639
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/ay210-yoke-base
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 699
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 699
 - region: US
   currency: USD
-  amount: 699
+  amount: 649
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/ay210-yoke-base
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 699
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 699
 platform_compatibility:
   pc: supported
   xbox: unsupported
@@ -103,3 +118,7 @@ connectivity:
   usb: USB; throttle, rudder pedals, and panel ports
   standalone_usb: true
 software: MOZA Cockpit
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

@@ -8,6 +8,8 @@ mount:
   provides: null
   accepts:
   - tm-din5
+  accepts_limited:
+  - virpil-grip
 placement: both
 controls: []
 controls_evidence:
@@ -104,3 +106,9 @@ platform_compatibility:
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/hotas-warthog-mk-ii-base/
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

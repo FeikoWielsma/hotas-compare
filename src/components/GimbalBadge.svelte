@@ -12,14 +12,15 @@
   ];
   const rank = $derived(gimbalRank[type] ?? 0);
   const entry = $derived(glossary[gimbalGlossaryKey[type]]);
-  const id = `gimbal-${Math.random().toString(36).slice(2, 9)}`;
+  const id = $props.id();
+  let open = $state(false);
 </script>
 
 <button type="button" class={`trigger ${variant} ${type}`} popovertarget={id} aria-label={`${gimbalLabels[type]} gimbal: what does this mean?`}>
   <strong>{gimbalLabels[type]}</strong>
   {#if variant === 'badge' && rank}<span class="steps" aria-hidden="true">{#each [1, 2, 3, 4] as step}<i class:on={step <= rank}></i>{/each}</span>{/if}
 </button>
-<div {id} popover class="pop" role="dialog" aria-label={entry.term}>
+<div {id} popover class="pop" role="dialog" aria-label={entry.term} onbeforetoggle={(event) => { if (event.newState === 'open') open = true; }}>{#if open}
   <p class="kicker">Gimbal</p>
   <p class="title">{entry.term}</p>
   <p class="text">{entry.text}</p>
@@ -34,18 +35,18 @@
     </ol>
   {/if}
   <button type="button" class="close" popovertarget={id} popovertargetaction="hide">Close</button>
-</div>
+{/if}</div>
 
 <style>
-  .trigger { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid #d6d8d2; border-radius: 2px; background: #fffdf7; color: #586875; font: .72rem/1.2 var(--font-sans); cursor: pointer; }
+  .trigger { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--color-rule); border-radius: 2px; background: var(--color-surface); color: var(--color-muted); font: .72rem/1.2 var(--font-sans); cursor: pointer; }
   .trigger strong { color: inherit; text-decoration: underline dotted; text-underline-offset: .2em; }
   .trigger:hover { border-color: currentColor; }
   .badge { padding: .25rem .45rem; min-height: 26px; }
-  .pill { padding: .15rem .5rem; border-color: currentColor; font-size: .75rem; font-weight: 700; background: #fff; }
-  .pincer { color: #172e42; } .cam_and_spring { color: #bf421f; } .force_feedback { color: #192f43; }
-  .pill.cam_and_spring { color: #fff; background: #bf421f; border-color: #bf421f; } .pill.force_feedback { color: #fff; background: #192f43; border-color: #192f43; }
+  .pill { padding: .15rem .5rem; border-color: currentColor; font-size: .75rem; font-weight: 700; }
+  .pincer, .force_feedback { color: var(--color-ink); } .cam_and_spring { color: var(--color-accent); }
+  .pill.cam_and_spring { color: var(--color-surface); background: var(--color-accent); border-color: var(--color-accent); } .pill.force_feedback { color: var(--color-surface); background: var(--color-ink); border-color: var(--color-ink); }
   .pill strong { text-decoration: none; }
-  .steps { display: inline-flex; gap: 2px; } .steps i { width: 9px; height: 4px; background: #d6d8d2; } .steps i.on { background: currentColor; }
+  .steps { display: inline-flex; gap: 2px; } .steps i { width: 9px; height: 4px; background: var(--color-rule); } .steps i.on { background: currentColor; }
   .pop { width: min(25rem, calc(100vw - 2rem)); margin: auto; padding: 1.2rem 1.25rem 1rem; border: 1px solid var(--color-rule); border-top: 4px solid var(--color-accent); border-radius: 2px; background: var(--color-surface); color: var(--color-ink); box-shadow: 0 18px 50px #172e4238; font: .875rem/1.5 var(--font-sans); }
   .pop::backdrop { background: #172e4226; }
   .kicker { margin: 0; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent); }

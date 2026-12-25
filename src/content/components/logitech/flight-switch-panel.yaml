@@ -48,28 +48,35 @@ platform_compatibility:
 prices:
   - region: US
     currency: USD
-    amount: 119.99
+    amount: 95.99
     incl_vat: false
     store: logitechg.com
     url: https://www.logitechg.com/en-us/shop/p/flight-simulator-switch-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 119.99
+      verified: '2026-10-21'
+    availability: in_stock
+    list_amount: 119.99
   - region: UK
     currency: GBP
     amount: 59.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-switch-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    availability: out_of_stock
   - region: EU
     currency: EUR
     amount: 69.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/de-de/shop/p/flight-simulator-switch-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    availability: out_of_stock
 verification: draft
 sources:
   - https://www.logitechg.com/en-us/shop/p/flight-simulator-switch-panel.945-000030

@@ -97,20 +97,25 @@ use_case_fit_source: community
 prices:
 - region: US
   currency: USD
-  amount: 139.0
+  amount: 139
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/stecs-modern-throttle-grip-premium-combo-us
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 158.0
+  amount: 161
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/stecs-modern-throttle-grip-premium-combo/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.com/product/stecs-modern-throttle-grip-mk-ii-premium/
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 158
+    verified: '2026-10-21'
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/stecs-modern-throttle-grip-premium-combo-us
@@ -118,3 +123,8 @@ images:
 - file: /images/vkb/stecs-modern-throttle-grip-premium-combo.jpg
   source: https://vkbsimcontrollers.com/products/stecs-modern-throttle-grip-premium-combo-us
   caption: STECS Modern Throttle Grip - Premium Combo
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

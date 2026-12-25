@@ -73,7 +73,7 @@ hardware:
   extension_support: false
   throw_deg: null
 connectivity:
-  usb: a_cable
+  usb: c
   standalone_usb: true
 software: T.A.R.G.E.T
 physical:
@@ -125,9 +125,17 @@ images:
   caption: TCA Quadrant Airbus Edition
 platform_compatibility:
   pc: supported
-  xbox: unsupported
+  xbox: supported
   ps5: unsupported
   notes: Official product/support documentation lists PC compatibility; this exact component has no console host
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/tca-quadrant-airbus-edition/
+  xbox_requires:
+    any_of:
+    - thrustmaster/tca-sidestick-x-airbus
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

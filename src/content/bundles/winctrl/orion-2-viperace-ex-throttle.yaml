@@ -16,28 +16,43 @@ components:
 prices:
 - region: EU
   currency: EUR
-  amount: 297.28
+  amount: 237.83
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/view/goods-details.html?id=342
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.winctrl.com/view/goods-details.html?id=342&sku_id=4901
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 297.28
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 297.28
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 339.8
+  amount: 292.32
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=342
-  verified: '2026-10-21'
-  source: manual
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=342&sku_id=4901
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
+  list_amount: 365.4
+  sale_ends: '2026-12-31'
 - region: UK
   currency: GBP
-  amount: 294.78
+  amount: 235.82
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/342.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=342&sku_id=4901
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 294.78
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 294.78
+  sale_ends: '2026-12-31'
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3046s

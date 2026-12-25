@@ -40,8 +40,9 @@ prices:
   incl_vat: false
   store: mfg-sim.com
   url: https://mfg-sim.com/rudder-acessories/hydraulic-damper-universal-kit-for-v1-3-pedals.html
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: out_of_stock
 verification: draft
 images:
 - file: /images/mfg/crosswind-hydraulic-damper.jpg

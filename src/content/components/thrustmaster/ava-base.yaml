@@ -8,6 +8,7 @@ mount:
   provides: null
   accepts:
   - tm-din5
+  - tm-sol-r
 placement: mount_only
 controls:
 - type: button
@@ -27,14 +28,14 @@ hardware:
   gimbal_type: cam_and_spring
   sensor: hall
   axes: []
-  force_adjustable: false
+  force_adjustable: true
   cams_swappable: true
   damping: adjustable
   extension_support: true
   throw_deg: null
   axis_count: 2
 connectivity:
-  usb: a_cable
+  usb: c
   standalone_usb: true
 software: T.A.R.G.E.T
 physical:
@@ -55,13 +56,6 @@ use_case_fit:
   space_hosas: 3
 use_case_fit_source: community
 prices:
-- region: EU
-  currency: EUR
-  amount: 280
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
 - region: UK
   currency: GBP
   amount: 249.99
@@ -99,3 +93,9 @@ platform_compatibility:
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/ava-base/
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

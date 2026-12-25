@@ -1,28 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { BundleSchema, ComponentSchema, type Component, type MountStandard } from './schema';
+import { BundleSchema, ComponentSchema, type Component } from './schema';
 import { compatibleParts, resolveUpgradePaths } from './upgrades';
 
 const review = (tag: 'recommended' | 'avoid') => [{ reviewer: 'mysh', url: 'https://x.test', summary: 's', tag, date: '2026-10-24' }];
 const c = (data: Record<string, unknown>) => ComponentSchema.parse({ brand: 'test', mount: {}, ...data });
 const components = new Map<string, Component>([
-  ['t/base', c({ name: 'Base', category: 'base', mount: { accepts: ['grip-a'] } })],
-  ['t/grip-good', c({ name: 'Zeta Grip', category: 'grip', mount: { provides: 'grip-a' }, external_reviews: review('recommended') })],
-  ['t/grip-meh', c({ name: 'Alpha Grip', category: 'grip', mount: { provides: 'grip-a' } })],
-  ['t/grip-bridged', c({ name: 'Bridged Grip', category: 'grip', mount: { provides: 'grip-b' }, external_reviews: review('avoid') })],
-  ['t/grip-other', c({ name: 'Other Grip', category: 'grip', mount: { provides: 'grip-x' } })],
-  ['t/grip-old', c({ name: 'Old Grip', category: 'grip', status: 'discontinued', mount: { provides: 'grip-a' } })],
+  ['t/base', c({ name: 'Base', category: 'base', mount: { accepts: ['virpil-grip'], accepts_limited: ['tm-din5'] } })],
+  ['t/grip-good', c({ name: 'Zeta Grip', category: 'grip', mount: { provides: 'virpil-grip' }, external_reviews: review('recommended') })],
+  ['t/grip-meh', c({ name: 'Alpha Grip', category: 'grip', mount: { provides: 'virpil-grip' } })],
+  ['t/grip-bridged', c({ name: 'Bridged Grip', category: 'grip', mount: { provides: 'tm-din5' }, external_reviews: review('avoid') })],
+  ['t/grip-other', c({ name: 'Other Grip', category: 'grip', mount: { provides: 'vkb-gnx' } })],
+  ['t/grip-old', c({ name: 'Old Grip', category: 'grip', status: 'discontinued', mount: { provides: 'virpil-grip' } })],
 ]);
-const standards = new Map<string, MountStandard>([['grip-b', { name: 'B', compatible_with: ['grip-a'] } as MountStandard]]);
 
 describe('compatibleParts', () => {
-  it('lists current grips that fit a base, directly or via a standard bridge, recommended first', () => {
-    const result = compatibleParts(components.get('t/base')!, components, standards);
+  it('lists current grips that fit a base, recommended first and limited fits last', () => {
+    const result = compatibleParts('t/base', components.get('t/base')!, components);
     expect(result?.kind).toBe('grips');
     expect(result?.items.map((i) => i.id)).toEqual(['t/grip-good', 't/grip-meh', 't/grip-bridged']);
   });
+  it('lists a part the maker names for a base, without extending that to its whole connector standard', () => {
+    const base = c({ name: 'FFB Base', category: 'base', mount: { accepts: ['moza-flight-qr'], also_accepts: ['t/grip-meh'] } });
+    expect(compatibleParts('t/ffb', base, components)?.items.map((i) => i.id)).toEqual(['t/grip-meh']);
+  });
+  it('keeps joystick grips off throttle bases that share a connector', () => {
+    const base = c({ name: 'Collective Base', category: 'base', mount: { accepts: ['virpil-grip'] } });
+    expect(compatibleParts('t/rotor', base, components)?.items).toEqual([]);
+  });
   it('lists bases for a grip and nothing for items without mount data', () => {
-    expect(compatibleParts(components.get('t/grip-meh')!, components, standards)?.items.map((i) => i.id)).toEqual(['t/base']);
-    expect(compatibleParts(c({ name: 'Pedals', category: 'pedals' }), components, standards)).toBeNull();
+    expect(compatibleParts('t/grip-meh', components.get('t/grip-meh')!, components)?.items.map((i) => i.id)).toEqual(['t/base']);
+    expect(compatibleParts('t/pedals', c({ name: 'Pedals', category: 'pedals' }), components)).toBeNull();
   });
 });
 

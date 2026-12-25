@@ -100,16 +100,18 @@ prices:
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/f-14-add-on-grip-for-gunfighter-mk-iii
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 136.0
+  amount: 136
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/f-14-combat-grip-stand-alone/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.com/product/f-14-combat-grip-stand-alone/?attribute_your-existing-joystick=Gunfighter+Mk.II%2FMk.III#variant=431302
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/f-14-add-on-grip-for-gunfighter-mk-iii
@@ -117,3 +119,8 @@ images:
 - file: /images/vkb/f14-add-on-grip-gunfighter-mk-iii.jpg
   source: https://vkbsimcontrollers.com/products/f-14-add-on-grip-for-gunfighter-mk-iii
   caption: F-14 Add-On Grip for Gunfighter Mk.III
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

@@ -5,12 +5,12 @@ type Mountable = { category: string; mount?: Component['mount'] };
 export type YokePart = 'handle' | 'base';
 
 /**
- * A yoke handle is stored as `category: yoke` with a non-desk `mount.provides`: it has no gimbal
- * or USB of its own and only works on a base that accepts that standard. A desk-clamped yoke
- * (`provides: desk` or no mount) is a complete control.
+ * A yoke handle is stored as `category: yoke` with `mount.provides`: it has no gimbal
+ * or USB of its own and only works on a base that accepts that standard. A yoke without one
+ * is a complete control.
  */
 export function isYokeHandle(item: Mountable) {
-  return item.category === 'yoke' && !!item.mount?.provides && item.mount.provides !== 'desk';
+  return item.category === 'yoke' && !!item.mount?.provides;
 }
 
 /** Mount standards that yoke handles plug into. */

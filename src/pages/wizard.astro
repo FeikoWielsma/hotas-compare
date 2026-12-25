@@ -3,15 +3,16 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Wizard from '../components/Wizard.svelte';
 import { getCatalogItems } from '../lib/catalog';
+import { wizardItem } from '../lib/client-items';
 const [items, entries] = await Promise.all([getCatalogItems(), getCollection('setups')]);
 const setups = entries.map(({ id, data }) => ({ id, data }));
 ---
 <BaseLayout title="Find your flight sim setup" image="/social/wizard.png" description="Find flight simulator controls for your flying style, space and budget, with curated setups and explained hardware recommendations.">
   <header class="guide-header">
     <h1>Find your setup</h1>
-    <p>Four answers. Your setup updates as you change them.</p>
+    <p>Five answers. The setup updates as you change them.</p>
   </header>
-  <Wizard client:load {items} {setups} />
+  <Wizard client:load items={items.map(wizardItem)} {setups} />
   <noscript>Enable JavaScript to find your setup. You can also <a href="/">browse the hardware catalog</a>.</noscript>
 </BaseLayout>
 <style>

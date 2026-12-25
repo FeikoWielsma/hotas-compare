@@ -63,8 +63,10 @@ hardware:
   axes:
   - name: X
   - name: Y
+  - name: Rudder
+    sensor: hall
 connectivity:
-  usb: c
+  usb: 2.4 GHz wireless dongle and USB-C
   standalone_usb: true
 use_case_fit:
   modern_jet: 2
@@ -81,17 +83,19 @@ prices:
   amount: 149.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/echo-aviation-controller
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/echo-aviation-controller?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 149.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/echo-aviation-controller
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://flyhoneycomb.com/products/echo-aviation-controller
@@ -113,3 +117,8 @@ platform_compatibility:
   notes: Product page lists system compatibility as PC and Mac, with X-Plane 11 and 12, Prepar3D and Microsoft Flight Simulator. No Xbox or PS5 statement appears.
   sources:
   - https://flyhoneycomb.com/products/echo-aviation-controller
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

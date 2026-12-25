@@ -1,5 +1,5 @@
 brand: mfg
-name: Crosswind ME-109 Combat Footrests
+name: Crosswind Combat (Universal) Footrests
 category: module
 catalog_kind: accessory
 status: current
@@ -38,8 +38,9 @@ prices:
   incl_vat: false
   store: mfg-sim.com
   url: https://mfg-sim.com/rudder-acessories/footrest-kit-for-mfg-rudder-pedals.html#/3-model-combat-universal
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 verification: draft
 images:
 - file: /images/mfg/crosswind-combat-footrests.jpg

@@ -71,25 +71,28 @@ prices:
   amount: 882.71
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/5765.html
-  verified: '2026-10-21'
-  source: manual
-- region: US
-  currency: USD
-  amount: 857.0
-  incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/p/5965.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=5745
+  verified: '2026-12-23'
+  source: feed
+  availability: preorder
 - region: EU
   currency: EUR
   amount: 822.72
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/view/goods-details.html?id=5765
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.winctrl.com/view/goods-details.html?id=5405
+  verified: '2026-12-23'
+  source: feed
+  availability: preorder
+- region: US
+  currency: USD
+  amount: 943.53
+  incl_vat: false
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=5425
+  verified: '2026-12-23'
+  source: feed
+  availability: preorder
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1617s
@@ -102,3 +105,9 @@ images:
 - file: /images/winctrl/cyber-taurus-base-ed16.jpg
   source: https://eu.winctrl.com/view/goods-details.html?id=5765
   caption: Cyber Taurus Joystick Base E.D.16
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

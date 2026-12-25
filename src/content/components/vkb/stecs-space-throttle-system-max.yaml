@@ -163,28 +163,34 @@ use_case_fit_source: community
 prices:
 - region: US
   currency: USD
-  amount: 309.0
+  amount: 309
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-max-us
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-max-us?variant=48188649898203
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 339.0
+  amount: 349
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/stecs-space-throttle-system-max-left-hand/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.com/product/stecs-space-throttle-system-max-left-handed/
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 339
+    verified: '2026-10-21'
+  availability: in_stock
 - region: UK
   currency: GBP
-  amount: 320.0
+  amount: 320
   incl_vat: true
   store: flightsimcontrols.co.uk
   url: https://flightsimcontrols.co.uk/product/stecs-space-throttle-system-max-left-handed/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=2177s
@@ -198,3 +204,8 @@ images:
 - file: /images/vkb/stecs-space-throttle-system-max.jpg
   source: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-max-us
   caption: STECS Space Throttle System - Max (Left-Hand)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

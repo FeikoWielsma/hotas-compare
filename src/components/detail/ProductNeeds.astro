@@ -1,0 +1,23 @@
+---
+import type { CatalogItem } from '../../lib/catalog';
+import type { LinkedItem } from '../../lib/upgrades';
+/** What a buyer has to have besides this product. The most expensive surprises, so it sits above the price. */
+interface Props { item: CatalogItem; fits?: { items: LinkedItem[] } | null; names: Map<string, { name: string; href: string | null }> }
+const { item, fits, names } = Astro.props;
+const support = item.platform_compatibility;
+const consoles = ([['Xbox', support?.xbox_requires], ['PS5', support?.ps5_requires]] as const).flatMap(([label, condition]) => condition ? [{ label, condition }] : []);
+const part = item.item_type === 'component' && (item.needsHost || item.category === 'base');
+const noun = item.category === 'base' ? item.yokePart ? 'a yoke handle' : 'a grip' : item.mount?.provides ? item.yokePart ? 'a yoke base' : 'a base' : null;
+const shown = fits?.items.slice(0, 4) ?? [];
+---
+{(part || item.placement === 'mount_only' || item.needsPedals || consoles.length > 0) && <ul class="needs" aria-label="What else you need">
+  {part && noun && <li><b>Needs {noun}.</b> {shown.length > 0 ? <>Fits {shown.map((fit, i) => <>{i > 0 && ', '}<a href={fit.href}>{fit.name}</a></>)}{fits!.items.length > shown.length && <>{' '}and <a href="#upgrades">{fits!.items.length - shown.length} more</a></>}.</> : 'We know of none on sale that fits.'}</li>}
+  {part && !noun && <li><b>Does not work alone.</b> It has no USB connection of its own and plugs into another part from the same maker.</li>}
+  {item.placement === 'mount_only' && !item.needsHost && <li><b>Needs a mount.</b> It bolts to a desk clamp or cockpit; it cannot sit loose on a desk.</li>}
+  {item.needsPedals && <li><b>Needs pedals.</b> The stick does not twist, so rudder has to come from your feet.</li>}
+  {consoles.map(({ label, condition }) => <li><b>On {label}, needs another product.</b> Connect it to {condition.any_of.map((id, i) => { const target = names.get(id); return <>{i > 0 && ' or '}{target?.href ? <a href={target.href}>{target.name}</a> : target?.name ?? id}</>; })}.{condition.note && ` ${condition.note}`}</li>)}
+</ul>}
+<style>
+  .needs { display: grid; gap: .4rem; margin: 0; padding: .7rem .85rem; list-style: none; border: 1px solid color-mix(in srgb, var(--color-warn) 45%, transparent); background: color-mix(in srgb, var(--color-warn) 7%, var(--color-surface)); font-size: .9rem; line-height: 1.5; }
+  a { color: var(--color-accent); }
+</style>

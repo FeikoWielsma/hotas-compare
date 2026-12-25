@@ -13,7 +13,7 @@ platform_compatibility:
 status: discontinued
 handedness: n/a
 mount:
-  provides: winctrl-super-libra-base
+  provides: null
   accepts:
   - winctrl-grip
 placement: both
@@ -68,3 +68,8 @@ images:
 - file: /images/winctrl/super-libra-joystick-base.jpg
   source: https://eu.winctrl.com/mobileview/goods-details.html?id=307
   caption: Super Libra Joystick Base
+use_case_fit_ranked:
+- airliner
+- heli
+- modern_jet
+- space_hosas

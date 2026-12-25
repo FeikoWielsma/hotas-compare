@@ -4,7 +4,6 @@ import {
   deriveComponentStats,
   resolvePrice,
   displayPrice,
-  checkMountCompatibility,
   scoreItemForUseCase,
 } from './derive';
 import { ComponentSchema, type Component, type MountStandard } from './schema';
@@ -99,7 +98,7 @@ describe('resolvePrice', () => {
         currency: 'EUR' as const,
         amount: 289,
         incl_vat: true,
-        store: 'virpil-controls.eu',
+        url: 'https://store.test', store: 'virpil-controls.eu',
         verified: '2026-10-01',
         kind: 'official' as const, source: 'manual' as const,
       },
@@ -108,7 +107,7 @@ describe('resolvePrice', () => {
         currency: 'USD' as const,
         amount: 299,
         incl_vat: false,
-        store: 'virpil-controls.us',
+        url: 'https://store.test', store: 'virpil-controls.us',
         verified: '2026-05-01', // Stale! (> 90 days before Oct 2026)
         kind: 'official' as const, source: 'manual' as const,
       },
@@ -132,126 +131,6 @@ describe('resolvePrice', () => {
   });
 });
 
-describe('checkMountCompatibility', () => {
-  const base: Component = {
-    brand: 'virpil',
-    name: 'VPC MongoosT-50CM3 Base',
-    category: 'base',
-    status: 'current',
-    handedness: 'n/a',
-    mount: {
-      accepts: ['virpil-grip', 'tm-din5'],
-    },
-    controls: [],
-    connectivity: { standalone_usb: true },
-    use_case_fit: {
-      modern_jet: 5,
-      heli: 5,
-      ww2: 4,
-      ga: 3,
-      airliner: 2,
-      space_hotas: 4,
-      space_hosas: 4,
-    },
-    prices: [],
-    external_reviews: [],
-    upgrade_paths: [],
-    verification: 'verified',
-    sources: [],
-    images: [],
-  };
-
-  const gripAlpha: Component = {
-    brand: 'virpil',
-    name: 'Constellation Alpha Prime',
-    category: 'grip',
-    status: 'current',
-    handedness: 'right',
-    mount: {
-      provides: 'virpil-grip',
-    },
-    controls: [],
-    connectivity: { standalone_usb: false },
-    use_case_fit: {
-      modern_jet: 5,
-      heli: 4,
-      ww2: 4,
-      ga: 2,
-      airliner: 1,
-      space_hotas: 5,
-      space_hosas: 5,
-    },
-    prices: [],
-    external_reviews: [],
-    upgrade_paths: [],
-    verification: 'verified',
-    sources: [],
-    images: [],
-  };
-
-  const gripVkb: Component = {
-    brand: 'vkb',
-    name: 'Space Combat Grip (SCG)',
-    category: 'grip',
-    status: 'current',
-    handedness: 'right',
-    mount: {
-      provides: 'vkb-rev-b',
-    },
-    controls: [],
-    connectivity: { standalone_usb: false },
-    use_case_fit: {
-      modern_jet: 4,
-      heli: 3,
-      ww2: 3,
-      ga: 2,
-      airliner: 1,
-      space_hotas: 5,
-      space_hosas: 5,
-    },
-    prices: [],
-    external_reviews: [],
-    upgrade_paths: [],
-    verification: 'verified',
-    sources: [],
-    images: [],
-  };
-
-  it('detects compatible grip and base directly', () => {
-    const res = checkMountCompatibility(base, gripAlpha);
-    expect(res.compatible).toBe(true);
-  });
-
-  it('detects incompatible grip and base', () => {
-    const res = checkMountCompatibility(base, gripVkb);
-    expect(res.compatible).toBe(false);
-    expect(res.reason).toContain('Base accepts [virpil-grip, tm-din5]');
-  });
-
-  it('detects compatibility through bridge standard', () => {
-    const standardsMap = new Map<string, MountStandard>([
-      [
-        'tm-warthog-grip',
-        {
-          name: 'TM Warthog Grip Mount',
-          description: 'Thrustmaster Warthog connector',
-          physical_type: 'thread_collar',
-          compatible_with: ['tm-din5'],
-        },
-      ],
-    ]);
-
-    const tmGrip: Component = {
-      ...gripAlpha,
-      mount: { provides: 'tm-warthog-grip' },
-    };
-
-    const res = checkMountCompatibility(base, tmGrip, standardsMap);
-    expect(res.compatible).toBe(true);
-    expect(res.reason).toContain('Compatible via standard bridge');
-  });
-});
-
 describe('scoreItemForUseCase', () => {
   it('combines use-case fit and editorial scores correctly', () => {
     const useCaseFit = {
@@ -271,7 +150,7 @@ describe('scoreItemForUseCase', () => {
 });
 
 describe('displayPrice', () => {
-  const base = { currency: 'EUR' as const, store: 'virpil-controls.eu', verified: '2026-10-24', kind: 'official' as const, source: 'manual' as const };
+  const base = { currency: 'EUR' as const, url: 'https://store.test', store: 'virpil-controls.eu', verified: '2026-10-24', kind: 'official' as const, source: 'manual' as const };
 
   it('adds estimated VAT to ex-VAT EU and UK prices', () => {
     const eu = displayPrice({ ...base, region: 'EU', amount: 199.95, incl_vat: false });

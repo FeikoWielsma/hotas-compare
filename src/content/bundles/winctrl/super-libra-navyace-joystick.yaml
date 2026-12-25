@@ -18,9 +18,10 @@ prices:
   amount: 164.09
   incl_vat: true
   store: eu.winctrl.com
-  url: https://eu.winctrl.com/mobileview/goods-details.html?id=317
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.winctrl.com/view/goods-details.html?id=317
+  verified: '2026-12-23'
+  source: feed
+  availability: end_of_life
 verification: draft
 sources:
 - https://eu.winctrl.com/mobileview/goods-details.html?id=317

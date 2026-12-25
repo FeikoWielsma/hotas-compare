@@ -14,28 +14,7 @@ components:
   - vkb/stecs-throttle-standard
   - vkb/gladiator-nxt-evo-base
   - vkb/scg-space-combat-grip-r
-prices:
-  - region: EU
-    currency: EUR
-    amount: 445
-    incl_vat: true
-    store: flightsimcontrols.com
-    verified: '2026-10-01'
-    source: manual
-  - region: UK
-    currency: GBP
-    amount: 383
-    incl_vat: true
-    store: flightsimcontrols.com
-    verified: '2026-10-01'
-    source: manual
-  - region: US
-    currency: USD
-    amount: 423
-    incl_vat: false
-    store: vkbcontrollers.com
-    verified: '2026-10-01'
-    source: manual
+prices: []
 verification: draft
 sources:
   - https://vkbcontrollers.com/products/stecs-throttle-system-standard
@@ -47,3 +26,6 @@ images:
   - file: /images/vkb/stecs-standard-gladiator-hotas-stick.webp
     source: https://vkbsimcontrollers.com/products/gladiator-nxt-evo-space-combat-edition-right-hand-us
     caption: Gladiator NXT EVO Space Combat Edition, right hand
+buy_as:
+- vkb/stecs-throttle-standard
+- vkb/gladiator-nxt-evo-sce-r

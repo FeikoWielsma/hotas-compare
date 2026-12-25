@@ -108,28 +108,34 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 219.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/cdt-aeromax-lz-flightstick-omnithrottle.html
-  verified: '2026-10-19'
-  source: manual
+  amount: 269.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/cdt-aeromax-lz-flightstick
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
-  amount: 219.95
+  amount: 229.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/cdt-aeromax-lz-flightstick-omnithrottle.html
-  verified: '2026-10-19'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/cdt-aeromax-lz-flightstick
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 219.95
+      verified: '2026-10-19'
+  availability: in_stock
 - region: US
   currency: USD
   amount: 249.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/cdt-aeromax-lz-flightstick-omnithrottle.html
-  verified: '2026-10-19'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/cdt-aeromax-lz-flightstick
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews:
   - reviewer: mysh
     url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1033s
@@ -140,7 +146,7 @@ external_reviews:
     url: https://www.youtube.com/watch?v=2z54NHzy_Gc
     summary: "Left-hand twist variant. Metal cam and spring with clutches in a compact standalone body."
     tag: recommended
-    date: '2026-09-15'
+    date: '2025-11-23'
 verification: draft
 sources:
   - https://virpil-controls.eu/cdt-aeromax-r-flightstick.html
@@ -148,3 +154,9 @@ images:
   - file: /images/virpil/cdt-aeromax-lz-flightstick.jpg
     source: https://virpil-controls.eu/cdt-aeromax-lz-flightstick-omnithrottle.html
     caption: VPC CDT-Aeromax [LZ] Flightstick
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+off_hand: true

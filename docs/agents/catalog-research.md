@@ -16,6 +16,14 @@ For an extended research run, finish each batch with supported corrections, rema
 - Price entries may include `history: [{amount, verified}]` for previous observations in the same currency and listing context. Keep entries oldest first (newest last), capped at the last 10 unique amount/date pairs. `pnpm prices:refresh --write` records the previous amount and verification date only when the amount changes; `--touch` alone does not add history.
 - For prices, preserve currency, region, VAT treatment, price basis, and exact listing. Separate deposits, sale/street prices, and full purchase prices. Treat blocked or JavaScript-only pages as unverifiable until inspected, rather than declaring their products unavailable.
 
+## Facts that cost buyers money
+
+- A connector that fits is not evidence that it works. Record `mount.accepts` only when a maker says so, `accepts_limited` when it warns that functions are missing, and `also_accepts` for single parts it names.
+- List every piece in a box, repeated when there are several. When no store sells a set as one product, use `buy_as` instead of a price.
+- Every price needs the exact listing. Pin the variant (`?variant=`, `#variant=` or `&sku_id=`): stores change their default configuration, and it differs per region.
+- A console that a maker does not mention stays `unknown`; the site shows it as "not listed by the maker". Use `xbox_requires`/`ps5_requires` when support depends on another product.
+- Check that a cited page is specific: some sites answer any address with the same page.
+
 ## Integrate and verify
 
 For each changed field, provide the previous value, proposed value, and evidence. Retain conflicts when the evidence cannot resolve them. Inspect affected bundle references, derived counts, regional displays, and images as applicable, using the [delivery workflow](delivery.md).

@@ -14,24 +14,29 @@ platform_compatibility:
 status: current
 components:
 - vkb/gunfighter-iv-base
-- vkb/scg-space-combat-grip-l
+- vkb/scg-premium-grip-gunfighter-mk-iv-l
 prices:
 - region: US
   currency: USD
   amount: 339.0
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/gunfighter-iv-space-combat-edition-tabletop-left-hand-us
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/gunfighter-iv-space-combat-edition-tabletop-left-hand-us?variant=48188725625051
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 427.0
+  amount: 437
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/gunfighter-iv-space-combat-edition-premium/
-  verified: '2026-10-21'
-  source: manual
+  url: https://flightsimcontrols.com/product/gunfighter-iv-space-combat-edition-premium/?attribute_hand=Left#variant=420552
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 427
+      verified: '2026-10-21'
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gunfighter-iv-space-combat-edition-tabletop-left-hand-us

@@ -27,8 +27,14 @@ controls:
   label: Landing-gear lever
   location: panel
   source: https://flyhoneycomb.com/products/foxtrot-takeoff-kit
+- type: toggle
+  count: 2
+  ways: 2
+  location: panel
+  label: Engine switches
+  source: https://flyhoneycomb.com/products/foxtrot-takeoff-kit
 controls_evidence:
-  coverage: complete
+  coverage: partial
   source: https://flyhoneycomb.com/products/foxtrot-takeoff-kit
   checked: '2026-10-19'
   notes: Throttle Box is also sold bundled with Foxtrot Takeoff Kit; source page describes
@@ -87,3 +93,8 @@ platform_compatibility:
     PS5 is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/foxtrot-takeoff-kit
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

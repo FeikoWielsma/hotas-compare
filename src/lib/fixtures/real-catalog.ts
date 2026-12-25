@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parse } from 'yaml';
+import { parseYaml } from '../../../scripts/content';
 import { BrandSchema, BundleSchema, ComponentSchema, FamilySchema, MountStandardSchema, ReviewerSchema, SetupSchema } from '../schema';
 
 const schemas = {
@@ -14,6 +14,6 @@ export function readContentCollections(): Record<string, { id: string; data: unk
   return Object.fromEntries(Object.entries(schemas).map(([name, [dir, schema]]) => {
     const base = path.join(root, dir);
     const files = fs.readdirSync(base, { recursive: true }).filter((file): file is string => typeof file === 'string' && /\.ya?ml$/.test(file));
-    return [name, files.map((file) => ({ id: file.replace(/\\/g, '/').replace(/\.ya?ml$/, ''), data: schema.parse(parse(fs.readFileSync(path.join(base, file), 'utf8'))) }))];
+    return [name, files.map((file) => ({ id: file.replace(/\\/g, '/').replace(/\.ya?ml$/, ''), data: schema.parse(parseYaml(fs.readFileSync(path.join(base, file), 'utf8'))) }))];
   }));
 }

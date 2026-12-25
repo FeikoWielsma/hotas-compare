@@ -6,15 +6,7 @@ components:
 - honeycomb/alpha-flight-controls-yoke
 - honeycomb/bravo-throttle-quadrant
 - honeycomb/charlie-rudder-pedals
-prices:
-- region: EU
-  currency: EUR
-  amount: 799.99
-  incl_vat: true
-  store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/captains-bundle
-  verified: '2026-10-21'
-  source: manual
+prices: []
 verification: draft
 images:
 - file: /images/honeycomb/captains-bundle.webp

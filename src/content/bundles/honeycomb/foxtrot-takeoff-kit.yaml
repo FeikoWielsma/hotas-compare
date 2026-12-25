@@ -11,17 +11,19 @@ prices:
   amount: 179.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/foxtrot-takeoff-kit
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/foxtrot-takeoff-kit?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 179.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/foxtrot-takeoff-kit
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 images:
 - file: /images/honeycomb/foxtrot-takeoff-kit.webp

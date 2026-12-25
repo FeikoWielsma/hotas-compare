@@ -81,9 +81,10 @@ prices:
   amount: 67.15
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/scg-add-on-grip-for-gunfighter-iv-copy
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/scg-add-on-grip-for-gunfighter-iv-copy?variant=48208908648667
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/scg-add-on-grip-for-gunfighter-iv-copy
@@ -91,3 +92,8 @@ images:
 - file: /images/vkb/scg-standard-grip-gunfighter-mk-iii-r.jpg
   source: https://vkbsimcontrollers.com/products/scg-add-on-grip-for-gunfighter-iv-copy
   caption: SCG Standard Add-On Grip for Gunfighter Mk.III (Right)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

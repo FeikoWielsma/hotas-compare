@@ -64,24 +64,28 @@ prices:
   amount: 349.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/charlie-rudder-pedals
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/charlie-rudder-pedals?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
-  amount: 299
+  amount: 289.99
   incl_vat: true
-  store: honeycomb.com
-  verified: '2026-10-01'
-  source: manual
+  store: eu.flyhoneycomb.com
+  verified: '2026-12-23'
+  source: feed
+  url: https://eu.flyhoneycomb.com/products/charlie-rudder-pedals?country=GB
+  availability: in_stock
 - region: US
   currency: USD
   amount: 349.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/charlie-rudder-pedals
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 images:
   - file: /images/honeycomb/charlie-rudder-pedals.jpg
@@ -96,3 +100,11 @@ platform_compatibility:
   notes: Official page lists XBOX only in addition to Alpha XPC and XBOX Hub. PS5 is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/charlie-rudder-pedals
+  xbox_requires:
+    any_of:
+    - honeycomb/alpha-flight-controls-xpc
+    note: Also needs the Honeycomb Xbox Hub.
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

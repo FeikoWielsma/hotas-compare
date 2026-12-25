@@ -79,7 +79,7 @@ export function tierLineName(part: { name: string; tier_line?: string }, familyN
   return part.tier_line ?? familyName ?? variantName(part.name);
 }
 
-/** Stored fit scores are whole numbers from 1 to 5. */
+/** The whole 1–5 score a fit value rounds to. Baseline and duel scores are stored whole; tier-list scores keep decimals. */
 export const toFitScore = (score: number) => Math.min(5, Math.max(1, Math.round(score)));
 
 /**

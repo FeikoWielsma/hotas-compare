@@ -86,15 +86,7 @@ use_case_fit:
   space_hotas: 5
   space_hosas: 5
 use_case_fit_source: community
-prices:
-- region: US
-  currency: USD
-  amount: 94.05
-  incl_vat: false
-  store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-us
-  verified: '2026-10-19'
-  source: manual
+prices: []
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-us
@@ -102,3 +94,8 @@ images:
 - file: /images/vkb/stecs-stg-grip-r.jpg
   source: https://vkbsimcontrollers.com/products/stecs-space-throttle-system-mini-us
   caption: STECS Space Throttle Add-On Grip (STG) Right-Hand
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

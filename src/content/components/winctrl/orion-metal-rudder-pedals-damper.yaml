@@ -69,28 +69,43 @@ tier_line: Orion Metal Flight Rudder Pedals
 prices:
 - region: UK
   currency: GBP
-  amount: 348.72
+  amount: 296.41
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/546.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=546
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 348.72
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 348.72
+  sale_ends: '2026-12-31'
 - region: EU
   currency: EUR
-  amount: 325.02
+  amount: 276.27
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=546
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 325.02
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 325.02
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 341.85
+  amount: 316.84
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=546
-  verified: '2026-10-21'
-  source: manual
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=546
+  verified: '2026-12-23'
+  source: feed
+  availability: preorder
+  list_amount: 372.75
+  sale_ends: '2026-12-31'
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3275s
@@ -103,3 +118,7 @@ images:
 - file: /images/winctrl/orion-metal-rudder-pedals-damper.jpg
   source: https://eu.winctrl.com/view/goods-details.html?id=546
   caption: Orion Metal Flight Rudder Pedals with Damper
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

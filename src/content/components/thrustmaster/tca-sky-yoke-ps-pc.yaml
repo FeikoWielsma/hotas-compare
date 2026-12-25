@@ -148,3 +148,7 @@ images:
 - file: /images/thrustmaster/tca-sky-yoke-ps-pc.webp
   source: https://eshop.thrustmaster.com/media/catalog/product/o/c/oc_whitebg-tcaskyyoke_sony-2_1000x1000.jpg
   caption: TCA SKY YOKE (PlayStation / PC)
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

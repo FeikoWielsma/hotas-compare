@@ -15,6 +15,7 @@ mount:
   provides: null
   accepts:
   - virpil-grip
+  - tm-din5
 placement: mount_only
 controls:
 - type: button
@@ -70,28 +71,37 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 749.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/atlas-pro-ffb-base.html
-  verified: '2026-10-21'
-  source: manual
+  amount: 979.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/atlas-pro-ffb-base
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
-  amount: 789.95
+  amount: 849.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/atlas-pro-ffb-base.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/atlas-pro-ffb-base
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 789.95
+    verified: '2026-10-21'
+  availability: in_stock
 - region: US
   currency: USD
-  amount: 889.95
+  amount: 939.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/atlas-pro-ffb-base.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/atlas-pro-ffb-base
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 889.95
+    verified: '2026-10-21'
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1807s
@@ -105,3 +115,9 @@ images:
 - file: /images/virpil/atlas-pro-ffb-base.png
   source: https://virpil-controls.eu/atlas-pro-ffb-base.html
   caption: VPC ATLAS PRO FFB Base
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

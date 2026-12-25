@@ -46,28 +46,35 @@ platform_compatibility:
 prices:
   - region: US
     currency: USD
-    amount: 179.99
+    amount: 119.99
     incl_vat: false
     store: logitechg.com
     url: https://www.logitechg.com/en-us/shop/p/flight-simulator-instrument-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    history:
+    - amount: 179.99
+      verified: '2026-10-21'
+    availability: out_of_stock
+    list_amount: 179.99
   - region: UK
     currency: GBP
     amount: 139.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/en-gb/shop/p/flight-simulator-instrument-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    availability: out_of_stock
   - region: EU
     currency: EUR
     amount: 159.99
     incl_vat: true
     store: logitechg.com
     url: https://www.logitechg.com/de-de/shop/p/flight-simulator-instrument-panel
-    verified: '2026-10-21'
+    verified: '2026-12-23'
     source: manual
+    availability: out_of_stock
 verification: draft
 sources:
   - https://www.logitechg.com/en-us/shop/p/flight-simulator-instrument-panel

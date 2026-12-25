@@ -13,28 +13,7 @@ status: current
 components:
 - vkb/gunfighter-iv-base
 - vkb/mcg-ultimate-grip
-prices:
-- region: EU
-  currency: EUR
-  amount: 560
-  incl_vat: true
-  store: flightsimcontrols.com
-  verified: '2026-10-01'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 482
-  incl_vat: true
-  store: flightsimcontrols.com
-  verified: '2026-10-01'
-  source: manual
-- region: US
-  currency: USD
-  amount: 532
-  incl_vat: false
-  store: vkbcontrollers.com
-  verified: '2026-10-01'
-  source: manual
+prices: []
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3096s
@@ -48,3 +27,6 @@ images:
   - file: /images/vkb/gunfighter-iv-mcg-ultimate.jpg
     source: https://vkbsimcontrollers.com/products/gunfighter-iv-modern-combat-edition-ultimate-tabletop-us-1
     caption: Gunfighter Mk.IV with MCG Ultimate
+buy_as:
+- vkb/gunfighter-iv-base
+- vkb/mcg-ultimate-grip

@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogItem } from './catalog';
 import { deriveControlsSummary, resolvePrice } from './derive';
-import { resolveCatalogRegion } from './catalog';
-import { filterCatalog, groupCatalog, groupHandVariants, handVariant, matchScore, rankReasons, type CatalogGroup } from './catalog-filter';
+import { resolveItemRegion } from './catalog-ui';
+import { filterCatalog, groupCatalog, groupHandVariants, handVariant, matchScore, type CatalogGroup } from './catalog-filter';
 
 function item(overrides: Partial<CatalogItem> = {}): CatalogItem {
   return {
     id: 'test/stick', slug: 'test/stick', name: 'Test Stick', brand: 'test', brandName: 'Test Flight',
-    category: 'stick_fixed', item_type: 'component', status: 'current', verification: 'draft',
+    category: 'stick_fixed', item_type: 'component', status: 'current',
     prices: [], region: 'EU', resolvedPrice: resolvePrice([], 'EU'),
     totalAxes: 0, totalLogicalButtons: 0, hasMinistick: false, hasBrakeAxis: false,
     controlsSummary: deriveControlsSummary([]), sensor: null, usesPotentiometers: false, gimbal: null,
-    use_case_fit: { modern_jet: 1, space_hosas: 1, space_hotas: 1, heli: 1, ga: 1, airliner: 1, ww2: 1 },
+    fitRanked: [], use_case_fit: { modern_jet: 1, space_hosas: 1, space_hotas: 1, heli: 1, ga: 1, airliner: 1, ww2: 1 },
     images: [], componentIds: [], formerBrandNames: [], handedness: [],
     mechanics: { forceAdjustable: 'Unknown', cams: 'Unknown', damping: 'Unknown' }, leverCount: 0,
     ...overrides,
   };
 }
-const price = (amount: number) => resolvePrice([{ region: 'EU', currency: 'EUR', amount, store: 'Test', verified: '2026-10-01', incl_vat: true, kind: 'official', source: 'manual' }], 'EU');
+const price = (amount: number) => resolvePrice([{ region: 'EU', currency: 'EUR', amount, store: 'Test', url: 'https://store.test', verified: '2026-10-01', incl_vat: true, kind: 'official', source: 'manual' }], 'EU');
 
 describe('catalog filters', () => {
   it('lists yoke bases under the Yoke filter as well as Base, and finds yoke parts by name', () => {
@@ -58,9 +58,9 @@ describe('catalog filters', () => {
     expect(filterCatalog([supported, unsupported, item({ id: 'unknown' })], { platform: 'xbox' })).toEqual([supported]);
     expect(filterCatalog([supported, unsupported], { platform: 'ps5' })).toEqual([]);
   });
-  it('combines search, category, brand, numeric, feature, handedness, type, price and fit requirements', () => {
+  it('combines search, category, brand, numeric, feature, handedness, type, and price requirements', () => {
     const match = item({ totalAxes: 4, totalLogicalButtons: 24, sensor: 'hall', hasMinistick: true, hasBrakeAxis: true, handedness: ['left'], resolvedPrice: price(150), use_case_fit: { modern_jet: 5, space_hosas: 4, space_hotas: 4, heli: 3, ga: 2, airliner: 2, ww2: 3 } });
-    const filters = { search: 'flight hall', categories: ['stick_fixed'], brands: ['test'], minimum: 100, maximum: 200, minimumAxes: 4, minimumInputs: 20, sensors: true, ministick: true, brake: true, handedness: 'left', itemType: 'component', priceAvailability: 'available', fit: 'modern_jet', minimumFit: 4 };
+    const filters = { search: 'flight hall', categories: ['stick_fixed'], brands: ['test'], minimum: 100, maximum: 200, minimumAxes: 4, minimumInputs: 20, sensors: true, ministick: true, brake: true, handedness: 'left', itemType: 'component', priceAvailability: 'available' };
     expect(filterCatalog([match, item(), { ...match, id: 'wrong', handedness: ['right'] }], filters)).toEqual([match]);
     expect(filterCatalog([match], { ...filters, minimumInputs: 25 })).toEqual([]);
     expect(filterCatalog([match], { ...filters, itemType: 'bundle' })).toEqual([]);
@@ -89,14 +89,14 @@ describe('catalog filters', () => {
     expect(filterCatalog(items, { sort: 'price-low' })).toEqual([low, high, unknown]);
     expect(items).toEqual([unknown, high, low]);
     expect(filterCatalog([unknown], { maximum: 1000 })).toEqual([]);
-    const euItem = item({ prices: [{ region: 'EU', currency: 'EUR', amount: 100, store: 'Test', verified: '2026-10-01', incl_vat: true, kind: 'official', source: 'manual' }], resolvedPrice: price(100) });
-    expect(filterCatalog([resolveCatalogRegion(euItem, 'US')], { priceAvailability: 'available' })).toEqual([]);
+    const euItem = item({ prices: [{ region: 'EU', currency: 'EUR', amount: 100, store: 'Test', url: 'https://store.test', verified: '2026-10-01', incl_vat: true, kind: 'official', source: 'manual' }], resolvedPrice: price(100) });
+    expect(filterCatalog([resolveItemRegion(euItem, 'US')], { priceAvailability: 'available' })).toEqual([]);
     expect(filterCatalog([euItem], { priceAvailability: 'available' })).toEqual([euItem]);
   });
 
-  it('matches former brand names, preserves exact handedness and supports combined GA / airliner fit', () => {
+  it('matches former brand names, preserves exact handedness', () => {
     const ambi = item({ formerBrandNames: ['Old Brand'], handedness: ['ambi'], use_case_fit: { modern_jet: 1, space_hosas: 1, space_hotas: 1, heli: 1, ga: 2, airliner: 5, ww2: 1 } });
-    expect(filterCatalog([ambi], { search: 'old brand', handedness: 'ambi', fit: 'ga_airliner', minimumFit: 4 })).toEqual([ambi]);
+    expect(filterCatalog([ambi], { search: 'old brand', handedness: 'ambi' })).toEqual([ambi]);
     expect(filterCatalog([ambi], { handedness: 'right' })).toEqual([]);
   });
 
@@ -119,7 +119,7 @@ describe('catalog filters', () => {
     const reviewedTwin = item({ id: 'twin', name: 'Twin', use_case_fit: fit(4, 4), reviewTag: 'recommended' });
     const ids = (filters: Parameters<typeof filterCatalog>[1]) => filterCatalog([jet, both, warbird, reviewedTwin], filters).map(({ id }) => id);
     expect(ids({ sort: 'match', fits: ['modern_jet', 'ww2'] })).toEqual(['twin', 'both', 'jet', 'warbird']);
-    expect(ids({ sort: 'match', fits: ['ww2'] })).toEqual(['warbird', 'twin', 'both', 'jet']);
+    expect(ids({ sort: 'match', fits: ['ww2'] })).toEqual(['warbird', 'twin', 'both']);
     expect(ids({ sort: 'fit:modern_jet', fits: ['modern_jet', 'ww2'] })).toEqual(['jet', 'twin', 'both', 'warbird']);
     expect(matchScore(both, ['modern_jet', 'ww2'])).toBe(4);
     expect(matchScore(both, [])).toBeNull();
@@ -131,13 +131,6 @@ describe('catalog filters', () => {
     const unknown = item({ id: 'u' });
     expect(filterCatalog([pincer, cam, unknown], { gimbalTypes: ['pincer', 'cam_and_spring'] }).map((i) => i.id).sort()).toEqual(['c', 'p']);
     expect(filterCatalog([pincer, cam, unknown], {})).toHaveLength(3);
-  });
-
-  it('explains the Recommended rank in plain words', () => {
-    const use_case_fit = { modern_jet: 5, space_hosas: 1, space_hotas: 4, heli: 1, ga: 1, airliner: 1, ww2: 1 };
-    const reasons = rankReasons(item({ reviewTag: 'recommended', latestReview: { reviewer: 'mysh', reviewerName: 'Mysh', tag: 'recommended', url: 'https://x.test', summary: '', date: '2026-10-24' }, use_case_fit, verification: 'verified' }));
-    expect(reasons).toEqual(['Best fit 4.5/5', 'Mysh: recommended', 'Main flight control', 'Specs verified', 'Currently sold', 'First 12 cards spread across flying styles, categories, brands and gimbal types; family variants share one place']);
-    expect(rankReasons(item({ reviewTag: 'avoid', latestReview: { reviewer: 'mysh', reviewerName: 'Mysh', tag: 'avoid', url: 'https://x.test', summary: '', date: '2026-10-24' } }))).toContain('Mysh: avoid (ranked lower)');
   });
 
   it('recognises left/right naming styles and keeps non-hand variants apart', () => {
@@ -162,7 +155,8 @@ describe('catalog filters', () => {
 });
 
 describe('catalog family grouping', () => {
-  it('diversifies a representative first page by cards while keeping hidden parts and avoid out', () => {    const best = (style: keyof CatalogItem['use_case_fit']) => ({ modern_jet: 1, space_hosas: 1, space_hotas: 1, heli: 1, ga: 1, airliner: 1, ww2: 1, [style]: 1.2 });
+  it('diversifies a representative first page by cards while keeping hidden parts and avoid out', () => {
+    const best = (style: keyof CatalogItem['use_case_fit']) => ({ modern_jet: 1, space_hosas: 1, space_hotas: 1, heli: 1, ga: 1, airliner: 1, ww2: 1, [style]: 1.2 });
     const fixture = [
       ...Array.from({ length: 10 }, (_, i) => item({ id: `family-${i}`, name: `Family ${i}`, category: 'throttle', brand: 'alpha', reviewTag: 'recommended', family: { id: 'alpha/throttle', name: 'Throttle', axis: 'Size', label: `${i}`, tier: i } })),
       ...Array.from({ length: 8 }, (_, i) => item({ id: `stick-${i}`, name: `Stick ${i}`, brand: 'alpha', reviewTag: 'recommended' })),
@@ -201,8 +195,6 @@ describe('catalog family grouping', () => {
     const part = item({ id: 'part', category: 'grip', use_case_fit: fits(4) });
     const betterPart = item({ id: 'better-part', category: 'base', use_case_fit: fits(5) });
     expect(filterCatalog([part, stick, bundle, betterPart], { sort: 'featured' }).map((i) => i.id)).toEqual(['better-part', 'bundle', 'stick', 'part']);
-    expect(rankReasons(bundle)).toContain('Complete setup bundle');
-    expect(rankReasons(part)).toContain('Separate part or module (lower setup priority)');
   });
 
   it('spreads the first cards across flying styles and gimbal types instead of one strong niche', () => {

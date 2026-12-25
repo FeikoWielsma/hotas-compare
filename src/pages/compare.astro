@@ -2,10 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import JournalHeader from '../components/JournalHeader.astro';
 import CompareView from '../components/CompareView.svelte';
-import { getCatalogItems } from '../lib/catalog';
-const items = await getCatalogItems();
 ---
 <BaseLayout title="Compare hardware" noindex>
   <JournalHeader compact title="Compare" description="Up to four products, side by side." />
-  <CompareView client:load initialItems={items} />
+  <CompareView client:load />
+  <noscript>Enable JavaScript to compare hardware. You can also <a href="/">browse the hardware catalog</a>.</noscript>
 </BaseLayout>

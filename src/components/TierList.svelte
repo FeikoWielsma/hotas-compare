@@ -7,7 +7,40 @@
 
   let { items }: { items: TierItem[] } = $props();
 
-  const NAME_KEY = 'hotas-tier-name';
+  const NAME_KEY = 'hotas-tier-name', LISTS_KEY = 'hotas-tier-lists';
+  type Saved = Record<string, [string, Tier][]>;
+  /** The visitor's own lists by style and group, best first. They live here, not in the address: only a copied link is "someone's list". */
+  let saved: Saved = {};
+  const listKey = () => `${useCase}/${group}`;
+  /** The list as it was before the last wholesale change, so nothing is lost to one click. */
+  let undo = $state.raw<{ tiers: Map<string, Tier>; sharedBy: string | null; own: [string, Tier][] | undefined } | null>(null);
+  /** Address of the shared list on screen, so it can be passed on or returned to unchanged. */
+  let sharedLink = '';
+  const snapshot = () => ({ tiers, sharedBy, own: readLists()[listKey()] });
+  function replaceList(next: () => void) { undo = snapshot(); next(); sharedBy = null; selected = null; save([...tiers]); }
+  function undoReplace() {
+    if (!undo) return;
+    ({ tiers, sharedBy } = undo);
+    save(undo.own);
+    if (sharedBy) history.replaceState(history.state, '', sharedLink);
+    undo = null;
+  }
+  /** Another tab may have saved a different list since, so always start from what is stored. */
+  function readLists(): Saved {
+    try { saved = JSON.parse(localStorage.getItem(LISTS_KEY) ?? 'null') ?? saved; } catch { /* Keep what this page knows. */ }
+    return saved;
+  }
+  function save(list: [string, Tier][] | undefined) {
+    const { [listKey()]: _, ...others } = readLists();
+    saved = list ? { ...others, [listKey()]: list } : others;
+    try { localStorage.setItem(LISTS_KEY, JSON.stringify(saved)); } catch { /* Storage can be disabled; the list lasts as long as the page. */ }
+  }
+  /** The visitor's own list if there is one, otherwise the site's scores to start from. */
+  function open() {
+    const own = readLists()[listKey()];
+    if (own) tiers = new Map(own.filter(([id, tier]) => itemById.has(id) && TIERS.includes(tier)));
+    else fromSite();
+  }
   const ids = items.flatMap((item) => item.members);
   const itemById = new Map(items.map((item) => [item.id, item]));
   const caseLabel = (u: UseCase) => useCases.find((c) => c.key === u)!.label;
@@ -47,8 +80,8 @@
     tiers = new Map(scored.map((item) => [item.id, tierOfFit(item.fit[useCase])]));
   }
   function choose(nextCase: UseCase, nextGroup: FitGroup) {
-    useCase = nextCase; group = nextGroup; sharedBy = null; selected = null; filter = ''; status = '';
-    fromSite();
+    useCase = nextCase; group = nextGroup; sharedBy = null; selected = null; filter = ''; status = ''; undo = null;
+    open();
   }
   /** Put a part at the end of a tier, or just before another ranked part. */
   function move(id: string, tier: Tier | null, before: string | null = null) {
@@ -57,7 +90,13 @@
       const at = before ? entries.findIndex(([key]) => key === before) : -1;
       entries.splice(at < 0 ? entries.length : at, 0, [id, tier]);
     }
-    tiers = new Map(entries); status = ''; sharedBy = null;
+    changed(entries);
+  }
+  /** Moving a part in someone's list makes a copy of your own; the list you had can be brought back. */
+  function changed(entries: [string, Tier][]) {
+    if (sharedBy) undo = snapshot();
+    else undo = null;
+    tiers = new Map(entries); status = ''; sharedBy = null; save([...tiers]);
   }
   /** Move a ranked part one place up (-1) or down (1) within its tier. */
   function nudge(id: string, step: -1 | 1) {
@@ -69,7 +108,7 @@
     const entries = [...tiers];
     const a = entries.findIndex(([key]) => key === id), b = entries.findIndex(([key]) => key === target);
     [entries[a], entries[b]] = [entries[b], entries[a]];
-    tiers = new Map(entries); status = ''; sharedBy = null;
+    changed(entries);
   }
   async function place(tier: Tier | null) {
     if (!selected) return;
@@ -85,7 +124,8 @@
     if (selected && selected !== id) document.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(selected)}"]`)?.focus();
   }
   function onKey(event: KeyboardEvent) {
-    if (!selected || (event.target instanceof Element && event.target.matches('input, select, textarea'))) return;
+    // Browser shortcuts such as Ctrl+0 and Alt+Left are not for the list.
+    if (event.ctrlKey || event.metaKey || event.altKey || !selected || (event.target instanceof Element && event.target.matches('input, select, textarea'))) return;
     if (/^[1-6]$/.test(event.key)) { event.preventDefault(); place(Number(event.key) as Tier); }
     else if (event.key === 's' || event.key === 'S') { event.preventDefault(); place(6); }
     else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && tiers.has(selected)) { event.preventDefault(); nudge(selected, event.key === 'ArrowLeft' ? -1 : 1); }
@@ -172,7 +212,7 @@
   const memberList = () => ({ useCase, group, by, tiers: expandTiers(items, tiers), order: expandOrder(items, tiers) });
   function shareUrl() {
     // An unedited shared list is passed on as-is, keeping its author.
-    if (sharedBy) return location.href;
+    if (sharedBy) return sharedLink;
     const url = new URL('/tiers', location.origin);
     url.search = serializeTierList(memberList()).toString();
     return url.href;
@@ -193,14 +233,14 @@
     // Registered by hand because it must be able to cancel scrolling once a touch drag has started.
     const holdScroll = (event: TouchEvent) => { if (drag) event.preventDefault(); };
     root.addEventListener('touchmove', holdScroll, { passive: false });
-    by = localStorage.getItem(NAME_KEY) ?? '';
+    try { by = localStorage.getItem(NAME_KEY) ?? ''; } catch { /* Storage can be disabled; the list still works. */ }
     const restore = () => {
       const shared = parseTierList(location.search, ids);
       if (shared && groupsWithItems.includes(shared.group)) {
         useCase = shared.useCase; group = shared.group; selected = null;
-        if (new URLSearchParams(location.search).has('r')) { tiers = collapseTiers(items, shared.tiers, shared.order); sharedBy = shared.by ?? 'someone'; }
-        else { sharedBy = null; fromSite(); }
-      } else fromSite();
+        if (new URLSearchParams(location.search).has('r')) { tiers = collapseTiers(items, shared.tiers, shared.order); sharedBy = shared.by ?? 'someone'; sharedLink = location.href; }
+        else { sharedBy = null; open(); }
+      } else open();
     };
     restore(); ready = true;
     window.addEventListener('popstate', restore);
@@ -210,9 +250,13 @@
     if (!ready) return;
     // While viewing someone's list, keep their link intact until it is edited.
     if (sharedBy) return;
-    history.replaceState(history.state, '', `${location.pathname}?${serializeTierList(memberList())}`);
+    history.replaceState(history.state, '', `${location.pathname}?${new URLSearchParams({ uc: useCase, g: group })}`);
   });
-  $effect(() => { if (ready) localStorage.setItem(NAME_KEY, by); });
+  $effect(() => {
+    const name = by;
+    if (!ready) return;
+    try { localStorage.setItem(NAME_KEY, name); } catch { /* Storage can be disabled. */ }
+  });
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -232,20 +276,21 @@
   </div>
 
   {#if sharedBy}
-    <p class="banner">You're looking at <b>{sharedBy}</b>'s list. Move anything to turn it into your own.</p>
+    <p class="banner">You're looking at <b>{sharedBy}</b>'s list. Move anything to make a copy of your own.</p>
   {/if}
 
   <div class="toolbar">
     <h2>{title}</h2>
     <span class="count">{rankedCount} of {groupItems.length} ranked</span>
-    <label class="check"><input type="checkbox" bind:checked={showSite} /> Show starting scores</label>
-    <button type="button" class="link" onclick={() => { fromSite(); sharedBy = null; }}>Reset to starting scores</button>
-    <button type="button" class="link" onclick={() => { tiers = new Map(); sharedBy = null; }}>Start blank</button>
+    <label class="check"><input type="checkbox" bind:checked={showSite} /> Show site scores</label>
+    <button type="button" class="link" onclick={() => replaceList(fromSite)}>Reset to site scores</button>
+    <button type="button" class="link" onclick={() => replaceList(() => { tiers = new Map(); })}>Start blank</button>
+    {#if undo}<button type="button" class="link" onclick={undoReplace}>Undo</button>{/if}
   </div>
 
-  <p class="hint">Tap a part, then pick its tier in the bar that appears, or press <kbd>S</kbd> or <kbd>5</kbd>–<kbd>1</kbd> (<kbd>0</kbd> to unrank). Order counts: best first within a tier. Drag a part before or after another (on a touch screen, hold it first), or use ◀ ▶ in the bar or <kbd>←</kbd> <kbd>→</kbd>. Leave parts you don't know unranked.</p>
+  <p class="hint">Tap a part to pick its tier, or drag it. Best goes first within a tier. Leave out what you don't know.<span class="keys"> Keys: <kbd>S</kbd>, <kbd>5</kbd>–<kbd>1</kbd> for a tier, <kbd>0</kbd> to unrank, <kbd>←</kbd> <kbd>→</kbd> to reorder.</span></p>
 
-  <div class="board">
+  <div class="board" role="list">
     {#each TIERS as tier (tier)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <div class="row t{tier}" class:target={!!selected} class:drop={drag?.target?.tier === tier} data-tier={tier} role="listitem" onclick={(e) => { if (e.target === e.currentTarget) place(tier); }}>
@@ -404,4 +449,5 @@
     .pool .tile { flex: none; width: calc((100% - .9rem) / 4.4); }
     .bar { border-inline: 0; }
   }
+  @media (hover: none) { .keys { display: none; } }
 </style>

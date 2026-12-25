@@ -1,17 +1,15 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CompareTray from '../components/CompareTray.svelte';
-import { isRegion, regionFromCountry } from '../lib/stores/region.svelte';
 
 interface Props {
   title?: string;
   description?: string;
   /** Open Graph image; the generated cards live in public/social/ (`pnpm social:cards`). */
   image?: string;
-  canonical?: string;
-  canonicalUrl?: string | URL;
   jsonLd?: string | object;
   noindex?: boolean;
   /** The page has its own search box; the header hides its search button. */
@@ -19,18 +17,16 @@ interface Props {
 }
 const {
   title = 'Flight sim hardware, compared',
-  description = 'Compare flight sticks, throttles, yokes and rudder pedals. Specs, regional prices, community fit scores and reviews from trusted sources.',
-  image = '/social/default.png', canonical, canonicalUrl: suppliedCanonical, jsonLd, noindex = false, pageSearch = false,
+  description = 'Compare flight sticks, throttles, yokes and rudder pedals. Specs, regional prices, fit scores and reviews from trusted sources.',
+  image = '/social/default.png', jsonLd, noindex = false, pageSearch = false,
 } = Astro.props;
 const pageTitle = `${title} | HOTAS Compare`;
 const socialCard = image.startsWith('/social/');
 // These pages either are the comparison or dock their own bar to the bottom of the screen.
 const trayHidden = ['/compare', '/tiers', '/wizard'].includes(Astro.url.pathname.replace(/\/$/, ''));
-const canonicalUrl = new URL(suppliedCanonical ?? canonical ?? Astro.url.pathname, Astro.site ?? 'https://hotas.razortek.nl');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://hotas.razortek.nl');
 // Escape HTML-sensitive characters so catalog text cannot terminate the script element.
 const structuredData = jsonLd == null ? undefined : JSON.stringify(typeof jsonLd === 'string' ? JSON.parse(jsonLd) : jsonLd).replace(/</g, '\\u003c');
-const cookieRegion = Astro.cookies.get('hotas_region')?.value;
-const initialRegion = isRegion(cookieRegion) ? cookieRegion : regionFromCountry(Astro.request.headers.get('CF-IPCountry'));
 ---
 
 <!doctype html>
@@ -57,18 +53,25 @@ const initialRegion = isRegion(cookieRegion) ? cookieRegion : regionFromCountry(
     {structuredData && <script type="application/ld+json" set:html={structuredData} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#bf421f" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <Font cssVariable="--font-dm-sans" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-barlow-condensed" preload={[{ subset: 'latin', weight: 700 }]} />
     <script is:inline>
       try { document.documentElement.classList.toggle('light', localStorage.getItem('hotas_theme') !== 'dark'); } catch {}
+      // Prices are built for the EU. Hide them for everyone else until regionStore has switched, or after 2 s regardless.
+      try {
+        const root = document.documentElement, saved = localStorage.getItem('hotas_region');
+        if (saved ? saved !== 'EU' : !/^Europe\/(?!London|Belfast)/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) {
+          root.setAttribute('data-region-pending', '');
+          setTimeout(() => root.removeAttribute('data-region-pending'), 2000);
+        }
+      } catch {}
     </script>
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <Navbar initialRegion={initialRegion} {pageSearch} />
-    <main id="main-content" tabindex="-1" data-pagefind-body data-pagefind-ignore={noindex ? 'all' : undefined}><slot /></main>
+    <Navbar {pageSearch} />
+    <main id="main-content" tabindex="-1"><slot /></main>
     <Footer />
     {!trayHidden && <CompareTray client:load />}
   </body>

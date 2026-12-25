@@ -14,26 +14,33 @@ platform_compatibility:
 status: current
 components:
 - vkb/gnx-thq
+- vkb/gnx-thq
 - vkb/sem-side-extension-module
 - vkb/gnx-fsm-ga
 - vkb/gnx-mfh
+- vkb/gnx-usb-controller-hid-main
 prices:
 - region: US
   currency: USD
-  amount: 325.0
+  amount: 325
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/gnx-dual-thq-sem-fsm-ga-combo-us
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 449.0
+  amount: 367
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/gnx-dual-thq-sem-fsm-ga-combo/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 449
+      verified: '2026-10-21'
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gnx-dual-thq-sem-fsm-ga-combo-us

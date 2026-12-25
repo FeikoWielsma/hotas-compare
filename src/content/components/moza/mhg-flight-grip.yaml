@@ -83,31 +83,45 @@ images:
 prices:
 - region: EU
   currency: EUR
-  amount: 109
+  amount: 99
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/mhg-flightstick
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 109
+    verified: '2026-10-19'
+  availability: in_stock
+  list_amount: 109
 - region: UK
   currency: GBP
-  amount: 99
+  amount: 89
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/mhg-flightstick
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 99
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 99
 - region: US
   currency: USD
-  amount: 99
+  amount: 89
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/mhg-flightstick
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 99
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 99
 software: MOZA Cockpit
 hardware:
-  axis_count: 1
   axes:
   - name: Twist Z
 physical:
@@ -127,3 +141,11 @@ platform_compatibility:
   notes: 'Connects to MOZA flight bases (AB9/AB6); compatible with PC flight simulation software via base connection.'
   sources:
   - https://cdn.shopify.com/s/files/1/0937/0802/6176/files/moza_mhg_flightsticks_manual.pdf?v=1779866649
+mount:
+  provides: moza-flight-qr
+  accepts: []
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

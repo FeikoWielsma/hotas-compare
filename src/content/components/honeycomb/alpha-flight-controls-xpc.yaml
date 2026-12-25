@@ -5,7 +5,7 @@ status: current
 release_year: 2022
 handedness: n/a
 mount:
-  provides: desk
+  provides: null
   accepts: []
 controls:
 - type: hat
@@ -103,24 +103,28 @@ prices:
   amount: 349.99
   incl_vat: true
   store: eu.flyhoneycomb.com
-  url: https://eu.flyhoneycomb.com/products/alpha-flight-controls-xpc
-  verified: '2026-10-21'
-  source: manual
+  url: https://eu.flyhoneycomb.com/products/alpha-flight-controls-xpc?country=DE
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
-  amount: 349
+  amount: 289.99
   incl_vat: true
-  store: honeycomb.com
-  verified: '2026-10-01'
-  source: manual
+  store: eu.flyhoneycomb.com
+  verified: '2026-12-23'
+  source: feed
+  url: https://eu.flyhoneycomb.com/products/alpha-flight-controls-xpc?country=GB
+  availability: in_stock
 - region: US
   currency: USD
   amount: 349.99
   incl_vat: false
   store: flyhoneycomb.com
   url: https://flyhoneycomb.com/products/alpha-flight-controls-xpc
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews: []
 verification: draft
 sources:
@@ -139,3 +143,7 @@ platform_compatibility:
     PS5 is not mentioned.
   sources:
   - https://flyhoneycomb.com/products/alpha-flight-controls-xpc
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

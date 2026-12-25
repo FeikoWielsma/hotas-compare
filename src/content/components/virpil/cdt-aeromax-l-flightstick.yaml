@@ -108,28 +108,34 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 199.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/cdt-aeromax-l-flightstick.html
-  verified: '2026-10-19'
-  source: manual
+  amount: 249.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/cdt-aeromax-l-flightstick
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
-  amount: 199.95
+  amount: 209.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/cdt-aeromax-l-flightstick.html
-  verified: '2026-10-19'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/cdt-aeromax-l-flightstick
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 199.95
+      verified: '2026-10-19'
+  availability: in_stock
 - region: US
   currency: USD
   amount: 229.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/cdt-aeromax-l-flightstick.html
-  verified: '2026-10-19'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/cdt-aeromax-l-flightstick
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews:
   - reviewer: mysh
     url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1033s
@@ -140,7 +146,7 @@ external_reviews:
     url: https://www.youtube.com/watch?v=2z54NHzy_Gc
     summary: "Left-handed variant of the compact all-metal cam and spring stick. Excellent option for dual-stick HOSAS."
     tag: recommended
-    date: '2026-09-15'
+    date: '2025-11-23'
 verification: draft
 sources:
   - https://virpil-controls.eu/cdt-aeromax-r-flightstick.html
@@ -148,3 +154,8 @@ images:
   - file: /images/virpil/cdt-aeromax-l-flightstick.jpg
     source: https://virpil-controls.eu/cdt-aeromax-l-flightstick.html
     caption: VPC CDT-Aeromax [L] Flightstick
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

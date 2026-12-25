@@ -2,11 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CatalogFilter from '../components/CatalogFilter.svelte';
 import { getCatalogItems } from '../lib/catalog';
-import { cardItem } from '../lib/catalog-ui';
+import { filterCatalog, groupCatalog } from '../lib/catalog-filter';
+import { resolveItemRegion } from '../lib/catalog-ui';
+import { cardItem } from '../lib/client-items';
 const items = await getCatalogItems();
-const brandCount = new Set(items.map((item) => item.brand)).size;
+const brands = [...new Map(items.map((item) => [item.brand, item.brandName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+const groups = groupCatalog(filterCatalog(items.map((item) => resolveItemRegion(cardItem(item), 'EU')), { sort: 'featured' }), 'featured');
 ---
 
 <BaseLayout title="Flight sim hardware, compared" pageSearch>
-  <CatalogFilter client:load initialItems={items.map(cardItem)} {brandCount} />
+  <CatalogFilter client:load first={groups.slice(0, 20)} total={groups.length} {brands} />
 </BaseLayout>

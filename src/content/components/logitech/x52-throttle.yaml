@@ -101,28 +101,7 @@ use_case_fit:
   space_hosas: 1
 use_case_fit_source: community
 tier_line: X52 Throttle
-prices:
-- region: EU
-  currency: EUR
-  amount: 100
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 86
-  incl_vat: true
-  store: amazon.co.uk
-  verified: '2026-10-01'
-  source: manual
-- region: US
-  currency: USD
-  amount: 105
-  incl_vat: false
-  store: amazon.com
-  verified: '2026-10-01'
-  source: manual
+prices: []
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=895s
@@ -144,3 +123,8 @@ platform_compatibility:
     does not specify Xbox or PS5 support.
   sources:
   - https://www.logitech.com/assets/65328/2/x52-hotas.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

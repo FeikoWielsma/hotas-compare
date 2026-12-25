@@ -58,28 +58,34 @@ use_case_fit_source: community
 prices:
   - region: EU
     currency: EUR
-    amount: 14.95
-    incl_vat: false
-    store: virpil-controls.eu
-    url: https://virpil-controls.eu/cdt-aeromax-throttle-module.html
-    verified: '2026-10-19'
-    source: manual
+    amount: 19.95
+    incl_vat: true
+    store: eu.virpil-controls.com
+    url: https://eu.virpil-controls.com/products/cdt-aeromax-throttle-module
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
   - region: UK
     currency: GBP
-    amount: 14.95
+    amount: 16.95
     incl_vat: false
-    store: virpil-controls.co.uk
-    url: https://virpil-controls.co.uk/cdt-aeromax-throttle-module.html
-    verified: '2026-10-21'
-    source: manual
+    store: uk.virpil-controls.com
+    url: https://uk.virpil-controls.com/products/cdt-aeromax-throttle-module
+    verified: '2026-12-23'
+    source: feed
+    history:
+      - amount: 14.95
+        verified: '2026-10-21'
+    availability: in_stock
   - region: US
     currency: USD
     amount: 19.95
     incl_vat: false
-    store: virpil-controls.us.com
-    url: https://virpil-controls.us.com/cdt-aeromax-throttle-module.html
-    verified: '2026-10-21'
-    source: manual
+    store: us.virpil-controls.com
+    url: https://us.virpil-controls.com/products/cdt-aeromax-throttle-module
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1033s
@@ -93,3 +99,5 @@ images:
   - file: /images/virpil/cdt-aeromax-throttle-lever-module.jpg
     source: https://virpil-controls.eu/cdt-aeromax-throttle-module.html
     caption: VPC CDT-Aeromax Throttle Lever Module
+use_case_fit_ranked:
+- airliner

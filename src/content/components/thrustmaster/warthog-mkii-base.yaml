@@ -107,3 +107,9 @@ images:
   source: https://www.thrustmaster.com/wp-content/uploads/2026/09/Website_HotasWarthogMKIIBase_PageProductListing.webp
   caption: HOTAS Warthog MKII Base
 software: T.A.R.G.E.T
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

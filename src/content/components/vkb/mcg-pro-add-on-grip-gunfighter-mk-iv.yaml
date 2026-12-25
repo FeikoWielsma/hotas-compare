@@ -98,17 +98,24 @@ prices:
   amount: 136.0
   incl_vat: false
   store: vkbsimcontrollers.com
-  url: https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iv-us
-  verified: '2026-10-21'
-  source: manual
+  url: https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iv-us?variant=48851594805467
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 199
+  amount: 165
   incl_vat: true
   store: flightsimcontrols.com
-  url: https://flightsimcontrols.com/product/modern-combat-grip-mcg-socket-rev-b/
-  verified: '2026-10-24'
+  url: https://flightsimcontrols.com/product/modern-combat-grip-mcg-socket-rev-b/?attribute_grip-type=MCG+Pro+EN#variant=9852
+  verified: '2026-12-23'
   source: feed
+  history:
+  - amount: 199
+    verified: '2026-10-24'
+  - amount: 203
+    verified: '2026-12-22'
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iv-us
@@ -116,3 +123,8 @@ images:
 - file: /images/vkb/mcg-pro-add-on-grip-for-gunfighter-mk-iv.jpg
   source: https://vkbsimcontrollers.com/products/mcg-pro-add-on-grip-for-gunfighter-mk-iv-us
   caption: MCG Pro Add-On Grip for Gunfighter Mk.IV
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

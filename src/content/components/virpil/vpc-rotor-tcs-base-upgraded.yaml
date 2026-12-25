@@ -12,7 +12,8 @@ status: current
 handedness: n/a
 mount:
   accepts:
-  - virpil-rotor-grip
+  - virpil-grip
+  - tm-din5
 placement: mount_only
 controls:
 - type: lever
@@ -53,28 +54,31 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 199.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html
-  verified: '2026-10-20'
-  source: manual
+  amount: 249.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/rotor-tcs-base-upgraded
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 219.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/vpc-rotor-tcs-base-upgraded.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/rotor-tcs-base-upgraded
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: US
   currency: USD
   amount: 229.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/vpc-rotor-tcs-base-upgraded.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/rotor-tcs-base-upgraded
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html
@@ -83,3 +87,8 @@ images:
 - file: /images/virpil/vpc-rotor-tcs-base-upgraded.jpg
   source: https://virpil-controls.eu/vpc-rotor-tcs-base-upgraded.html
   caption: VPC Rotor TCS Base
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

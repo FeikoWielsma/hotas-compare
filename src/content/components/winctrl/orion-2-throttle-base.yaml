@@ -14,7 +14,8 @@ status: current
 handedness: n/a
 mount:
   provides: null
-  accepts: []
+  accepts:
+  - winctrl-throttle
 placement: both
 controls:
 - type: lever
@@ -30,16 +31,48 @@ controls:
   location: base
   label: Left and right thumbwheel switches, each with 80° travel
   source: https://eu.winctrl.com/static/download/QmWTD6KLXTeybV5Brapf3RKXgrB52mBaF4poG67qhoMeoY?filename=T2-ORION-THROTTLE-BASE-II-User-MANUAL-EN-V1.1.pdf
+- type: toggle
+  count: 4
+  ways: 2
+  location: base
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  label: Two-position switches
+- type: toggle
+  count: 4
+  ways: 3
+  location: base
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  label: Three-position switches
+- type: button
+  count: 3
+  location: base
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  label: Push buttons
+- type: rotary
+  count: 1
+  mode: selector
+  positions: 3
+  push: true
+  location: base
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  label: Three-position rotary with press
+- type: encoder
+  count: 4
+  push: true
+  location: base
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  label: Push encoders
+- type: button
+  count: 2
+  backlit: true
+  location: base
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  label: A/A and A/G buttons
 controls_evidence:
-  coverage: partial
-  source: https://eu.winctrl.com/static/download/QmWTD6KLXTeybV5Brapf3RKXgrB52mBaF4poG67qhoMeoY?filename=T2-ORION-THROTTLE-BASE-II-User-MANUAL-EN-V1.1.pdf
-  checked: '2026-10-21'
-  notes: >-
-    The Throttle Base II manual gives 80° total travel for the core unit and thumbwheel switches. Its diagram
-    shows two independently labeled throttle cores and two thumbwheels; their key numbers are not treated as
-    physical button counts. Other base-mounted switches/buttons are not fully enumerated, so coverage remains
-    partial. The 10th-anniversary listing (goods 466, same price) uses this manual; no hardware difference is
-    stated, so it is not a separate record.
+  coverage: complete
+  source: https://eu.winctrl.com/view/goods-details.html?id=334
+  checked: '2026-12-23'
+  notes: The listing itemises every base control and matches the diagram in section 2.1 of the Throttle Base II manual.
 hardware:
   axes:
   - name: Left throttle
@@ -63,28 +96,43 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 213.53
+  amount: 170.82
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=334
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 213.53
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 213.53
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 222.43
+  amount: 186.84
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=334
-  verified: '2026-10-21'
-  source: manual
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=334
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
+  list_amount: 233.55
+  sale_ends: '2026-12-31'
 - region: UK
   currency: GBP
-  amount: 229.1
+  amount: 183.28
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/334.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=334
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 229.1
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 229.1
+  sale_ends: '2026-12-31'
 
 verification: draft
 sources: *id001
@@ -100,3 +148,9 @@ physical:
   - 93
   materials:
   - metal
+  weight_g: 1500
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

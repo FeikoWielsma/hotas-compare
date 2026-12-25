@@ -144,3 +144,9 @@ images:
 - file: /images/thrustmaster/t-flight-hotas-x.webp
   source: https://www.thrustmaster.com/products/t-flight-hotas-x/
   caption: T.Flight HOTAS X
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

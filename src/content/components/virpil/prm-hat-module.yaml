@@ -44,28 +44,34 @@ physical:
 prices:
 - region: EU
   currency: EUR
-  amount: 12.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/prm-hat-module.html
-  verified: '2026-10-20'
-  source: manual
+  amount: 15.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/prm-hat-module
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
-  amount: 12.95
+  amount: 13.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/prm-hat-module.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/prm-hat-module
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 12.95
+    verified: '2026-10-21'
+  availability: out_of_stock
 - region: US
   currency: USD
   amount: 14.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/prm-hat-module.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/prm-hat-module
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 verification: draft
 sources:
 - https://virpil-controls.eu/prm-hat-module.html

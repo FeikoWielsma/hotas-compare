@@ -1,24 +1,25 @@
 ---
 import { getCollection } from 'astro:content';
-import { productPaths, isListed } from '../../lib/visibility';
+import { productPaths } from '../../lib/visibility';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SuccessorBanner from '../../components/detail/SuccessorBanner.astro';
 import { resolveSuccessor } from '../../lib/successors';
 import FamilySwitcher from '../../components/detail/FamilySwitcher.astro';
 import FamilyDiff from '../../components/detail/FamilyDiff.svelte';
-import { detailFamily } from '../../lib/family-detail';
+import { detailFamily, diffFamily } from '../../lib/family-detail';
 import { loadCatalog } from '../../lib/catalog';
 import ProductHero from '../../components/detail/ProductHero.astro';
 import UseCaseFit from '../../components/detail/UseCaseFit.astro';
 import Reviews from '../../components/detail/Reviews.astro';
-import PriceTable from '../../components/detail/PriceTable.astro';
+import PriceTable from '../../components/detail/PriceTable.svelte';
 import UpgradePaths from '../../components/detail/UpgradePaths.astro';
 import { resolveUpgradePaths } from '../../lib/upgrades';
 import ProductCard from '../../components/ProductCard.svelte';
 import ControlInventory from '../../components/ControlInventory.svelte';
 import { productJsonLd } from '../../lib/structured-data';
 import { inventoryComplete } from '../../lib/control-inventory';
-import { cardItem } from '../../lib/catalog-ui';
+import { cardItem } from '../../lib/client-items';
+import { describeItem } from '../../lib/summary';
 import { keySpecs, isDefaultFit } from '../../lib/detail';
 const familyCatalog = await loadCatalog();
 const { components, bundles, brands, items: catalog } = familyCatalog;
@@ -33,15 +34,17 @@ const brand = brandMap.get(b.brand);
 const brandName = brand?.name ?? b.brand;
 const included = b.components.map(ref => components.find(x => x.id === ref)).filter(Boolean).map(x => x!.data);
 const item = catalog.find(x => x.id === id)!;
-const memberCards = b.components.map(ref => catalog.find(x => x.id === ref)).filter(Boolean);
-const description = `${brandName} ${b.name} bundle contents and regional prices.`;
+const names = new Map(catalog.map(x => [x.id, { name: x.name, href: `/${x.item_type === 'component' ? 'components' : 'bundles'}/${x.id}` }]));
+const description = `${brandName} ${b.name}. ${describeItem(item)} What is in the box and current prices.`;
 const jsonLd = productJsonLd(b, brandName, new URL(Astro.url.pathname, Astro.site), description);
 const complete = inventoryComplete(included);
 const specs = keySpecs({
   axes: item.totalAxes || item.axisCountKnown ? String(item.totalAxes) : null,
   inputs: item.totalLogicalButtons || complete ? `${item.totalLogicalButtons}${complete ? '' : '+'}` : null,
 });
-specs.unshift( { label: 'In the box', value: `${b.components.length} component${b.components.length === 1 ? '' : 's'}` });
+specs.unshift({ label: item.buyAs ? 'Made up of' : 'In the box', value: `${b.components.length} ${b.components.length === 1 ? 'part' : 'parts'}` });
+/** Sets can hold several of the same part, such as three throttle quadrants. */
+const contents = [...Map.groupBy(b.components, ref => ref)].map(([ref, copies]) => ({ data: components.find(x => x.id === ref)!.data, card: catalog.find(x => x.id === ref), count: copies.length }));
 if (item.controlsSummary.ministickCount) specs.push({ label: 'Ministicks', value: String(item.controlsSummary.ministickCount) });
 const successor = b.status === 'discontinued' ? resolveSuccessor(id, b, new Map(components.map(x => [x.id, x.data])), new Map(bundles.map(x => [x.id, x.data]))) : null;
 const showFit = !isDefaultFit(item.use_case_fit);
@@ -49,37 +52,38 @@ const upgrades = resolveUpgradePaths(id, b.upgrade_paths, new Map(components.map
 const showUpgrades = upgrades.length > 0 || !!item.needsPedals;
 const sections = [
   family && { href: '#family', label: 'Family differences' },
-  { href: '#included', label: 'What’s included' }, { href: '#controls', label: 'Controls' },
-  showFit && { href: '#fit', label: 'Flying-style fit' }, showUpgrades && { href: '#upgrades', label: 'Upgrade paths' }, { href: '#pricing', label: 'Pricing' }, b.external_reviews.length && { href: '#reviews', label: 'Reviews' },
+  { href: '#included', label: 'What’s included' }, showFit && { href: '#fit', label: 'Flying-style fit' }, b.external_reviews.length && { href: '#reviews', label: 'Reviews' },
+  { href: '#controls', label: 'Controls' }, showUpgrades && { href: '#upgrades', label: 'Upgrades' }, { href: '#pricing', label: 'Prices by region' },
 ].filter(Boolean) as { href: string; label: string }[];
 ---
 <BaseLayout title={b.name} description={description} image={b.images[0]?.file} jsonLd={jsonLd}>
 <div class="page">
-  <ProductHero id={id} name={b.name} brand={b.brand} brandName={brandName} category={b.category} status={b.status} verification={b.verification}
+  <ProductHero item={item} names={names} id={id} name={b.name} brand={b.brand} brandName={brandName} category={b.category} status={b.status}
     placement={item.placement} potentiometer={item.usesPotentiometers}
-    images={b.images} prices={b.prices} notes={brand?.landed_cost_notes} compatibility={b.platform_compatibility}
+    images={b.images} prices={item.prices} notes={brand?.landed_cost_notes} compatibility={b.platform_compatibility}
     specs={specs} crumb={{ href: '/#hardware', label: 'Bundles' }} sections={sections}>
     {family && <FamilySwitcher slot="family" family={family} />}
   </ProductHero>
   <SuccessorBanner successor={successor} />
-  {family && <FamilyDiff client:load family={family} mountNames={familyMountNames} physical={familyPhysical} />}
-  {showFit && <UseCaseFit fit={item.use_case_fit} note="Score from 1 (limited) to 5 (excellent), averaged across the included components." />}
-  {b.external_reviews.length > 0 && <Reviews reviews={b.external_reviews} />}
+  {family && <FamilyDiff client:load family={diffFamily(family)} mountNames={familyMountNames} physical={familyPhysical} />}
   <section id="included" class="included" aria-labelledby="included-title">
-    <p class="kicker">In the box</p><h2 id="included-title">What’s included</h2>
-    {included.filter(member => !isListed(member)).map(member => <p>{member.name} (included)</p>)}
-    <div class="cards">{memberCards.map(member => <ProductCard client:visible item={cardItem(member!)} />)}</div>
+    <span id="buy-as"></span><h2 id="included-title">{item.buyAs ? 'Buy these parts' : 'What’s included'}</h2>
+    {item.buyAs && <p>No store sells this as one set. Order {item.buyAs.map((part, i) => <>{i > 0 && (i === item.buyAs!.length - 1 ? ' and ' : ', ')}{part.href ? <a href={part.href}>{part.name}</a> : part.name}</>)} separately; the price above is their sum.</p>}
+    <ul class="contents">{contents.map(({ data, count }) => <li>{count > 1 && `${count} × `}{data.name}</li>)}</ul>
+    <div class="cards">{contents.map(({ card }) => card && <ProductCard client:visible item={cardItem(card)} />)}</div>
   </section>
+  {showFit && <UseCaseFit fit={item.use_case_fit} ranked={item.fitRanked} set />}
+  {b.external_reviews.length > 0 && <Reviews reviews={b.external_reviews} />}
   <div id="controls" class="anchor"><ControlInventory sections={included} /></div>
   <UpgradePaths upgrades={upgrades} needsPedals={!!item.needsPedals} />
-  <PriceTable prices={b.prices} notes={brand?.landed_cost_notes} />
+  <PriceTable client:visible prices={item.prices} notes={brand?.landed_cost_notes} />
 </div>
 </BaseLayout>
 <style>
   .page { max-width: 1240px; margin: auto; min-width: 0; }
   .anchor, section { scroll-margin-top: 4rem; }
   .page > :global(section), .anchor { margin-bottom: 2.5rem; }
-  .kicker { margin: 0; color: var(--color-accent); font-size: .8rem; font-weight: 600; }
+  .contents { margin: 0 0 1rem; padding-left: 1.2rem; } .included a { color: var(--color-accent); }
   .included h2 { margin: .25rem 0 1.25rem; font-size: clamp(1.9rem, 3vw, 2.5rem); text-transform: uppercase; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
 </style>

@@ -128,22 +128,27 @@ prices:
     incl_vat: true
     store: eu.winctrl.com
     url: https://eu.winctrl.com/view/goods-details.html?id=551
-    verified: '2026-10-19'
-    source: manual
+    verified: '2026-12-23'
+    source: feed
+    availability: preorder
   - region: UK
     currency: GBP
-    amount: 75
+    amount: 116.7
     incl_vat: true
-    store: winwing.cn
-    verified: '2026-10-01'
-    source: manual
+    store: uk.winctrl.com
+    verified: '2026-12-23'
+    source: feed
+    url: https://uk.winctrl.com/view/goods-details.html?id=551
+    availability: in_stock
   - region: US
     currency: USD
-    amount: 95
+    amount: 119
     incl_vat: false
-    store: winwing.cn
-    verified: '2026-10-01'
-    source: manual
+    store: ea.winctrl.com
+    verified: '2026-12-23'
+    source: feed
+    url: https://ea.winctrl.com/view/goods-details.html?id=551
+    availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=2540s
@@ -163,3 +168,8 @@ images:
   - file: /images/winctrl/ursa-minor-fighter-joystick-r.jpg
     source: https://eu.winctrl.com/view/goods-details.html?id=551
     caption: Ursa Minor Fighter Joystick Right
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

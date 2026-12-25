@@ -2,7 +2,7 @@ brand: turtle-beach
 name: VelocityOne Flightstick
 category: stick_fixed
 status: current
-handedness: n/a
+handedness: ambi
 mount: null
 controls:
 - type: hat
@@ -120,24 +120,27 @@ prices:
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocity-one-flight-stick
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 129.99
   incl_vat: true
-  store: turtlebeach.com
+  store: de.turtlebeach.com
   url: https://de.turtlebeach.com/products/velocity-one-flight-stick
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 119.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocity-one-flight-stick
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: supported
@@ -164,3 +167,8 @@ images:
   caption: VelocityOne Flightstick
 sources:
 - https://turtlebeach.com
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

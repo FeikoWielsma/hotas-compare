@@ -120,28 +120,34 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 314.95
-  incl_vat: false
-  store: virpil-controls.eu
-  url: https://virpil-controls.eu/mongoost-50cm4-throttle.html
-  verified: '2026-10-19'
-  source: manual
+  amount: 379.95
+  incl_vat: true
+  store: eu.virpil-controls.com
+  url: https://eu.virpil-controls.com/products/mongoost-50cm4-throttle
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
-  amount: 324.95
+  amount: 329.95
   incl_vat: false
-  store: virpil-controls.co.uk
-  url: https://virpil-controls.co.uk/mongoost-50cm4-throttle.html
-  verified: '2026-10-21'
-  source: manual
+  store: uk.virpil-controls.com
+  url: https://uk.virpil-controls.com/products/mongoost-50cm4-throttle
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 324.95
+      verified: '2026-10-21'
+  availability: in_stock
 - region: US
   currency: USD
   amount: 369.95
   incl_vat: false
-  store: virpil-controls.us.com
-  url: https://virpil-controls.us.com/mongoost-50cm4-throttle.html
-  verified: '2026-10-21'
-  source: manual
+  store: us.virpil-controls.com
+  url: https://us.virpil-controls.com/products/mongoost-50cm4-throttle
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=1855s
@@ -155,3 +161,8 @@ images:
 - file: /images/virpil/mongoost-50cm4-throttle.jpg
   source: https://virpil-controls.eu/mongoost-50cm4-throttle.html
   caption: MongoosT-50CM4 Throttle
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

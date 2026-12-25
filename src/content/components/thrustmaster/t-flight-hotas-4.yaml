@@ -110,3 +110,9 @@ images:
 - file: /images/thrustmaster/t-flight-hotas-4.webp
   source: https://support.thrustmaster.com/en/product/tflighthotas4-en/
   caption: T.Flight Hotas 4 (official Thrustmaster support image)
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
+includes_throttle: true

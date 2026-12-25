@@ -75,28 +75,35 @@ prices:
   amount: 307.51
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/1705.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=1705
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 286.61
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=1705
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: US
   currency: USD
-  amount: 298.55
+  amount: 328.69
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=1705
-  verified: '2026-10-21'
-  source: manual
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=1705
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 verification: draft
 sources: *id001
 images:
 - file: /images/winctrl/orion-32-rudder-pedals.jpg
   source: https://eu.winctrl.com/view/goods-details.html?id=1705
   caption: Orion 32 Rudder Pedals Metal
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

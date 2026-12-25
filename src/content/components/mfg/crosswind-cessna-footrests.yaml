@@ -38,13 +38,11 @@ prices:
   incl_vat: false
   store: mfg-sim.com
   url: https://mfg-sim.com/rudder-acessories/footrest-kit-for-mfg-rudder-pedals.html#/4-model-cessna
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 verification: draft
-images:
-- file: /images/mfg/crosswind-cessna-footrests.jpg
-  source: https://mfg-sim.com/rudder-acessories/footrest-kit-for-mfg-rudder-pedals.html
-  caption: Crosswind Cessna Footrests
+images: []
 sources:
 - https://mfg-sim.com/rudder-acessories/footrest-kit-for-mfg-rudder-pedals.html#/4-model-cessna
 platform_compatibility:

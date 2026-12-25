@@ -137,28 +137,34 @@ software: SIP Connect for VelocityOne
 prices:
 - region: US
   currency: USD
-  amount: 329.99
+  amount: 399.99
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocity-one-flight
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  history:
+  - amount: 329.99
+    verified: '2026-10-21'
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 379.99
   incl_vat: true
-  store: turtlebeach.com
+  store: de.turtlebeach.com
   url: https://de.turtlebeach.com/products/velocity-one-flight
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 349.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocity-one-flight
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: supported
@@ -178,3 +184,7 @@ sources:
 - https://turtlebeach.com
 - https://www.turtlebeach.com/products/velocity-one-flight
 - https://uk.turtlebeach.com/products/velocity-one-flight
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

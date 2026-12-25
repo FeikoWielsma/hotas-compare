@@ -8,28 +8,43 @@ components:
 prices:
 - region: EU
   currency: EUR
-  amount: 449
+  amount: 399
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/ab6-bundle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 449
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 449
 - region: UK
   currency: GBP
-  amount: 399
+  amount: 359
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/ab6-bundle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 399
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 399
 - region: US
   currency: USD
-  amount: 399
+  amount: 369
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/ab6-bundle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 399
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 399
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3183s

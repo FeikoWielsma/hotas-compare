@@ -120,3 +120,14 @@ controls_evidence:
     pages 9-10 and 20 visually identify four two-position toggles, eight backlit pads, clickable encoder,
     four-position rotary selector, mini-throttle and handedness configuration switch. Software actions
     are not standalone button counts.
+mount:
+  provides: null
+  accepts:
+  - tm-din5
+  - tm-sol-r
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

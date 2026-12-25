@@ -105,3 +105,17 @@ platform_compatibility:
   sources:
   - https://www.thrustmaster.com/en-gb/products/t-flight-rudder-pedals/
   - https://support.thrustmaster.com/en/kb/1776-en/
+  xbox_requires:
+    any_of:
+    - thrustmaster/t-flight-hotas-one-x
+    - thrustmaster/t-flight-hotas-one-msfs-edition
+    - thrustmaster/tca-yoke-boeing
+    - thrustmaster/tca-sidestick-x-airbus
+  ps5_requires:
+    any_of:
+    - thrustmaster/t-flight-hotas-4
+    - thrustmaster/t-flight-hotas-5-msfs-edition
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

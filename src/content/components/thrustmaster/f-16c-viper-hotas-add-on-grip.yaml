@@ -3,8 +3,8 @@ name: Viper HOTAS Add-On Grip
 category: grip
 status: current
 mount:
-  accepts:
-  - tm-din5
+  provides: tm-din5
+  accepts: []
 placement: mount_only
 platform_compatibility:
   pc: supported
@@ -107,3 +107,8 @@ images:
 - file: /images/thrustmaster/f-16c-viper-hotas-add-on-grip.webp
   source: https://www.thrustmaster.com/wp-content/uploads/2023/03/F16CviperProduct-pichi-768x768-1.webp
   caption: Viper HOTAS Add-On Grip
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

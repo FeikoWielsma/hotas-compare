@@ -71,24 +71,27 @@ prices:
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/mfy-pro-yoke
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 279
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/mfy-pro-yoke
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: US
   currency: USD
   amount: 299
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/mfy-pro-yoke
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: unknown
@@ -109,3 +112,7 @@ physical:
   - aluminum alloy quick release
   - ABS button caps
 software: MOZA Cockpit
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

@@ -72,28 +72,7 @@ use_case_fit:
   space_hotas: 1
   space_hosas: 1
 use_case_fit_source: community
-prices:
-- region: EU
-  currency: EUR
-  amount: 170
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
-- region: UK
-  currency: GBP
-  amount: 146
-  incl_vat: true
-  store: amazon.co.uk
-  verified: '2026-10-01'
-  source: manual
-- region: US
-  currency: USD
-  amount: 178
-  incl_vat: false
-  store: amazon.com
-  verified: '2026-10-01'
-  source: manual
+prices: []
 verification: draft
 sources:
 - https://www.logitechg.com/en-us/products/flight.html
@@ -110,3 +89,7 @@ platform_compatibility:
   notes: The official Flight Yoke System user guide documents Windows setup and use. The guide does not specify Xbox or PS5 support.
   sources:
   - https://www.logitech.com/assets/65128/flight-yoke-system.pdf
+use_case_fit_ranked:
+- airliner
+- ga
+- space_hosas

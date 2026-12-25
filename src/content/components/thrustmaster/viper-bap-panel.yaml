@@ -104,13 +104,6 @@ use_case_fit:
   space_hosas: 3
 use_case_fit_source: seeded
 prices:
-- region: EU
-  currency: EUR
-  amount: 230
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
 - region: UK
   currency: GBP
   amount: 199.99

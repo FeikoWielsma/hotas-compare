@@ -12,33 +12,32 @@ prices:
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocity-one-hotas?Platform=Xbox
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 249.99
   incl_vat: true
-  store: turtlebeach.com
+  store: eu.turtlebeach.com
   url: https://eu.turtlebeach.com/products/velocity-one-hotas
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 229.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocity-one-hotas
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: supported
   ps5: unknown
-  notes: >-
-    Official H.O.T.A.S. page confirms Xbox and Windows PC support. Dual Throttle uses the Flightstick II
-    pass-through on Xbox. Support guides establish Series X|S; Xbox One wording on the bundle page conflicts
-    with those guides and is not confirmed. The EU and UK product tags are Flight Sim, PC, Wired, and Xbox.
-    PlayStation on those pages is headset navigation, so PS5 stays unknown.
+  notes: Sold in an Xbox edition and a PC-only edition at the same price. Only the Xbox edition works on Xbox; check which one you order.
   sources:
   - https://www.turtlebeach.com/products/velocity-one-hotas?Platform=Xbox
   - https://eu.turtlebeach.com/products/velocity-one-hotas

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { products, families, contentFiles, readContent } from '../../scripts/content';
 import { loadCatalog } from './catalog';
+import { resolvePrice } from './derive';
 import { detailFamily, familyDiffRows } from './family-detail';
 
 vi.mock('astro:content', () => ({ getCollection: (name: string) => {
@@ -22,8 +23,10 @@ describe('detail family comparison', () => {
     expect(rows.find(row => row.label === 'Placement')?.values).toEqual(['Mount required', 'Desk or mount', 'Desk or mount', 'Desk or mount']);
     expect(rows.find(row => row.label === 'Push buttons')?.values[0]).not.toBe(rows.find(row => row.label === 'Push buttons')?.values[3]);
     expect(rows.find(row => row.label === 'Dimensions (mm)')?.values[1]).toBe('Not documented');
-    expect(rows.find(row => row.label === 'Price (EU)')?.values[0]).toContain('\u20ac243.00');
-    expect(familyDiffRows(items, 'US').find(row => row.label === 'Price (US)')?.values[0]).toContain('$209.00');
+    for (const [region, symbol] of [['EU', '\u20ac'], ['US', '$']] as const) {
+      const amount = resolvePrice(mini.prices, region).price!.amount.toFixed(2);
+      expect(familyDiffRows(items, region).find(row => row.label === `Price (${region})`)?.values[0]).toContain(`${symbol}${amount}`);
+    }
     expect(familyDiffRows([mini, mini], 'EU')).toEqual([]);
   });
 
@@ -41,8 +44,8 @@ describe('detail family comparison', () => {
   it('distinguishes unknown axes and controls from documented zero and resolves mount names', async () => {
     const { items } = await loadCatalog();
     const unknown = { ...items[0], totalAxes: 0, axisCountKnown: false, totalLogicalButtons: 0, controlSections: [], mount: null, placement: null, prices: [] };
-    const known = { ...unknown, axisCountKnown: true, mount: { provides: 'test' }, placement: 'mount_only' as const, controlSections: [{ name: 'Empty', category: 'module' as const, controls: [], controls_evidence: { coverage: 'complete' as const, source: 'https://example.com', checked: '2026-10-25' } }] };
-    const rows = familyDiffRows([unknown, known], 'EU', { test: 'Test mount' });
+    const known = { ...unknown, axisCountKnown: true, mount: { provides: 'virpil-grip' as const }, placement: 'mount_only' as const, controlSections: [{ name: 'Empty', category: 'module' as const, controls: [], controls_evidence: { coverage: 'complete' as const, source: 'https://example.com', checked: '2026-10-25' } }] };
+    const rows = familyDiffRows([unknown, known], 'EU', { 'virpil-grip': 'Test mount' });
     expect(rows.find(row => row.label === 'Axes')?.values).toEqual(['Not documented', '0']);
     expect(rows.find(row => row.label === 'Push buttons')?.values).toEqual(['Not documented', '0']);
     expect(rows.find(row => row.label === 'Placement')?.values).toEqual(['Not documented', 'Mount required']);

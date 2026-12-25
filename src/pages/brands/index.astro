@@ -5,8 +5,8 @@ import BrandMark from '../../components/BrandMark.svelte';
 import JournalHeader from '../../components/JournalHeader.astro';
 import { isListed } from '../../lib/visibility';
 import { categoryLabels } from '../../lib/catalog-ui';
+import { countryNames as countries } from '../../lib/labels';
 const [brands, components, bundles] = await Promise.all([getCollection('brands'), getCollection('components'), getCollection('bundles')]);
-const countries: Record<string, string> = { US: 'United States', CH: 'Switzerland', HR: 'Croatia', CN: 'China', PL: 'Poland', FR: 'France', BY: 'Belarus' };
 const sorted = brands.toSorted((a, b) => a.data.name.localeCompare(b.data.name));
 const categories = (id: string) => [...new Set(components.filter(x => x.data.brand === id && isListed(x.data)).map(x => categoryLabels[x.data.category]))].slice(0, 4).join(' · ');
 ---

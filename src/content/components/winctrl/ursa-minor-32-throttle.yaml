@@ -92,28 +92,43 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 126.51
+  amount: 113.86
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=1385
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 126.51
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 126.51
+  sale_ends: '2026-12-31'
 - region: US
   currency: USD
-  amount: 131.79
+  amount: 130.59
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=1385
-  verified: '2026-10-21'
-  source: manual
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=1385
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
+  list_amount: 145.1
+  sale_ends: '2026-12-31'
 - region: UK
   currency: GBP
-  amount: 135.74
+  amount: 122.17
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/1385.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=1385
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 135.74
+      verified: '2026-10-21'
+  availability: in_stock
+  list_amount: 135.74
+  sale_ends: '2026-12-31'
 
 verification: draft
 sources: *id001
@@ -129,3 +144,8 @@ physical:
   - 160
   materials:
   - aluminium
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas

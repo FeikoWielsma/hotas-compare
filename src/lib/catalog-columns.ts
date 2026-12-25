@@ -1,4 +1,4 @@
-import type { CatalogItem } from './catalog';
+import type { CardItem } from './client-items';
 import type { GimbalType, UseCase } from './schema';
 import { contactless, itemCategoryLabel } from './catalog-ui';
 import { gimbalLabels } from './glossary';
@@ -20,12 +20,12 @@ export const flyingStyles: { key: UseCase; label: string; short: string }[] = [
 export const gimbalRank: Partial<Record<GimbalType, number>> = { ball_and_cup: 1, pincer: 2, cam_and_spring: 3, force_feedback: 4 };
 
 /** The item's strongest flying styles, best first; ties keep the catalog's style order. */
-export function bestFits(item: Pick<CatalogItem, 'use_case_fit'>, count = 2): UseCase[] {
+export function bestFits(item: Pick<CardItem, 'use_case_fit'>, count = 2): UseCase[] {
   return flyingStyles.map(({ key }, index) => ({ key, index, value: item.use_case_fit[key] }))
     .sort((a, b) => b.value - a.value || a.index - b.index).slice(0, count).map(({ key }) => key);
 }
 
-export function sensorLabel(item: CatalogItem): string | null {
+export function sensorLabel(item: CardItem): string | null {
   if (item.usesPotentiometers) return 'Potentiometer';
   if (contactless(item)) return 'Contactless';
   const first = item.sensor?.split(', ')[0];
@@ -34,17 +34,17 @@ export function sensorLabel(item: CatalogItem): string | null {
 
 const count = (value: number, known = value > 0) => known ? String(value) : null;
 const yesNo = (value: boolean) => value ? 'Yes' : 'No';
-const supported = (item: CatalogItem) => platforms.filter(({ key }) => item.platform_compatibility?.[key] === 'supported').map(({ label }) => label).join(' · ') || null;
-const onlyLeft = (item: CatalogItem) => item.handedness.length === 1 && item.handedness[0] === 'left';
-const hand = (item: CatalogItem) => item.handedness.map((h) => h === 'ambi' ? 'Ambi' : h === 'left' ? 'Left' : 'Right').join(' / ') || null;
-const brakes = (item: CatalogItem) => item.pedalBrakes === 'toe_brakes' ? 'Toe brakes' : item.pedalBrakes === 'rudder_only' ? 'Rudder only' : null;
-const damper = (item: CatalogItem) => item.damper === 'built_in' ? 'Built-in' : item.damper === 'optional' ? 'Optional' : item.damper === 'none' ? 'None' : null;
-const levers = (item: CatalogItem) => item.leverCount > 0 ? `${item.leverCount} ${item.leverCount === 1 ? 'lever' : 'levers'}` : null;
-const placement = (item: CatalogItem) => item.placement === 'mount_only' ? 'Mount only' : item.placement === 'desk' ? 'Desk' : item.placement === 'both' ? 'Desk or mount' : null;
-export const gimbalLabel = (item: CatalogItem) => item.gimbalType ? gimbalLabels[item.gimbalType] : null;
+const supported = (item: CardItem) => platforms.filter(({ key }) => item.platform_compatibility?.[key] === 'supported').map(({ label }) => label).join(' · ') || null;
+const onlyLeft = (item: CardItem) => item.handedness.length === 1 && item.handedness[0] === 'left';
+const hand = (item: CardItem) => item.handedness.map((h) => h === 'ambi' ? 'Ambi' : h === 'left' ? 'Left' : 'Right').join(' / ') || null;
+const brakes = (item: CardItem) => item.pedalBrakes === 'toe_brakes' ? 'Toe brakes' : item.pedalBrakes === 'rudder_only' ? 'Rudder only' : null;
+const damper = (item: CardItem) => item.damper === 'built_in' ? 'Built-in' : item.damper === 'optional' ? 'Optional' : item.damper === 'none' ? 'None' : null;
+const levers = (item: CardItem) => item.leverCount > 0 ? `${item.leverCount} ${item.leverCount === 1 ? 'lever' : 'levers'}` : null;
+const placement = (item: CardItem) => item.placement === 'mount_only' ? 'Mount only' : item.placement === 'desk' ? 'Desk' : item.placement === 'both' ? 'Desk or mount' : null;
+export const gimbalLabel = (item: CardItem) => item.gimbalType ? gimbalLabels[item.gimbalType] : null;
 
 /** One short line of the specs that matter for this kind of hardware. Gimbal has its own badge, so it is left out. */
-export function cardFacts(item: CatalogItem): string {
+export function cardFacts(item: CardItem): string {
   const sensor = sensorLabel(item);
   const axes = item.totalAxes > 0 ? `${item.totalAxes} ${item.totalAxes === 1 ? 'axis' : 'axes'}` : null;
   const inputs = item.totalLogicalButtons > 0 ? `${item.totalLogicalButtons} inputs` : null;
@@ -60,7 +60,7 @@ export function cardFacts(item: CatalogItem): string {
   return parts.filter(Boolean).join(' · ');
 }
 
-export interface SpecColumn { label: string; value: (item: CatalogItem) => string | null; gimbal?: true }
+export interface SpecColumn { label: string; value: (item: CardItem) => string | null; gimbal?: true }
 
 const gimbalColumn: SpecColumn = { label: 'Gimbal', value: gimbalLabel, gimbal: true };
 const columns = {

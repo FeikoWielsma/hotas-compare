@@ -1,13 +1,13 @@
 title: Enthusiast dual Alpha Prime HOSAS
 use_case: space_hosas
 budget_tier: enthusiast
-description: Dual VIRPIL Constellation Alpha Prime grips mounted on WarBRD-D bases with adjustable dry clutch damping, paired with VPC ACE Torq pedals.
+description: Dual VIRPIL Constellation Alpha Prime grips on WarBRD-D bases with adjustable dry clutch damping, paired with VKB T-Rudder pedals.
 reasoning: All-metal cam gimbals, contactless twist, and extensive button and analog ministick inputs across both hands.
 items:
-  - item_type: bundle
-    id: virpil/alpha-prime-hosas-bundle
-    role: Dual Left and Right Alpha Prime Flight Sticks
-  - item_type: component
-    id: virpil/vpc-ace-torq-pedals
-    role: Single-Axis Yaw / Roll Foot Control
+- item_type: bundle
+  id: virpil/alpha-prime-hosas-bundle
+  role: Left and right Alpha Prime flight sticks
+- item_type: component
+  id: vkb/t-rudder-mk5
+  role: Rudder or roll pedals
 notes: Recommended for dedicated desk mounts or sim pit integration.

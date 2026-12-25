@@ -72,25 +72,28 @@ prices:
   amount: 52.99
   incl_vat: true
   store: uk.winctrl.com
-  url: https://uk.winctrl.com/p/1985.html
-  verified: '2026-10-21'
-  source: manual
+  url: https://uk.winctrl.com/view/goods-details.html?id=1985
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 49.39
   incl_vat: true
   store: eu.winctrl.com
   url: https://eu.winctrl.com/view/goods-details.html?id=1985
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: US
   currency: USD
-  amount: 51.45
+  amount: 56.65
   incl_vat: false
-  store: us.winwingsim.com
-  url: https://us.winwingsim.com/view/goods-details.html?id=1985
-  verified: '2026-10-21'
-  source: manual
+  store: ea.winctrl.com
+  url: https://ea.winctrl.com/view/goods-details.html?id=1985
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=2730s
@@ -109,3 +112,5 @@ physical:
   - 241
   - 51
   - 81
+use_case_fit_ranked:
+- airliner

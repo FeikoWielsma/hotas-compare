@@ -18,20 +18,25 @@ components:
 prices:
 - region: US
   currency: USD
-  amount: 359.0
+  amount: 359
   incl_vat: false
   store: vkbsimcontrollers.com
   url: https://vkbsimcontrollers.com/products/gunfighter-iv-wwii-combat-edition-tabletop-us-copy
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
-  amount: 446.0
+  amount: 452
   incl_vat: true
   store: flightsimcontrols.com
   url: https://flightsimcontrols.com/product/gunfighter-iv-f-14-combat-edition/
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  history:
+    - amount: 446
+      verified: '2026-10-21'
+  availability: in_stock
 verification: draft
 sources:
 - https://vkbsimcontrollers.com/products/gunfighter-iv-wwii-combat-edition-tabletop-us-copy

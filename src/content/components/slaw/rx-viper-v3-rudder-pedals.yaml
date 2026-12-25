@@ -68,8 +68,9 @@ prices:
   incl_vat: false
   store: slawdevice.com
   url: https://slawdevice.com/en/glowna/45-pre-order-rx-viper-v3-rudder-pedals-dark-metalic.html
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: out_of_stock
 verification: draft
 images:
   - file: /images/slaw/rx-viper-v3-rudder-pedals.jpg
@@ -89,3 +90,7 @@ upgrade_paths:
 - to: slaw/slaw-damper-kit
   note: Optional damper add-on, sold separately. See the manufacturer for availability and fitting details.
   source: https://slawdevice.com/en/glowna/45-pre-order-rx-viper-v3-rudder-pedals-dark-metalic.html
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

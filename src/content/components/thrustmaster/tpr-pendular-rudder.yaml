@@ -60,13 +60,6 @@ use_case_fit:
   space_hosas: 3
 use_case_fit_source: community
 prices:
-- region: EU
-  currency: EUR
-  amount: 550
-  incl_vat: true
-  store: amazon.de
-  verified: '2026-10-01'
-  source: manual
 - region: UK
   currency: GBP
   amount: 399.99
@@ -93,9 +86,17 @@ images:
   caption: TPR PENDUL_R Rudder Pedals
 platform_compatibility:
   pc: supported
-  xbox: unsupported
+  xbox: supported
   ps5: unsupported
   notes: Official product/support documentation lists PC compatibility; this exact component has no console host
     support listed.
   sources:
   - https://www.thrustmaster.com/en-us/products/tpr-pendular-rudder/
+  xbox_requires:
+    any_of:
+    - thrustmaster/tca-sidestick-x-airbus
+    - thrustmaster/tca-yoke-boeing
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

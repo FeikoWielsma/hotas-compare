@@ -8,12 +8,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pnpm run index:search",
-    "index:search": "pagefind --site dist/client --output-path dist/client/pagefind --glob \"**/index.html\"",
-    "deploy": "wrangler deploy",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
+    "test:browser": "node scripts/browser-check.ts",
     "audit:bundles": "node scripts/audit-bundles.ts",
     "audit:links": "node scripts/audit-links.ts",
     "prices:refresh": "node scripts/refresh-prices.ts",
@@ -25,7 +24,6 @@
     "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.0",
     "@astrojs/node": "^11.1.9",
     "@astrojs/react": "^7.1.0",
     "@astrojs/svelte": "^9.1.0",
@@ -42,7 +40,9 @@
     "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.5",
-    "pagefind": "^1.5.2",
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5",

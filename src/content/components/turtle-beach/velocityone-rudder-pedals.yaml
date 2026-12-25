@@ -30,7 +30,7 @@ hardware:
   gimbal: cam
   sensor: contactless_magnetic
   axes:
-  - name: Twist
+  - name: Rudder
     resolution_bits: 10
     sensor: contactless_magnetic
   - name: Left Toe Brake
@@ -67,24 +67,27 @@ prices:
   incl_vat: false
   store: turtlebeach.com
   url: https://www.turtlebeach.com/products/velocity-one-rudder
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 - region: EU
   currency: EUR
   amount: 299.99
   incl_vat: true
-  store: turtlebeach.com
+  store: de.turtlebeach.com
   url: https://de.turtlebeach.com/products/velocity-one-rudder
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: out_of_stock
 - region: UK
   currency: GBP
   amount: 249.99
   incl_vat: true
-  store: turtlebeach.com
+  store: uk.turtlebeach.com
   url: https://uk.turtlebeach.com/products/velocity-one-rudder
-  verified: '2026-10-21'
-  source: manual
+  verified: '2026-12-23'
+  source: feed
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: supported
@@ -93,6 +96,11 @@ platform_compatibility:
   sources:
   - https://www.turtlebeach.com/products/velocity-one-rudder
   - https://uk.turtlebeach.com/products/velocity-one-rudder
+  xbox_requires:
+    any_of:
+    - turtle-beach/velocityone-flight-yoke-system
+    - turtle-beach/velocityone-flightstick
+    note: The Flightstick needs a cable from Turtle Beach support.
 verification: draft
 images:
 - file: /images/turtle-beach/velocityone-rudder-pedals.png
@@ -101,3 +109,7 @@ images:
 sources:
 - https://turtlebeach.com
 - https://www.turtlebeach.com/products/velocity-one-rudder
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet

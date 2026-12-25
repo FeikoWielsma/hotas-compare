@@ -1,15 +1,17 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import HardwareIcon from './HardwareIcon.svelte';
-  import type { CatalogItem } from '../lib/catalog';
-  import { detailHref, itemCategoryLabel, productImageSrc, useCases } from '../lib/catalog-ui';
+  import type { WizardItem } from '../lib/client-items';
+  import { detailHref, itemCategoryLabel, thumbnailSrc, useCases } from '../lib/catalog-ui';
+  import { platforms } from '../lib/platforms';
+  import { toFitScore } from '../lib/fit-groups';
   import { regionStore, isRegion } from '../lib/stores/region.svelte';
   import { MAX_COMPARE_ITEMS } from '../lib/stores/compare.svelte';
-  import { budgetStops, budgetTier, defaultPieces, deserializePicks, deserializeWizardState, matchCuratedSetups, nearestBudgetStop, normalizeWizardAnswers, picksOf, recommendLoadout, serializeWizardState, DRAFT_SPECS_WARNING, PIECES, STALE_PRICE_WARNING } from '../lib/wizard';
+  import { budgetStops, budgetTier, defaultPieces, deserializePicks, deserializeWizardState, matchCuratedSetups, nearestBudgetStop, normalizeWizardAnswers, picksOf, recommendLoadout, serializeWizardState, PIECES, STALE_PRICE_WARNING } from '../lib/wizard';
   import type { WizardAnswers, WizardLoadout, WizardPick, WizardPiece, WizardSetup } from '../lib/wizard';
   import type { Region, UseCase } from '../lib/schema';
 
-  let { items, setups }: { items: CatalogItem[]; setups: WizardSetup[] } = $props();
+  let { items, setups }: { items: WizardItem[]; setups: WizardSetup[] } = $props();
   let answers = $state<WizardAnswers>(normalizeWizardAnswers());
   let ready = $state(false);
   let shareStatus = $state('');
@@ -42,6 +44,8 @@
   const stops = $derived(budgetStops(regionStore.currency));
   const tierLabels = { budget: 'Entry level', mid: 'Mid range', high_end: 'High end', enthusiast: 'Enthusiast' } as const;
   const compareIds = $derived([...new Set(loadout?.items.map((item) => item.id) ?? [])]);
+  /** A hand-picked setup within the budget is worth pointing at: the engine only knows scores and prices. */
+  const editorsPick = $derived(curated.find((setup) => setup.data.pick && setup.withinBudget && !setup.warnings.length));
   const showSetup = $derived(hasPieces && validBudget && !!loadout?.complete);
   const flightDeck = $derived(answers.useCase === 'ga' || answers.useCase === 'airliner');
   const yawNote = $derived(!hasPieces ? 'Choose at least one control.' : answers.hasExistingPedals ? 'Your pedals handle yaw.' : answers.piecesNeeded.includes('pedals') ? 'Pedals handle yaw.' : normalized.needsTwist ? 'No pedals, so the stick must twist for yaw.' : 'Without pedals, yoke rudder triggers or another yaw input stand in.');
@@ -54,11 +58,10 @@
     if (!loadout?.complete) return [];
     const count = (warning: string) => loadout!.pieces.filter((piece) => piece.warnings.includes(warning)).length;
     const plural = (n: number) => `${n} pick${n === 1 ? '' : 's'}`;
-    const draft = count(DRAFT_SPECS_WARNING), stale = count(STALE_PRICE_WARNING);
+    const stale = count(STALE_PRICE_WARNING);
     return [
-      ...(draft ? [`Specifications for ${plural(draft)} are not editor-verified yet.`] : []),
       ...(stale ? [`Prices for ${plural(stale)} are over 90 days old.`] : []),
-      ...loadout.warnings.filter((warning) => warning !== DRAFT_SPECS_WARNING && warning !== STALE_PRICE_WARNING),
+      ...loadout.warnings.filter((warning) => warning !== STALE_PRICE_WARNING),
       ...(compareIds.length < loadout.items.length ? ['Two copies of the same stick count twice in the total and once in compare.'] : []),
     ];
   });
@@ -74,7 +77,7 @@
     const fits: number[] = [];
     const specific = explanations.flatMap((explanation) => {
       const fit = explanation.match(/Use-case fit for \w+: ([\d.]+)\/5$/);
-      if (fit) fits.push(Number(fit[1]));
+      if (fit) fits.push(toFitScore(Number(fit[1])));
       else if (!explanation.includes('fits within the total budget')) return [explanation.replace(/^[+-]\s*/, '')];
       return [];
     });
@@ -141,7 +144,7 @@
     regionStore.init();
     const restore = () => {
       const params = new URLSearchParams(location.search);
-      if (isRegion(params.get('region'))) regionStore.setRegion(params.get('region') as 'EU' | 'UK' | 'US');
+      if (isRegion(params.get('region'))) regionStore.setRegion(params.get('region') as Region, { remember: false });
       answers = deserializeWizardState(params);
       pinned = deserializePicks(params.get('pinned'));
       clearResults();
@@ -173,7 +176,17 @@
 <div class="wizard">
   <section class="answers" aria-label="Your answers">
     <div class="row">
-      <h2 class="label" id="q-style"><span>01</span>What you fly</h2>
+      <h2 class="label" id="q-platform"><span>01</span>You play on</h2>
+      <div class="control">
+        <div class="line first" role="group" aria-labelledby="q-platform">
+          {#each platforms as { key, label } (key)}<button class="chip" aria-pressed={answers.platform === key} onclick={() => answers.platform = key}>{label}</button>{/each}
+          {#if answers.platform !== 'pc'}<span>Only hardware its maker lists for {platforms.find(({ key }) => key === answers.platform)?.label}.</span>{/if}
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <h2 class="label" id="q-style"><span>02</span>What you fly</h2>
       <div class="control tiles" role="group" aria-labelledby="q-style">
         {#each useCases as discipline}
           <button class="tile" aria-pressed={answers.useCase === discipline.key} onclick={() => chooseDiscipline(discipline.key)}><HardwareIcon name={aircraftIcons[discipline.key]} size={30} /><span>{styleLabel(discipline.label)}</span></button>
@@ -182,7 +195,7 @@
     </div>
 
     <div class="row">
-      <h2 class="label" id="q-controls"><span>02</span>Controls to buy</h2>
+      <h2 class="label" id="q-controls"><span>03</span>Controls to buy</h2>
       <div class="control">
         {#if flightDeck}
           <div class="primary-control" role="group" aria-label="Main flight control">
@@ -205,7 +218,7 @@
     </div>
 
     <div class="row">
-      <h2 class="label" id="q-budget"><span>03</span>Budget</h2>
+      <h2 class="label" id="q-budget"><span>04</span>Budget</h2>
       <div class="control">
         <div class="budget">
           <p class="readout"><strong>{validBudget ? budgetMoney(answers.budgetMax) : '–'}</strong><span class:alert={!validBudget}>{validBudget ? tierLabels[budgetTier(answers.budgetMax)] : 'Enter 1 to 100,000'}</span></p>
@@ -222,7 +235,7 @@
     </div>
 
     <div class="row">
-      <h2 class="label" id="q-space"><span>04</span>Your space</h2>
+      <h2 class="label" id="q-space"><span>05</span>Your space</h2>
       <div class="control">
         <div class="mounts" role="group" aria-labelledby="q-space">
           {#each mounts as mount}
@@ -254,13 +267,23 @@
         {:else if !validBudget}
           <p class="empty">Enter a budget to see a setup.</p>
         {:else if loadout?.complete}
-          {#if loadout.overBudget !== undefined}
+          {#if loadout.basicOnly}
+            <p class="over-budget"><strong>Basic, but it works.</strong> Few makers support {platforms.find(({ key }) => key === answers.platform)?.label}. On a PC the same money buys a clearly better stick.</p>
+          {/if}
+          {#if loadout.unavailable}
+            <p class="over-budget">No maker confirms {loadout.unavailable.map((piece) => label(piece).toLowerCase()).join(' or ')} for {platforms.find(({ key }) => key === answers.platform)?.label} with these controls, so {loadout.unavailable.length === 1 ? 'it is' : 'they are'} left out.</p>
+          {/if}
+          {#if loadout.postponed}
+            <p class="over-budget"><strong>Start with this.</strong> {budgetMoney(answers.budgetMax)} does not cover everything well, so this leaves the {loadout.postponed.map((piece) => label(piece).toLowerCase()).join(' and ')} for later. One good part beats several poor ones.{#if loadout.overBudget !== undefined} It is still {money(loadout.overBudget)} over.{/if}</p>
+          {/if}
+          {#if loadout.overBudget !== undefined && !loadout.postponed}
             <p class="over-budget"><strong>{money(loadout.overBudget)} over your budget.</strong> Nothing we recommend for these controls fits {budgetMoney(answers.budgetMax)}; this is the setup to stretch for.</p>
           {/if}
+          {#if editorsPick}<button class="editors" onclick={() => tab = 'curated'}><b>Editor's pick: {editorsPick.data.title}</b><span>{money(editorsPick.totalPrice!)}, chosen by hand</span></button>{/if}
           <ul class="picks">
             {#each loadout.pieces as piece}
               {@const ids = piece.items.map((item) => item.id)}
-              {@const photo = productImageSrc(piece.items[0]?.images[0]?.file)}
+              {@const photo = thumbnailSrc(piece.items[0]?.images[0]?.file, 160)}
               <li class="pick" class:pinned={piece.pinned}>
                 <span class="thumb">{#if photo}<img src={photo} alt="" />{:else}<HardwareIcon name={pieceIcons[piece.roles[0]]} size={26} />{/if}</span>
                 <div class="pick-body">
@@ -303,7 +326,7 @@
             <p class="role">{#if setup.data.pick}<strong>Our pick</strong> · {/if}{tierLabels[setup.data.budget_tier]}</p>
             <h3>{setup.data.title}</h3>
             <p class="why">{setup.data.description}</p>
-            <ul class="picks">{#each setup.included as included}{@const photo = included.item ? productImageSrc(included.item.images[0]?.file) : null}<li class="pick"><span class="thumb">{#if photo}<img src={photo} alt="" />{/if}</span><div class="pick-body"><p class="role">{included.role}</p>{#if included.item}<a class="name" href={detailHref(included.item)}>{included.item.name}</a>{:else}<span class="name">{included.id} (not in catalog)</span>{/if}</div></li>{/each}</ul>
+            <ul class="picks">{#each setup.included as included}{@const photo = included.item ? thumbnailSrc(included.item.images[0]?.file, 160) : null}<li class="pick"><span class="thumb">{#if photo}<img src={photo} alt="" />{/if}</span><div class="pick-body"><p class="role">{included.role}</p>{#if included.item}<a class="name" href={detailHref(included.item)}>{included.item.name}</a>{:else}<span class="name">{included.id} (not in catalog)</span>{/if}</div></li>{/each}</ul>
             <p class="reference-total"><span>{setup.totalPrice === null ? 'Total unavailable: a price is missing' : setup.withinBudget ? 'Within your budget' : 'Above your budget'}</span>{#if setup.totalPrice !== null}<strong>{money(setup.totalPrice)}</strong>{/if}</p>
             <p class="note">{setup.data.reasoning}{setup.data.notes ? ` ${setup.data.notes}` : ''}</p>
             {#each setup.warnings as warning}<p class="note alert">{warning}</p>{/each}
@@ -454,4 +477,6 @@
     .setup-bar small { font-size: .75rem; color: var(--color-muted); }
     .setup-bar .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; background: var(--color-accent); color: var(--color-paper); border-radius: 3px; font-size: .875rem; font-weight: 700; }
   }
+  .editors { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .75rem; width: 100%; padding: .7rem 1rem; border: 0; border-bottom: 1px solid var(--color-rule); background: var(--color-accent-soft); color: var(--color-ink); font: .8125rem/1.5 var(--font-sans); text-align: left; cursor: pointer; } .editors:hover b { text-decoration: underline; }
+  .line.first { margin-top: 0; }
 </style>

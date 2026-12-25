@@ -29,10 +29,10 @@ hardware:
   sensor: contactless_magnetic
   axes:
   - name: X
-    resolution_bits: 16
+    resolution_bits: 14
     sensor: contactless_magnetic
   - name: Y
-    resolution_bits: 16
+    resolution_bits: 14
     sensor: contactless_magnetic
   force_adjustable: true
   cams_swappable: true
@@ -40,7 +40,7 @@ hardware:
   extension_support: true
   throw_deg: 32
 connectivity:
-  usb: c
+  usb: VIRPIL 4-pin USB cable
   standalone_usb: true
 software: VPC Configuration Tool
 physical:
@@ -60,28 +60,31 @@ use_case_fit_source: community
 prices:
   - region: EU
     currency: EUR
-    amount: 319.95
-    incl_vat: false
-    store: virpil-controls.eu
-    url: https://virpil-controls.eu/vpc-mongoost-50cm3-base.html
-    verified: '2026-10-19'
-    source: manual
+    amount: 389.95
+    incl_vat: true
+    store: eu.virpil-controls.com
+    url: https://eu.virpil-controls.com/products/mongoost-50cm3-base
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
   - region: UK
     currency: GBP
     amount: 349.95
     incl_vat: false
-    store: virpil-controls.co.uk
-    url: https://virpil-controls.co.uk/vpc-mongoost-50cm3-base.html
-    verified: '2026-10-21'
-    source: manual
+    store: uk.virpil-controls.com
+    url: https://uk.virpil-controls.com/products/mongoost-50cm3-base
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
   - region: US
     currency: USD
     amount: 369.95
     incl_vat: false
-    store: virpil-controls.us.com
-    url: https://virpil-controls.us.com/vpc-mongoost-50cm3-base.html
-    verified: '2026-10-21'
-    source: manual
+    store: us.virpil-controls.com
+    url: https://us.virpil-controls.com/products/mongoost-50cm3-base
+    verified: '2026-12-23'
+    source: feed
+    availability: in_stock
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3096s
@@ -95,3 +98,9 @@ images:
   - file: /images/virpil/mongoost-50cm3-base.jpg
     source: https://virpil-controls.eu/vpc-mongoost-50cm3-base.html
     caption: VPC MongoosT-50CM3 Base
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

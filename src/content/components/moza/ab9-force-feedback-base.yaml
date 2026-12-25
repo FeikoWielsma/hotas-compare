@@ -28,6 +28,7 @@ hardware:
   cams_swappable: false
   damping: active_motor
   extension_support: null
+  throw_deg: 40
 connectivity:
   standalone_usb: true
   usb: USB Type-B to PC; RJ11 ports (throttle, rudder pedal, dash display, control panel); flight stick connector
@@ -51,28 +52,30 @@ use_case_fit_source: community
 prices:
 - region: EU
   currency: EUR
-  amount: 529
+  amount: 479
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/ab9-base
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
-- region: UK
-  currency: GBP
-  amount: 479
-  incl_vat: true
-  store: uk.mozaracing.com
-  url: https://uk.mozaracing.com/products/ab9-base
-  verified: '2026-10-20'
-  source: manual
+  history:
+  - amount: 529
+    verified: '2026-10-19'
+  availability: in_stock
+  list_amount: 599
 - region: US
   currency: USD
-  amount: 499
+  amount: 449
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/ab9-base
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  history:
+  - amount: 499
+    verified: '2026-10-20'
+  availability: in_stock
+  list_amount: 549
 external_reviews:
 - reviewer: mysh
   url: https://www.youtube.com/watch?v=p_OwPVv_gog&t=3139s
@@ -97,3 +100,9 @@ platform_compatibility:
   sources:
   - https://support.mozaracing.com/en/support/solutions/articles/70000668982-moza-ab9-base-support
 software: MOZA Cockpit
+use_case_fit_ranked:
+- airliner
+- ga
+- heli
+- modern_jet
+- space_hosas

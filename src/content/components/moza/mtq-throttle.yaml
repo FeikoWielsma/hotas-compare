@@ -49,6 +49,11 @@ controls:
   label: Toggle switches (positions not stated)
   source: https://support.mozaracing.com/en/support/solutions/articles/70000679590-mtq-throttle-quadrant-support
   notes: Spec table lists 17 toggle switches without individual position counts.
+- type: analog_ministick
+  count: 1
+  location: handle
+  label: Thumb stick on the TQF grip
+  source: https://mozaracing.com/products/mtq-throttle
 controls_evidence:
   coverage: partial
   source: https://cdn.shopify.com/s/files/1/0937/0802/6176/files/moza_mtq_throttle_panel_manual.pdf?v=1779862954
@@ -92,24 +97,27 @@ prices:
   incl_vat: true
   store: eu.mozaracing.com
   url: https://eu.mozaracing.com/products/mtq-throttle
-  verified: '2026-10-19'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: UK
   currency: GBP
   amount: 199
   incl_vat: true
   store: uk.mozaracing.com
   url: https://uk.mozaracing.com/products/mtq-throttle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 - region: US
   currency: USD
   amount: 199
   incl_vat: false
   store: us.mozaracing.com
   url: https://us.mozaracing.com/products/mtq-throttle
-  verified: '2026-10-20'
+  verified: '2026-12-23'
   source: manual
+  availability: in_stock
 platform_compatibility:
   pc: supported
   xbox: unsupported
@@ -121,9 +129,8 @@ platform_compatibility:
   - https://mozaracing.com/products/mtq-throttle
   - https://support.mozaracing.com/en/support/solutions/articles/70000679590-mtq-throttle-quadrant-support
 hardware:
-  axis_count: 4
   gimbal: null
-  sensor: null
+  sensor: potentiometer
   axes:
   - name: Throttle 1
   - name: Throttle 2
@@ -146,3 +153,8 @@ connectivity:
   usb: USB Type-B to PC; RJ11 to MOZA flight base
   standalone_usb: true
 software: MOZA Cockpit
+use_case_fit_ranked:
+- airliner
+- ga
+- modern_jet
+- space_hosas
